@@ -1,0 +1,6 @@
+@DiabloClone_HostAddress = http://localhost:5037
+
+GET {{DiabloClone_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
