@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arquitectura BE-FE — PROG 3 2026</title>
+<script src="https://cdn.jsdelivr.net/npm/plantuml-encoder@1.4.0/dist/plantuml-encoder.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #fefefe; font-family: system-ui, sans-serif; color: #222; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 1.5rem; }
+  h1 { font-size: 1.25rem; font-weight: 600; margin-bottom: 0.25rem; }
+  .subtitle { color: #555; margin-bottom: 1.5rem; font-size: 0.9rem; }
+  #diagram { max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; }
+  .loading { padding: 3rem 2rem; text-align: center; color: #888; font-size: 0.95rem; }
+  .error { padding: 2rem; text-align: center; color: #c00; background: #fff0f0; border-radius: 4px; }
+  .footer { margin-top: 1.5rem; font-size: 0.8rem; color: #777; border-top: 1px solid #eee; padding-top: 1rem; }
+  .footer a { color: #2563eb; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Arquitectura Integral — PROG 3 2026</h1>
+  <p class="subtitle">Backend &lt;&gt; Frontend — Diagrama conceptual de la currícula</p>
+
+  <div id="loading" class="loading">⏳ Cargando diagrama…</div>
+  <img id="diagram" style="display:none" alt="Diagrama de Arquitectura BE-FE">
+  <p id="error" class="error" style="display:none"></p>
+
+  <div class="footer">
+    <p>📄 Fuente: <a href="diagrama-arquitectura-BE-FE.puml">diagrama-arquitectura-BE-FE.puml</a></p>
+    <p>🖼 Renderizado via <a href="https://www.plantuml.com/">PlantUML Server</a> · <a href="https://github.com/plantuml/plantuml-encoder">plantuml-encoder</a></p>
+  </div>
+</div>
+
+<script>
+(async () => {
+  try {
+    const res = await fetch('diagrama-arquitectura-BE-FE.puml');
+    if (!res.ok) throw new Error(`HTTP ${res.status} — ${res.statusText}`);
+    const puml = await res.text();
+
+    const encoded = plantumlEncoder.encode(puml);
+    const img = document.getElementById('diagram');
+    img.src = 'https://www.plantuml.com/plantuml/svg/' + encoded;
+
+    img.onload = () => {
+      document.getElementById('loading').style.display = 'none';
+      img.style.display = 'block';
+    };
+
+    img.onerror = () => {
+      document.getElementById('loading').textContent =
+        '⚠️ El servidor PlantUML no respondió. ¿Hay conexión a internet?';
+    };
+  } catch (err) {
+    document.getElementById('loading').style.display = 'none';
+    const errEl = document.getElementById('error');
+    errEl.textContent = '❌ Error: ' + err.message;
+    errEl.style.display = 'block';
+  }
+})();
+</script>
+</body>
+</html>

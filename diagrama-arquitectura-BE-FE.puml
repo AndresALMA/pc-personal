@@ -1,0 +1,365 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FEFEFE
+
+title "Arquitectura Integral PROG 3 2026 — Backend <> Frontend"
+
+' =====================================================================
+'  BACKEND
+' =====================================================================
+package "<size:14>BE: Programación III Backend</size>" as BE #E0E0FF {
+
+  package "Java 21 + POO + SOLID" #D0D0FF {
+    class Clase {
+      + atributos
+      + metodos
+      + constructor
+    }
+    class Interfaz {
+      + contratos
+      + metodo abstracto
+    }
+    class Herencia {
+      extends / implements
+    }
+    class Colecciones {
+      List Set Map
+      genericos <T>
+    }
+    class "SOLID" as SOLID {
+      SRP OCP LSP ISP DIP
+    }
+    Clase --> Interfaz : implements
+    Herencia <|-- Clase : extends
+    Clase --> Colecciones : usa
+    Clase --> SOLID : disena con
+  }
+
+  package "Spring Ecosystem" #C0C0FF {
+    class "Spring Framework" as SF {
+      abuelo de la familia
+      IoC / DI base
+    }
+    class "Spring Boot" as SB {
+      config auto + server emb.
+      @SpringBootApplication
+    }
+    class "Spring Data JPA" as JPA {
+      @Entity
+      JpaRepository<T, ID>
+      ORM / Hibernate
+    }
+    class "Spring Cloud" as SC {
+      microservicios
+      descubrimiento / config
+    }
+    SF <|-- SB : extiende
+    SB --> JPA : incluye
+    SB --> SC : escala a
+  }
+
+  package "IoC / DI / Anotaciones" #B0B0FF {
+    class "IoC Container" as IoC {
+      motor de Spring
+      mapea beans en memoria
+      DI corre en 2do plano
+    }
+    class "@Bean" as Bean {
+      objeto gestionado x Spring
+      en clases @Configuration
+    }
+    class "@Service" as Serv {
+      capa de NEGOCIO
+      logica del dominio
+    }
+    class "@RestController" as RestCtrl {
+      API REST / HTTP
+      @RequestMapping
+    }
+    class "@Autowired" as Autowired {
+      inyeccion automatica
+    }
+    IoC --> Bean : gestiona
+    IoC --> Serv : inyecta
+    IoC --> RestCtrl : inyecta
+    IoC --> Autowired : resuelve
+    RestCtrl --> Serv : consume
+  }
+
+  package "API RESTful" #A0A0FF {
+    class "Recurso" as Recurso {
+      /api/v1/clientes
+      identificador unico
+    }
+    class "Verbos HTTP" as Verbos {
+      GET    (idempotente) <-> leer
+      POST   (NO idempot.) -> crear
+      PUT    (idempotente) -> reemplazar
+      PATCH  (NO idempot.) -> actualizar parcial
+      DELETE (idempotente) -> eliminar
+    }
+    class "Codigos HTTP" as HTTPCodes {
+      200 OK
+      201 Created
+      204 No Content
+      400 Bad Request
+      404 Not Found
+      500 Internal Error
+    }
+    class "Versionado" as Version {
+      /api/v1/ recurso
+      /api/v2/ recurso
+      buena practica SIEMPRE
+    }
+    note right of Version
+      No romper clientes
+      existentes al cambiar
+      el contrato
+    end note
+    Recurso --> Verbos : expone
+    Verbos --> HTTPCodes : responde
+    Recurso --> Version : versiona
+  }
+
+  package "Microservicios vs Monolito" #9090FF {
+    class Monolito {
+      todo-en-uno
+      escalado vertical
+      + simple al inicio
+    }
+    class Microservicio {
+      independiente x dominio
+      escalado horizontal
+      comunicacion HTTP/msg
+      cualquier lenguaje
+    }
+    Monolito <-- Microservicio : evoluciona a
+  }
+
+  package "Testing" #8080FF {
+    class "JUnit 5" {
+      @Test @DisplayName
+      @BeforeEach @Nested
+    }
+    class "Mockito" {
+      @Mock @InjectMocks
+      when().thenReturn()
+      verify()
+    }
+    JUnit5 --> Mockito : integra
+  }
+
+  package "Patrones GoF" #7070FF {
+    class "Factory Method" as Factory {
+      CREACIONAL
+      crea objetos sin new
+      ej: Spring BeanFactory
+    }
+    class "Adapter" as Adapter {
+      ESTRUCTURAL
+      traduce interfaces
+      ej: convertir resp API
+    }
+    class "Strategy" as Strategy {
+      COMPORTAMIENTO
+      algoritmo intercambiable
+      ej: MetodoPago
+    }
+    note right of Strategy
+      Cada patron cumple
+      1 rol distinto:
+      Creacional / Estructural
+      / Comportamiento
+    end note
+  }
+}
+
+' =====================================================================
+'  BRIDGE: REST API
+' =====================================================================
+package "<size:14>Bridge: REST API (HTTP / JSON)</size>" as BRIDGE #E0FFFF {
+
+  class "HTTP Methods" as HTTP {
+    GET POST PUT PATCH DELETE
+  }
+
+  class "JSON" as JSON {
+    application/json
+    serializacion DTO
+  }
+
+  class "CORS" as CORS {
+    Cross-Origin Resource Sharing
+    Preflight OPTIONS
+  }
+
+  HTTP --> JSON : intercambia
+  JSON ..> CORS : protegido
+}
+
+' =====================================================================
+'  FRONTEND
+' =====================================================================
+package "<size:14>FE: Programación III Frontend</size>" as FE #FFE0B0 {
+
+  package "HTML5 + CSS3 + Tailwind" #FFD0A0 {
+    class "HTML Semantico" as HTML {
+      header nav main section
+      roles ARIA / accesibilidad
+    }
+    class "Flexbox / Grid" as FlexGrid {
+      justify-content / align-items
+      grid-template / fr
+    }
+    class "Tailwind CSS" as Tailwind {
+      utility-first / JIT
+      responsive md: lg:
+    }
+    Tailwind --> FlexGrid : usa
+    Tailwind --> HTML : estila
+  }
+
+  package "JavaScript (DOM + Fetch)" #FFE0C0 {
+    class "DOM APIs" as DOM {
+      querySelector / classList
+      textContent / dataset
+      DocumentFragment
+    }
+    class "Eventos" as Eventos {
+      burbujeo / captura
+      delegacion / target
+    }
+    class "Fetch API" as Fetch {
+      GET POST PUT DELETE
+      res.ok / res.json()
+      DEVUELVE PROMESA
+    }
+    class "Async JS" as Async {
+      Promesas / async await
+      Event Loop / Microtasks
+    }
+    DOM --> Eventos : dispara
+    Fetch --> Async : async
+    Fetch --> DOM : renderiza
+  }
+
+  package "TypeScript" #FFD0D0 {
+    class "Tipos" as TSTipos {
+      string number boolean
+      any / unknown / never
+    }
+    class "type vs interface" as TSInterf {
+      type -> uniones, primitivos
+      interface -> objetos, extensible
+    }
+    class "Utility Types" as TSUtil {
+      Partial<T> Pick<T,K>
+      Omit<T,K> Record<K,T>
+      Readonly<T>
+    }
+    class "Genericos" as TSGen {
+      <T> constraints extends
+    }
+    class tsconfig {
+      strict: true
+      target: ES2025
+    }
+    TSTipos --> TSInterf : compone
+    TSInterf --> TSUtil : transforma
+    tsconfig --> TSTipos : habilita
+  }
+
+  package "Angular + RxJS" #FFC0C0 {
+    class "Componente" as Comp {
+      @Input / @Output
+      @if / @for / @switch
+      standalone: true
+      template / style
+    }
+    class "Servicio" as ServAng {
+      @Injectable({providedIn:'root'})
+      logica compartida
+      consume APIs
+    }
+    class "HttpClient" as HttpCli {
+      get<T>() / post<T>()
+      DEVUELVE OBSERVABLE
+      (no Promise)
+      interceptores funcionales
+    }
+    class "Observable" as Obs {
+      FLUJO DINAMICO de datos
+      emite MULTIPLES valores
+      consumidores se SUSCRIBEN
+      operadores con pipe()
+    }
+    class "RxJS Pipes" as RxPipe {
+      encadenan OPERADORES
+      map / filter / switchMap
+      catchError / debounceTime
+      ejecutan ACCIONES
+      (NO solo transforman dato)
+    }
+    class "Pipes de Vista" as ViewPipe {
+      DatePipe (fechas)
+      CurrencyPipe (monedas)
+      DecimalPipe (numeros)
+      async pipe (suscribe auto)
+      TRANSFORMAN salida HTML
+    }
+    class "Router" as Router {
+      provideRouter(routes)
+      RouterOutlet / routerLink
+      canActivate / canDeactivate
+    }
+    class "Formularios Reactivos" as Forms {
+      FormControl / FormGroup
+      Validators / valueChanges
+    }
+    Comp --> ServAng : inyecta
+    ServAng --> HttpCli : consume API
+    HttpCli --> Obs : devuelve Observable
+    Obs --> RxPipe : encadena operadores
+    Obs --> Comp : suscribe (AsyncPipe)
+    Comp --> ViewPipe : transforma salida
+    Comp --> Router : navega
+    Router --> Comp : carga ruta
+    Comp --> Forms : captura input
+    Fetch <-- HttpCli : alternativa nativa
+  }
+}
+
+' =====================================================================
+'  FLUJO DE INTEGRACION: FE → BRIDGE → BE → BRIDGE → FE
+' =====================================================================
+
+' FE → BRIDGE (request)
+HttpCli --> HTTP : 1. GET/POST /api/v1/recurso
+Comp --> HTML : 2. renderiza vista
+Fetch --> HTTP : (alternativa sin Angular)
+
+' BRIDGE → BE
+RestCtrl <-- HTTP : 3. @RestController recibe
+Serv <-- RestCtrl : 4. @Service procesa
+JPA <-- Serv : 5. @Entity / JPA persiste
+
+' BE → BRIDGE (response)
+RestCtrl --> JSON : 6. responde DTO
+HTTPCodes <.. RestCtrl : 7. codigo estado
+
+' BRIDGE → FE
+JSON --> Fetch : 8. parsea (Promise)
+JSON --> HttpCli : 9. deserializa (Observable)
+HttpCli --> Obs : 10. Observable fluye
+RxPipe --> Obs : 11. pipe() transforma
+Obs --> Comp : 12. AsyncPipe actualiza UI
+
+' Conexiones conceptuales exam
+Strategy ..> Serv : patron comportamiento
+Factory ..> IoC : patron creacional
+Adapter ..> RestCtrl : patron estructural
+TSTipos --> Comp : tipa props
+TSInterf --> ServAng : tipa DTOs
+SF --> IoC : IoC nace aqui
+
+@enduml
