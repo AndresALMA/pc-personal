@@ -1,1 +1,16 @@
-[{"id":"v1","label":"v1 — Arquitectura Integral BE-FE","file":"diagrama-arquitectura-BE-FE-v1.puml","date":"2026-06-17","description":"Versión inicial: arquitectura completa Backend + Frontend"}]
+[
+  {
+    "id": "v1",
+    "label": "v1 — Arquitectura Integral BE-FE",
+    "file": "diagrama-arquitectura-BE-FE-v1.puml",
+    "date": "2026-06-17",
+    "description": "Versión inicial: arquitectura completa Backend + Frontend con todas las unidades de la materia"
+  },
+  {
+    "id": "v2",
+    "label": "v2 — Secuencia: Request REST",
+    "file": "diagrama-secuencia-request-rest.puml",
+    "date": "2026-06-18",
+    "description": "Diagrama de secuencia: cómo viaja una request REST desde el cliente hasta la base de datos"
+  }
+]

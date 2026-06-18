@@ -1,0 +1,93 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FEFEFE
+
+title "Secuencia: Request REST en Spring Boot — Flujo completo"
+
+' ============================================================
+'  Diagrama de Secuencia: Cómo funciona una request REST
+'  que viaja desde el cliente hasta la base de datos y vuelve.
+' ============================================================
+
+actor "Cliente (Browser/Mobile)" as C
+participant "HTTP Request" as HTTP
+participant "DispatcherServlet" as DS
+participant "HandlerMapping" as HM
+participant "@RestController\nclienteController" as RC
+participant "@Service\nclienteService" as SVC
+participant "@Repository\nclienteRepository" as REPO
+database "Base de Datos" as DB
+
+== 1. Llegada de la Request ==
+C -> HTTP : GET /api/v1/clientes/42
+HTTP -> DS : forward(request, response)
+
+== 2. Routing y Dispatch ==
+DS -> HM : ¿Qué handler maneja esta ruta?
+HM --> DS : HandlerMethod\n(clienteController.getById)
+
+note right of HM
+  Spring mapea URLs a métodos
+  según @RequestMapping,
+  @GetMapping, etc.
+end note
+
+== 3. Argument Resolution ==
+DS -> DS : Resuelve @PathVariable("id") -> 42L\nResuelve @RequestParam, headers, etc.
+
+== 4. Inyección y Controller ==
+DS -> RC : getById(42L)
+
+note right of RC
+  El clienteController fue
+  inyectado por Spring con
+  constructor injection.
+  NO hizo new ClienteService().
+end note
+
+RC -> SVC : buscarPorId(42L)
+
+== 5. Lógica de Negocio ==
+SVC -> SVC : Validaciones\nReglas de dominio\nCálculos
+
+SVC -> REPO : findById(42L)
+
+== 6. Acceso a Datos ==
+REPO -> DB : SELECT * FROM clientes WHERE id = 42
+DB --> REPO : ResultSet (1 row)
+
+REPO --> SVC : Optional<ClienteEntity>
+SVC --> RC : ClienteDTO
+
+note right of SVC
+  El Service convierte
+  Entity a DTO para no
+  exponer la capa de datos.
+end note
+
+== 7. Response Serialization ==
+RC --> DS : ResponseEntity<ClienteDTO> (200 OK)
+
+note right of RC
+  Spring usa Jackson para
+  serializar el DTO a JSON
+  automáticamente.
+end note
+
+== 8. Respuesta al Cliente ==
+DS --> HTTP : 200 OK, application/json
+HTTP --> C : { "id": 42, "nombre": "Juan", ... }
+
+note over C, DB
+  ==========================================
+   Claves del flujo:
+  ==========================================
+  · Spring maneja TODO el boilerplate
+  · Vos solo escribís Controller, Service, Repository
+  · La inyección es por constructor (no @Autowired en fields)
+  · El DTO evita exponer la Entity directamente
+  · El HTTP status code viaja con el ResponseEntity
+  ==========================================
+end note
+
+@enduml
