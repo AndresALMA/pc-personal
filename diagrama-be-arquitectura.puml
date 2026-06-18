@@ -12,28 +12,34 @@ title "Backend PROG 3 - Arquitectura por capas + Spring IoC"
 ' =========================================================
 
 package "Client (FE / Mobile)" as CLIENT {
-  class "REST Client\n(Fetch / HttpClient)" as FE
+  class "REST Client\nFetch / HttpClient" as FE
 }
 
 package "Backend: Spring Boot Application" {
 
   package "Web Layer (HTTP / JSON)" {
-    class "@RestController\nclienteController" as Ctrl {
-      getById / create\nupdate / delete
+    class "RestController\nclienteController" as Ctrl {
+      getById
+      create
+      update
+      delete
     }
     class "ClienteDTO" as DTO
-    class "@ControllerAdvice\nExceptionHandler" as ExcH {
-      handleNotFound\nhandleValidation
+    class "ControllerAdvice\nExceptionHandler" as ExcH {
+      handleNotFound
+      handleValidation
     }
-    class "ResponseEntity\n(body + status)" as RE
+    class "ResponseEntity\nbody + status" as RE
   }
 
   package "Service Layer (Logica de negocio)" {
     interface "IClienteService" as ISvc
-    class "@Transactional\nclienteService\n@Service" as Svc {
-      validar\nreglas catalogo
+    class "clienteService\n@Service\n@Transactional" as Svc {
+      validar
+      reglas
+      catalogo
     }
-    class "Mapper\nEntity <-> DTO" as Map
+    class "Mapper\nEntity a DTO" as Map
   }
 
   package "Repository Layer (Acceso a datos)" {
@@ -41,30 +47,35 @@ package "Backend: Spring Boot Application" {
   }
 
   package "Persistence Layer" {
-    class "@Entity Cliente" as Ent {
-      Long id\nString nombre\nString email\n@Version Long version
+    class "Cliente\n@Entity" as Ent {
+      Long id
+      String nombre
+      String email
+      version
     }
     class "Hibernate ORM\nEntityManager" as HBM
-    database "Database\n(MySQL / H2)" as DB {
-      Table cliente
-    }
+    database "Database (MySQL / H2)" as DB
   }
 
   package "Spring IoC / DI Container" {
-    class "@SpringBootApplication\nmain entry" as SBA {
-      Configuration\nComponentScan\nEnableAutoConfiguration
+    class "SpringBootApplication\nmain entry" as SBA {
+      Configuration
+      ComponentScan
+      EnableAutoConfiguration
     }
     class "ApplicationContext\nBeanFactory" as IoC {
-      mapa de beans\nciclo de vida\nproxy AOP
+      mapa de beans
+      ciclo de vida
+      proxy AOP
     }
-    class "Component Scan\n@Service @Component\n@RestController" as Scan
-    class "Constructor\nInjection\n(NO @Autowired field)" as DI
-    class "@Transactional\nAOP Proxy" as TX
-    class "application.yml\n/ properties" as Conf
+    class "Component Scan\n@Service\n@Component\n@RestController" as Scan
+    class "Constructor\nInjection" as DI
+    class "Transactional\nAOP Proxy" as TX
+    class "application.yml\nproperties" as Conf
   }
 
   package "Cross-Cutting Concerns" {
-    class "@Valid\nBean Validation" as Val
+    class "Valid\nBean Validation" as Val
     class "SLF4J\nLogback" as Log
     class "JUnit5\nMockito" as Test
   }
@@ -74,7 +85,7 @@ package "Backend: Spring Boot Application" {
 '  FLUJO PRINCIPAL: Request REST
 ' =========================================================
 
-CLIENT --> Ctrl : HTTP GET/POST\napplication/json
+CLIENT --> Ctrl : HTTP GET / POST\napplication/json
 Ctrl --> Svc : delega logica
 Ctrl --> DTO : usa
 Ctrl --> ExcH : captura errores
@@ -90,7 +101,7 @@ Svc --> Log : logs
 IRepo --> Ent : gestiona
 IRepo --> HBM : persiste
 Ent --> HBM : mapea a tabla
-HBM --> DB : SQL INSERT/SELECT
+HBM --> DB : SQL INSERT / SELECT
 
 IoC --> Scan : detecta clases
 IoC --> DI : inyecta dependencias
@@ -99,7 +110,7 @@ IoC --> Conf : lee config
 SBA --> IoC : arranca contexto
 
 Test ..> Svc : mocks de dependencias
-Test ..> IRepo : isolation de la unidad
+Test ..> IRepo : a\u00edla unidad
 
 ' =========================================================
 '  LEYENDA
@@ -107,20 +118,20 @@ Test ..> IRepo : isolation de la unidad
 
 legend right
   |= Capa |= Responsabilidad |= Anotaciones Spring |
-  | Web       | HTTP, validacion entrada | @RestController |
-  | Service   | Reglas de negocio        | @Service / @Transactional |
-  | Repository| Acceso a datos           | @Repository |
-  | Persistence| ORM, SQL, BD            | @Entity |
-  | IoC       | Gestion de beans, AOP    | @Autowired, configuration |
+  | Web       | HTTP, validacion entrada  | RestController |
+  | Service   | Reglas de negocio         | Service, Transactional |
+  | Repository| Acceso a datos            | Repository |
+  | Persistence| ORM, SQL, BD             | Entity |
+  | IoC       | Gestion de beans, AOP     | Autowired, Configuration |
 endlegend
 
 note bottom of IoC
   Bootstrap:
   1. main() ejecuta SpringApplication.run
-  2. ComponentScan detecta @Service / @Component
+  2. ComponentScan detecta Service, Component, Repository
   3. ApplicationContext crea instancias (beans)
   4. Inyecta por constructor entre beans
-  5. @Transactional envuelve el bean en proxy AOP
+  5. Transactional envuelve el bean en proxy AOP
   6. DispatcherServlet enruta requests al controller
 end note
 
