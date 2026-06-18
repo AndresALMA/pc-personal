@@ -1,0 +1,191 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FEFEFE
+skinparam dpi 100
+skinparam defaultFontSize 11
+
+title "FE Angular - Programacion Reactiva + HttpClient + Reactive Forms"
+
+' =========================================================
+'  Angular Frontend: reactividad y formularios
+'  1) Programacion reactiva + RxJS
+'  2) Observable (next / error / complete)
+'  3) Operadores RxJS
+'  4) HttpClient + provideHttpClient
+'  5) Reactive Forms (FormControl / FormGroup / FormArray)
+'  6) Flujo del formulario reactivo
+' =========================================================
+
+package "1. Programacion Reactiva + RxJS" as RXJS #FFC8A0 {
+
+  class "Observable" as OBS {
+    flujo asincrono\nde datos en el tiempo\ncombina Observer + Iterator\n+ programacion funcional
+  }
+
+  class "Convención nombre$" as CONV {
+    usuario$\nsuscripcion$\n    multi palabra = camelCase$\n    \\ningles: $ al final
+  }
+
+  class "Anatomia - Creacion" as CRE {
+    of(valores)\nfrom(promesa | array)\ninterval(tiempo)\nnew Observable(subscriber => {...})
+  }
+
+  class "Anatomia - Ejecucion" as EJE {
+    next(err): emite\nerror(err): maneja error\ncomplete(): finaliza\nSE EJECUTA SOLO SI HAY subscribe()
+  }
+
+  class "Finitos" as FIN {
+    emiten un valor\nauto complete()\nrequieren unsubscribe?
+  }
+
+  class "Infinitos" as INF {
+    no completan solos\nlimitan con\ntake / takeWhile\ntakeUntil / takeUntilDestroyed\n(no recomendado switchMap en click multiples)
+  }
+}
+
+package "2. Operadores RxJS" as OPS #FFD080 {
+
+  package "Creacion" as OCR {
+    class "of / from / interval / defer" as CRE_OP
+  }
+  package "Transformacion" as OTR {
+    class "map / scan / pluck" as TRAN
+  }
+  package "Filtrado" as OFI {
+    class "filter / debounceTime /\ndistinctUntilChanged" as FIL
+  }
+  package "Combinacion" as OCO {
+    class "combineLatest /\nforkJoin / merge" as COMB
+  }
+  package "Aplanamiento" as OAP {
+    class "switchMap / mergeMap /\nconcatMap" as APL
+  }
+  package "Utilidad" as OUT {
+    class "tap / delay / timeout" as UTI
+  }
+}
+
+package "3. HttpClient + provideHttpClient" as HTTP #C0E0C0 {
+
+  class "provideHttpClient()" as PHC {
+    se registra en\napp.config.ts\nhabilita HttpClient
+  }
+
+  class "withFetch()" as WF {
+    usa API fetch\nnativa del navegador
+  }
+
+  class "withInterceptors()" as WI {
+    atrapa la peticion HTTP\njusto antes de salir\nhacia el servidor\n(token, logging, errores)
+  }
+
+  class "withJsonpSupport()" as WJS {
+    protocolo antiguo\npara servidores con\nreglas de CORS estrictas
+  }
+
+  class "Observable<T>" as OBSH {
+    devuelve Observable\nel componente hace\n.subscribe()\nsuscribirse = ejecutar
+  }
+}
+
+package "4. Reactive Forms (Model-Driven)" as RF #B0B0E0 {
+
+  class "FormControl" as FC {
+    unidad basica\nvalor, estado, validadores\ninstancia: new FormControl('init', [Validators.required])
+  }
+
+  class "FormGroup" as FG {
+    contenedor que agrupa\nFormControl u otros FormGroup\nvalidez = suma logica\nde los hijos
+  }
+
+  class "FormArray" as FA {
+    lista dinamica/ordenada\ncuando la cantidad\nde entradas es variable
+  }
+
+  class "Validators Sync" as VS {
+    Validators.required\nminLength / maxLength\nValidators.email\nValidators.pattern / min / max
+  }
+
+  class "Validators Async" as VA {
+    Promise<ValidationErrors|null>\nObservable<>\n3er argumento del FormControl\nestado pending mientras corre\nEj: mail ya registrado?
+  }
+
+  class "ReactiveFormsModule" as RFM {
+    importar en standalone\npara activar directivas\n[formGroup]/formControlName/...
+  }
+}
+
+package "5. Flujo del Formulario Reactivo" as FLUJO #E0E0FF {
+
+  class "1. Configurar modulo" as S1 {
+    importar ReactiveFormsModule\nen standalone component
+  }
+
+  class "2. Definir modelo TS" as S2 {
+    form = new FormGroup({\n  nombre: new FormControl('', [Validators.required]),\n  emails: new FormArray([])\n})
+  }
+
+  class "3. Conectar template" as S3 {
+    [formGroup] -> vincula <form>\nformControlName -> input\nformGroupName / formArrayName\n    -> grupos / listas
+  }
+
+  class "4. valueChanges / statusChanges" as S4 {
+    Observables\nemiten en cada cambio\nde valor o estado
+  }
+}
+
+' =========================================================
+'  FLUJOS
+' =========================================================
+
+OBS --> CONV : convencion
+OBS --> CRE : se crea
+CRE --> EJE : requiere subscribe()
+EJE --> FIN : si emite unico
+EJE --> INF : si no completa
+
+OBS --> OPS : operadores
+WF --> PHC : API nativa
+WI --> PHC : interceptors
+WJS --> PHC : JSONP
+
+PHC --> OBSH : habilita
+OBSH --> SVC : servicios inyectan para HTTP
+
+FG --> FC : contiene
+FA --> FC : contiene
+FG --> FA : contiene
+FC --> VS : validadores
+FC --> VA : validadores async
+RFM --> FG : activa directivas
+
+S1 --> S2 : importar modulo
+S2 --> S3 : definir modelo TS
+S3 --> S4 : conectar template
+S4 --> OBS : emite cambios reactivos
+
+legend right
+  |= Tema |= Detalle |
+  | RxJS | Observable es peresoso: no hace nada sin subscribe() |
+  | Operadores | Se encadenan en .pipe(map(...).filter(...)) |
+  | HttpClient | provideHttpClient en app.config.ts, no en modulo |
+  | Reactive Forms | TS es unica fuente de verdad; HTML solo conecta |
+endlegend
+
+note bottom of OBSH
+  IMPORTANTE:
+  HttpClient devuelve Observable,
+  NO Promise. Para ejecutar la
+  peticion hay que suscribirse
+  (subscribe o async pipe).
+end note
+
+note right of VA
+  Validaciones asincronas
+  son utiles para consultar
+  APIs (ej: email ya usado).
+  Mientras se ejecuta, el
+  control adopta estado 'pending'.
+end note
+
+@enduml

@@ -26,5 +26,26 @@
     "file": "diagrama-be-secuencia-bean.puml",
     "date": "2026-06-18",
     "description": "Cómo Spring IoC crea, inyecta y maneja Beans desde el ComponentScan hasta el proxy AOP"
+  },
+  {
+    "id": "fe-pipa-1",
+    "label": "FE-pipa — Lifecycle, Binding, Directivas, Pipes",
+    "file": "diagrama-fe-pipa-lifecycle-binding.puml",
+    "date": "2026-06-18",
+    "description": "Frontend Angular: ciclo de vida (8 hooks), one/two-way binding, directivas/contenedores y pipes"
+  },
+  {
+    "id": "fe-pipa-2",
+    "label": "FE-pipa — Routing, Lazy, Guards, Servicios",
+    "file": "diagrama-fe-pipa-routing-services.puml",
+    "date": "2026-06-18",
+    "description": "Routing con provideRouter, lazy loading, guards CanActivateFn, navegación programática, servicios con inject()"
+  },
+  {
+    "id": "fe-pipa-3",
+    "label": "FE-pipa — RxJS + HttpClient + Reactive Forms",
+    "file": "diagrama-fe-pipa-rxjs-forms.puml",
+    "date": "2026-06-18",
+    "description": "Observable + Operadores + HttpClient + FormControl/FormGroup/FormArray con flujo del formulario reactivo"
   }
 ]

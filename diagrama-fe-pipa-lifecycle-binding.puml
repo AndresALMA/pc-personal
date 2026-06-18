@@ -1,0 +1,161 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FEFEFE
+skinparam dpi 100
+skinparam defaultFontSize 11
+
+title "FE Angular - Ciclo de Vida + Binding + Directivas/Contenedores + Pipes"
+
+' =========================================================
+'  Angular Frontend: bloques fundamentales
+'  1) Ciclo de vida (hooks)
+'  2) Binding (one-way / two-way)
+'  3) Directivas y contenedores
+'  4) Pipes
+' =========================================================
+
+package "1. Ciclo de Vida del Componente" as LIFE #FFE0B0 {
+
+  class "@Component" as Comp {
+    selector\ntemplate\nstyles\nstandalone: true
+  }
+
+  class "Constructor" as Cons {
+    inyeccion de\ndependencias
+  }
+
+  package "Hooks (en orden)" #FFD08A {
+    class "ngOnChanges" as OC {
+      @Input cambia\nrecibe SimpleChanges\n(valor actual, anterior, firstChange)
+    }
+    class "ngOnInit" as OI {
+      inicializacion unica\nfetch / suscripciones
+    }
+    class "ngDoCheck" as DC {
+      deteccion manual\nde cambios
+    }
+    class "ngAfterContentInit" as ACI {
+      contenido proyectado\n(ng-content) listo\n@ContentChild()
+    }
+    class "ngAfterContentChecked" as ACC {
+      verifica cambios en\ncontenido proyectado
+    }
+    class "ngAfterViewInit" as AVI {
+      vista del componente\nlista (@ViewChild())
+    }
+    class "ngAfterViewChecked" as AVC {
+      verifica cambios en\nla vista del componente
+    }
+    class "ngOnDestroy" as OD {
+      limpieza\nunsubscribe\nclear timers / handlers
+    }
+  }
+}
+
+package "2. Binding" as BIND #B0D0FF {
+
+  package "One-Way Binding" #9CB8E0 {
+    class "Interpolacion" as INT {
+      Componente -> Vista\n{{ mensaje }}
+    }
+    class "Property Binding" as PB {
+      Componente -> Vista\n[src] = "URL"\npadre -> hijo @Input()
+    }
+    class "Event Binding" as EB {
+      Vista -> Componente\n(click) = "metodo($event)"\nhijo -> padre\n@Output() + EventEmitter<T>()
+    }
+  }
+
+  package "Two-Way Binding" #80A0FF {
+    class "ngModel" as NM {
+      [(ngModel)] = "prop"\nsincroniza vista\ny componente
+    }
+  }
+}
+
+package "3. Directivas y Contenedores" as DIR #C0E0C0 {
+
+  class "ng-container" as NCON {
+    agrupa logica\nsin agregar HTML\nal DOM final
+  }
+  class "ng-content" as NCT {
+    punto de proyeccion\nhijo recibe contenido\ndel padre
+  }
+  class "ng-template" as NTPL {
+    contenido dormido\nse muestra solo\ncuando se referencia
+  }
+
+  class "ngClass" as NCL {
+    cambia clases CSS\nsegun condicion
+  }
+  class "ngStyle" as NST {
+    aplica estilos CSS\ninline dinamicos
+  }
+}
+
+package "4. Pipes" as PIPE #E0C0E0 {
+
+  class "Pipes (formateadores)" as P {
+    transforman datos\na otros tipos\nen el template
+  }
+
+  class "CurrencyPipe" as CURR {
+    {{ dinero | currency:'ARS' }}\n{{ dinero | currency:'USD' }}
+  }
+
+  class "Otros Pipes" as OTH {
+    uppercase / lowercase / titlecase\ndate / decimal / slice / json
+  }
+}
+
+' =========================================================
+'  FLUJOS
+' =========================================================
+
+Comp --> Cons : new ClienteComponent(svc)
+Cons --> OC : inicializa @Input
+OC --> OI : primer cambio aplicado
+OI --> DC : deteccion general
+DC --> ACI : contenido hijo listo
+ACI --> ACC : verifica proyectado
+ACC --> AVI : vista del padre lista
+AVI --> AVC : verifica vista
+AVC --> OD : componente se destruye
+
+' Binding
+PB --> Comp : envia @Input
+Comp --> INT : expone propiedades
+Comp --> EB : expone @Output
+NM --> Comp : sincroniza ambos sentidos
+
+' Directivas / Contenedores
+NCON --> Comp : agrupa sin DOM
+NCT --> Comp : proyecta contenido del padre
+NTPL --> Comp : render condicional
+NCL --> Comp : aplica clase dinamica
+NST --> Comp : aplica estilo dinamico
+
+' Pipes
+Comp --> P : usa
+P --> CURR : moneda con codigo
+P --> OTH : resto de transformaciones
+
+legend right
+  |= Tema |= Detalle |
+  | Lifecycle | 8 hooks en orden estricto, limpieza en ngOnDestroy |
+  | Binding  | One-way (vista o componente), Two-way (ambos) |
+  | Directivas| Contenedores (ng-container/ng-content/ng-template) |
+  |           | Atributos (ngClass / ngStyle) |
+  | Pipes    | Transforman datos en la vista sin mutarlos |
+endlegend
+
+note bottom of Comp
+  Resumen didactico:
+  Hooks se ejecutan en orden estricto.
+  ngOnChanges se dispara ANTES de ngOnInit
+  y cada vez que cambia un @Input.
+  ngOnDestroy es el ultimo: siempre limpiar
+  suscripciones para evitar memory leaks.
+end note
+
+@enduml

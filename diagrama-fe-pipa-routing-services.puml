@@ -1,0 +1,142 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FEFEFE
+skinparam dpi 100
+skinparam defaultFontSize 11
+
+title "FE Angular - Routing + Lazy Loading + Guards + Servicios/DI"
+
+' =========================================================
+'  Angular Frontend: navegacion y servicios
+'  1) Routing (provideRouter, outlets, links)
+'  2) Lazy loading
+'  3) Guards (CanActivateFn)
+'  4) Navegacion programatica
+'  5) Servicios e inyeccion de dependencias
+' =========================================================
+
+package "1. Routing" as ROUTE #B0D0FF {
+
+  class "app.config.ts" as CFG {
+    provideRouter(\n  routes,\n  withComponentInputBinding()\n)
+  }
+
+  class "app.routes.ts" as RT {
+    Routes\n[]\npath -> component\npath '**' fallback 404
+  }
+
+  class "<router-outlet>" as OUTLET {
+    placeholder en HTML\nAngular inyecta el\ncomponente de la ruta
+  }
+
+  class "routerLink" as RL {
+    navegacion declarativa\nsin recargar\nalternativa a href
+  }
+
+  class "routerLinkActive" as RLA {
+    anade clase CSS\nautomaticamente\ncuando la ruta esta activa
+  }
+
+  class "withComponentInputBinding()" as WCIB {
+    mapea params y query\ncomo @Input()\nen el componente destino\npath: 'empleados/:id'\n-> @Input() id: string
+  }
+}
+
+package "2. Lazy Loading" as LAZY #80C0E0 {
+
+  class "loadComponent" as LC {
+    carga el componente\nsolo al navegar\nreduce bundle inicial
+  }
+
+  class "Chunk separado" as CHUNK {
+    cliente.chunk.js\nempleado.chunk.js\n404.chunk.js
+  }
+}
+
+package "3. Guards" as GUARD #E0A0A0 {
+
+  class "CanActivateFn" as CAF {
+    firma: () => boolean | UrlTree\n   | Observable<...> | Promise<...>\nTrue = permite entrar\nFalse = bloquea\nUrlTree = redirecciona
+  }
+
+  class "Ej: AuthGuard" as AUTH {
+    evita entrada si\nno esta logueado
+  }
+
+  class "Ej: FormSaveGuard" as FORM {
+    evita salida si\nno guardo el form
+  }
+}
+
+package "4. Navegacion Programatica" as NAV #C0E0C0 {
+
+  class "Router (servicio)" as R {
+    inyectable desde TS\nnavega tras eventos\nej: login OK -> /dashboard
+  }
+
+  class "Diferencia" as DIF {
+    routerLink: HTML (declarativa)\nRouter.navigate: TS (imperativa)
+  }
+}
+
+package "5. Servicios e Inyeccion de Dependencias" as SVC #FFD0A0 {
+
+  class "@Injectable" as INJ {
+    providedIn: 'root'\nsingleton por defecto
+  }
+
+  class "inject(Service)" as INJF {
+    funcion recomendada\nsobre constructor\nSintaxis: private srv = inject(MiService)
+  }
+
+  class "Providers (legacy)" as PROV {
+    si NO es root\nse registra en\nproviders del modulo
+  }
+}
+
+' =========================================================
+'  FLUJOS
+' =========================================================
+
+CFG --> RT : registra tabla
+RT --> OUTLET : mapea URL -> componente
+OUTLET --> Comp : inyecta componente
+Comp --> RL : navegacion declarativa
+RL --> RLA : marca activa
+CFG --> WCIB : habilita input binding
+WCIB --> Comp : params ruta -> @Input()
+
+RT --> LC : carga perezosa
+LC --> CHUNK : genera chunks diferidos
+
+CAF --> AUTH : ejemplo entrada
+CAF --> FORM : ejemplo salida
+
+R --> DIF : navega desde codigo
+INJ --> INJF : inyecta servicio
+INJF --> Comp : inyeccion recomendada
+INJ --> PROV : alternativa legacy
+
+legend right
+  |= Tema |= Detalle |
+  | Routing | provideRouter activa el servicio de rutas |
+  | Lazy Loading | cada ruta con loadComponent = chunk separado |
+  | Guards | CanActivateFn admite boolean / UrlTree / Observable / Promise |
+  | Servicios | @Injectable singleton + inject() es lo recomendado |
+endlegend
+
+note right of CAF
+  CanActivateFn es la forma moderna
+  y REEMPLAZA a las clases CanActivate.
+  La funcion es pura, sin estado,
+  ideal para tests unitarios.
+end note
+
+note bottom of INJF
+  Inyeccion de dependencias:
+  - Servicios se inyectan UNA vez (singleton)
+  - Componentes consumen la misma instancia
+  - Permite comunicar hermanos sin @Input/@Output
+end note
+
+@enduml
