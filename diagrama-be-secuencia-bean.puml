@@ -1,0 +1,111 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FEFEFE
+
+title "Secuencia BE: Creación + Inyección de un Bean en Spring IoC"
+
+' ============================================================
+'  Cómo Spring maneja un @Service desde su declaración
+'  hasta que queda listo para inyectarse en otro bean.
+' ============================================================
+
+actor "main()\n@SpringBootApplication" as MAIN
+participant "SpringApplication.run()" as RUN
+participant "ApplicationContext\n(BeanFactory)" as CTX
+participant "Component\nScan" as SCAN
+participant "Reflection API\n(Class.forName)" as REF
+database "singleton cache\n(Map<Class, Bean>)" as CACHE
+participant "Constructor\nInjection\nResolver" as RES
+participant "@Service\nclienteService" as CS
+participant "@RestController\nclienteController" as CC
+participant "Bean\n(clienteService)" as BEAN
+
+== 1. Arranque de la aplicación ==
+MAIN -> RUN : SpringApplication.run(App.class, args)
+
+note right of RUN
+  @SpringBootApplication incluye:
+  · @Configuration
+  · @ComponentScan(basePackageClasses)
+  · @EnableAutoConfiguration
+end note
+
+RUN -> CTX : crear ApplicationContext
+
+== 2. ComponentScan: encontrar beans ==
+CTX -> SCAN : escanear paquete base
+
+loop para cada clase del paquete
+  SCAN -> REF : Class.forName(...) ¿tiene anotación?
+  REF --> SCAN : @Service / @Component /\n@RestController / @Repository
+end
+
+== 3. Creación del Bean (clienteService) ==
+CTX -> CS : nueva instancia?
+note right of CTX
+  Spring crea el bean LAZY o EAGER
+  según el @Lazy / scope.
+  Default: singleton + eager
+end note
+
+CTX -> CS : detectar constructor
+CS --> CTX : constructor requerido:\n(clienteRepository, mapper)
+
+== 4. Resolución de dependencias ==
+CTX -> RES : necesito clienteRepository\ny mapper
+RES -> CACHE : ¿ya están creados?
+CACHE --> RES : sí (ya fueron escaneados)
+
+== 5. Inyección por constructor ==
+CTX -> CS : new clienteService(repo, mapper)
+CS --> CTX : instancia lista
+
+== 6. Post-construcción ==
+CTX -> CS : @PostConstruct
+CS -> CS : inicialización\nej: cargar catálogo en memoria
+
+== 7. Proxy AOP para @Transactional ==
+CTX -> BEAN : envolver en proxy CGLIB
+note right of BEAN
+  El proxy intercepta llamadas
+  a métodos @Transactional:
+  · BEGIN TX
+  · ejecutar método
+  · COMMIT o ROLLBACK
+  El bean "real" está dentro del proxy.
+end note
+
+BEAN --> CTX : clienteService listo
+
+== 8. Cache singleton ==
+CTX -> CACHE : guardar(clienteService)
+
+== 9. Ahora crear clienteController ==
+CTX -> CC : nueva instancia
+CC --> CTX : constructor requerido:\n(clienteService)
+
+CTX -> CACHE : dame clienteService
+CACHE --> CTX : bean listo (cached)
+
+CTX -> CC : new clienteController(clienteService)
+CC --> CTX : instancia lista
+
+== 10. Listo para servir requests ==
+CTX --> RUN : contexto inicializado\ntodos los beans registrados
+RUN --> MAIN : ApplicationStarted
+
+note over MAIN, BEAN
+  ==========================================
+   Resumen del flujo:
+  ==========================================
+  · main() arranca contexto
+  · ComponentScan detecta @Service, @Component, etc.
+  · Spring crea beans en orden topológico (dependencias primero)
+  · Inyecta por constructor (NO @Autowired en fields)
+  · @Transactional crea proxy AOP
+  · Beans se cachean (singleton)
+  · Por último, los @Controller reciben HTTP
+  ==========================================
+end note
+
+@enduml

@@ -12,5 +12,19 @@
     "file": "diagrama-secuencia-request-rest.puml",
     "date": "2026-06-18",
     "description": "Diagrama de secuencia: cómo viaja una request REST desde el cliente hasta la base de datos"
+  },
+  {
+    "id": "be-arch",
+    "label": "BE — Arquitectura por capas",
+    "file": "diagrama-be-arquitectura.puml",
+    "date": "2026-06-18",
+    "description": "Backend: capas (Web/Service/Repository) + Spring IoC + cross-cutting concerns"
+  },
+  {
+    "id": "be-bean",
+    "label": "BE — Secuencia: Bean IoC",
+    "file": "diagrama-be-secuencia-bean.puml",
+    "date": "2026-06-18",
+    "description": "Cómo Spring IoC crea, inyecta y maneja Beans desde el ComponentScan hasta el proxy AOP"
   }
 ]

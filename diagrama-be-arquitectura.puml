@@ -1,0 +1,180 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FEFEFE
+
+title "Backend PROG 3 — Arquitectura en Capas + Spring IOC"
+
+' ============================================================
+'  BACKEND: arquitectura completa (capas) + Spring IoC
+'  Vista conceptual para examen/entendimiento general.
+' ============================================================
+
+package "<size:14>Cliente (FE/Mobile/Tercero)</size>" as CLIENT #E8F5E9 {
+  class "REST Client\n(Fetch / HttpClient / Axios)" as FE
+}
+
+package "<size:14>Backend: Spring Boot Application</size>" as BE #E0E0FF {
+
+  ' ----------------------------------------------------------
+  '  Capa de Entrada (Web Layer)
+  ' ----------------------------------------------------------
+  package "Web Layer (HTTP/JSON)" #C8DAFF {
+    class "@RestController\nclienteController" as Ctrl {
+      + getById(id)
+      + create(dto)
+      + update(id, dto)
+      + delete(id)
+    }
+    class "DTO ClienteDTO" as DTO {
+      id\nnombre\nemail\ndocumento
+    }
+    class "ExceptionHandler\n@ControllerAdvice" as ExcH {
+      + handleNotFound()
+      + handleValidation()
+    }
+    class "ResponseEntity<>" as RespEnt {
+      body\nstatusCode\nheaders
+    }
+  }
+
+  ' ----------------------------------------------------------
+  '  Capa de Negocio (Service Layer)
+  ' ----------------------------------------------------------
+  package "Service Layer (Lógica de negocio)" #B0D0FF {
+    interface "IClienteService" as IService {
+      + buscarPorId(id)
+      + crear(dto)
+      + actualizar(id, dto)
+      + eliminar(id)
+    }
+    class "clienteService\n@Service / @Transactional" as Svc {
+      - repository\n- mapper
+      + validaciones()
+      + reglas de dominio
+    }
+    class "Mapper\n(Entity <-> DTO)" as Mapper {
+      + toDTO(entity)
+      + toEntity(dto)
+    }
+  }
+
+  ' ----------------------------------------------------------
+  '  Capa de Datos (Repository Layer)
+  ' ----------------------------------------------------------
+  package "Repository Layer (Acceso a datos)" #98B8FF {
+    interface "IClienteRepository\nJpaRepository<T,ID>" as IRepo {
+      + findById(id)\n+ save(entity)\n+ deleteById(id)\n+ findAll()
+    }
+  }
+
+  ' ----------------------------------------------------------
+  '  Capa de Persistencia (Data Layer)
+  ' ----------------------------------------------------------
+  package "Persistence Layer" #80A0FF {
+    class "@Entity\nCliente" as Entity {
+      @Id Long id\n@Column String nombre\n@Column String email\n@Version Long version
+    }
+    class "Hibernate ORM" as HBM {
+      mapea @Entity a tablas\nSessionFactory\nEntityManager
+    }
+    database "Base de Datos\n(MySQL / H2)" as DB {
+      Table: cliente\n-----------\nid (PK)\nnombre\nemail\nversion
+    }
+  }
+
+  ' ----------------------------------------------------------
+  '  Spring IoC Container (capa transversal)
+  ' ----------------------------------------------------------
+  package "Spring IoC / DI Container" #4070FF {
+    class "@SpringBootApplication" as SBA {
+      = @Configuration\n= @ComponentScan\n= @EnableAutoConfiguration
+    }
+    class "ApplicationContext\n(BeanFactory)" as IoC {
+      - mapa de beans\n- ciclo de vida\n- proxy AOP
+    }
+    class "@Component / @Service /\n@RestController /\n@Repository" as Stereotypes {
+      anotaciones que\nmarcan clases como\nbeans gestionados
+    }
+    class "@Autowired /\nConstructor Injection" as DI {
+      inyección de\ndependencias entre\nbeans
+    }
+    class "@Transactional\n(AOP Proxy)" as TX {
+      crea proxy que abre/commit/\nrollback transacciones
+    }
+    class "application.yml" as Config {
+      server.port\nspring.datasource\nspring.jpa.hibernate\nlogging.level
+    }
+  }
+
+  ' ----------------------------------------------------------
+  '  Utilerías transversales
+  ' ----------------------------------------------------------
+  package "Cross-Cutting Concerns" #5870C0 {
+    class "Validation\n@Valid / @NotNull" as Valid
+    class "Logging\nSLF4J + Logback" as Log
+    class "Security\n(JWT/Filtros)" as Sec
+    class "Testing\nJUnit5 + Mockito" as TestStack {
+      @Test @Mock @InjectMocks\n@ExtendWith(MockitoExtension)
+    }
+  }
+}
+
+package "<size:14>Cliente (FE/Mobile/Tercero)</size>" as CLIENT2 #E8F5E9 {
+  class "JSON Response" as Out
+}
+
+' ===========================================================
+'  CONEXIONES PRINCIPALES
+' ===========================================================
+
+CLIENT --> Ctrl : HTTP GET/POST\nBody: JSON
+Ctrl --> RespEnt : envuelve
+Ctrl --> Svc : delega lógica
+Ctrl --> DTO : usa
+Ctrl --> ExcH : captura errores
+
+Svc ..|> IService : implements
+Svc --> IRepo : usa (inyectado)
+Svc --> Mapper : convierte
+Svc --> TX : proxy transaccional
+Svc --> Valid : validaciones
+Svc --> Log : logs
+
+IRepo <.. Entity : gestiona
+IRepo --> HBM : persiste
+HBM --> DB : SQL
+
+IoC --> Stereotypes : escanea
+IoC --> DI : inyecta beans
+IoC --> TX : crea proxies
+IoC --> Config : lee configuración
+SBA --> IoC : arranca contexto
+
+TestStack ..> Svc : mockea dependencias\n(aisla la unidad)
+
+Ctrl --> Out : responde JSON
+
+' ===========================================================
+'  LEYENDA / NOTAS
+' ===========================================================
+
+legend right
+  |= Capa |= Responsabilidad | Anotaciones clave |
+  | Web    | Recepción HTTP, validación de entrada | @RestController, @RequestMapping |
+  | Service| Reglas de negocio, orquestación | @Service, @Transactional |
+  | Repository| Acceso a datos, consultas | @Repository, JpaRepository |
+  | Persistence| ORM, SQL, transacciones reales | @Entity, Hibernate |
+  | IoC | Gestión de beans, inyección, AOP | @Autowired, configuración |
+endlegend
+
+note bottom of IoC
+  **Cómo nace Spring:**
+  1. @SpringBootApplication arranca contexto
+  2. ComponentScan busca clases con @Component, @Service, etc.
+  3. ApplicationContext crea instancias (beans)
+  4. Inyecta dependencias por constructor
+  5. Para @Transactional: crea un proxy AOP alrededor del bean
+  6. Cuando llega request, DispatcherServlet enruta al @Controller correcto
+end note
+
+@enduml
