@@ -34,7 +34,7 @@ package "Backend: Spring Boot Application" {
 
   package "Service Layer (Logica de negocio)" {
     interface "IClienteService" as ISvc
-    class "clienteService\n@Service\n@Transactional" as Svc {
+    class "clienteService\nService\nTransactional" as Svc {
       validar
       reglas
       catalogo
@@ -47,7 +47,7 @@ package "Backend: Spring Boot Application" {
   }
 
   package "Persistence Layer" {
-    class "Cliente\n@Entity" as Ent {
+    class "Cliente\nEntity" as Ent {
       Long id
       String nombre
       String email
@@ -68,7 +68,7 @@ package "Backend: Spring Boot Application" {
       ciclo de vida
       proxy AOP
     }
-    class "Component Scan\n@Service\n@Component\n@RestController" as Scan
+    class "Component Scan\nService\nComponent\nRestController" as Scan
     class "Constructor\nInjection" as DI
     class "Transactional\nAOP Proxy" as TX
     class "application.yml\nproperties" as Conf
