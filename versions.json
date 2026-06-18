@@ -4,48 +4,55 @@
     "label": "v1 — Arquitectura Integral BE-FE",
     "file": "diagrama-arquitectura-BE-FE-v1.puml",
     "date": "2026-06-17",
-    "description": "Versión inicial: arquitectura completa Backend + Frontend con todas las unidades de la materia"
+    "description": "Versión inicial: arquitectura completa Backend + Frontend con todas las unidades de la materia",
+    "subject": "befe"
   },
   {
     "id": "v2",
     "label": "v2 — Secuencia: Request REST",
     "file": "diagrama-secuencia-request-rest.puml",
     "date": "2026-06-18",
-    "description": "Diagrama de secuencia: cómo viaja una request REST desde el cliente hasta la base de datos"
+    "description": "Diagrama de secuencia: cómo viaja una request REST desde el cliente hasta la base de datos",
+    "subject": "befe"
   },
   {
     "id": "be-arch",
     "label": "BE — Arquitectura por capas",
     "file": "diagrama-be-arquitectura.puml",
     "date": "2026-06-18",
-    "description": "Backend: capas (Web/Service/Repository) + Spring IoC + cross-cutting concerns"
+    "description": "Backend: capas (Web/Service/Repository) + Spring IoC + cross-cutting concerns",
+    "subject": "be"
   },
   {
     "id": "be-bean",
     "label": "BE — Secuencia: Bean IoC",
     "file": "diagrama-be-secuencia-bean.puml",
     "date": "2026-06-18",
-    "description": "Cómo Spring IoC crea, inyecta y maneja Beans desde el ComponentScan hasta el proxy AOP"
+    "description": "Cómo Spring IoC crea, inyecta y maneja Beans desde el ComponentScan hasta el proxy AOP",
+    "subject": "be"
   },
   {
     "id": "fe-pipa-1",
     "label": "FE-pipa — Lifecycle, Binding, Directivas, Pipes",
     "file": "diagrama-fe-pipa-lifecycle-binding.puml",
     "date": "2026-06-18",
-    "description": "Frontend Angular: ciclo de vida (8 hooks), one/two-way binding, directivas/contenedores y pipes"
+    "description": "Frontend Angular: ciclo de vida (8 hooks), one/two-way binding, directivas/contenedores y pipes",
+    "subject": "fe"
   },
   {
     "id": "fe-pipa-2",
     "label": "FE-pipa — Routing, Lazy, Guards, Servicios",
     "file": "diagrama-fe-pipa-routing-services.puml",
     "date": "2026-06-18",
-    "description": "Routing con provideRouter, lazy loading, guards CanActivateFn, navegación programática, servicios con inject()"
+    "description": "Routing con provideRouter, lazy loading, guards CanActivateFn, navegación programática, servicios con inject()",
+    "subject": "fe"
   },
   {
     "id": "fe-pipa-3",
     "label": "FE-pipa — RxJS + HttpClient + Reactive Forms",
     "file": "diagrama-fe-pipa-rxjs-forms.puml",
     "date": "2026-06-18",
-    "description": "Observable + Operadores + HttpClient + FormControl/FormGroup/FormArray con flujo del formulario reactivo"
+    "description": "Observable + Operadores + HttpClient + FormControl/FormGroup/FormArray con flujo del formulario reactivo",
+    "subject": "fe"
   }
 ]

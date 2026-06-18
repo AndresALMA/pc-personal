@@ -239,6 +239,92 @@
         to { opacity: 1; transform: scale(1); }
       }
       .zoom-enter { animation: zoomIn 0.2s ease-out; }
+
+      /* ===== View System ===== */
+      .view { display: none; }
+      .view.active { display: block; }
+
+      /* ===== Subject Grid (Landing) ===== */
+      .subject-grid {
+        display: grid; grid-template-columns: 1fr; gap: 1rem; margin-bottom: 1.5rem;
+      }
+      @media (min-width: 640px) { .subject-grid { grid-template-columns: repeat(2, 1fr); } }
+      @media (min-width: 1024px) { .subject-grid { grid-template-columns: repeat(3, 1fr); } }
+
+      .subject-card {
+        display: block; text-decoration: none; color: inherit;
+        background: #fff; border-radius: 0.75rem; border: 2px solid #e2e8f0;
+        padding: 1.5rem; cursor: pointer;
+        transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+      }
+      .subject-card:hover {
+        border-color: #94a3b8; box-shadow: 0 4px 12px rgba(0,0,0,0.08); transform: translateY(-2px);
+      }
+      .subject-card:active { transform: translateY(0); }
+      .subject-card-icon { font-size: 2rem; margin-bottom: 0.75rem; display: block; }
+      .subject-card-title { font-size: 1.125rem; font-weight: 700; color: #0f172a; margin-bottom: 0.25rem; }
+      .subject-card-desc { font-size: 0.875rem; color: #475569; margin-bottom: 0.75rem; }
+      .subject-card-topics { display: flex; flex-wrap: wrap; gap: 0.375rem; margin-bottom: 1rem; }
+      .subject-card-tag {
+        font-size: 0.7rem; padding: 0.2rem 0.5rem; border-radius: 9999px;
+        background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0;
+      }
+      .subject-card-cta {
+        font-size: 0.8rem; font-weight: 600; display: flex; align-items: center; gap: 0.25rem;
+      }
+      .subject-card-cta-arrow { transition: transform 0.15s; }
+      .subject-card:hover .subject-card-cta-arrow { transform: translateX(4px); }
+
+      /* ===== Subject Page ===== */
+      .back-link {
+        display: inline-flex; align-items: center; gap: 0.375rem;
+        font-size: 0.875rem; color: #64748b; text-decoration: none;
+        margin-bottom: 1rem; transition: color 0.15s;
+      }
+      .back-link:hover { color: #1e293b; }
+      .subject-header { margin-bottom: 1.5rem; }
+      .subject-header-icon { font-size: 1.5rem; margin-right: 0.5rem; }
+      .subject-header-title { font-size: 1.25rem; font-weight: 700; color: #0f172a; }
+      .subject-header-desc { font-size: 0.875rem; color: #475569; margin-top: 0.25rem; }
+      @media (min-width: 640px) { .subject-header-title { font-size: 1.5rem; } }
+
+      /* ===== Content Section ===== */
+      .content-section { margin-bottom: 1.5rem; }
+      .content-section-title {
+        font-size: 1rem; font-weight: 600; color: #334155; margin-bottom: 0.75rem;
+        padding-bottom: 0.5rem; border-bottom: 1px solid #e2e8f0;
+      }
+
+      /* ===== Accordion ===== */
+      .topic-accordion {
+        border: 1px solid #e2e8f0; border-radius: 0.5rem; overflow: hidden;
+        margin-bottom: 0.5rem; background: #fff;
+      }
+      .topic-header {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 0.75rem 1rem; cursor: pointer; user-select: none;
+        font-weight: 600; font-size: 0.875rem; color: #1e293b;
+        transition: background 0.15s;
+      }
+      .topic-header:hover { background: #f8fafc; }
+      .topic-header-icon { font-size: 0.75rem; color: #94a3b8; transition: transform 0.2s; }
+      .topic-accordion.open .topic-header-icon { transform: rotate(90deg); }
+      .topic-body {
+        display: none; padding: 0 1rem 1rem; font-size: 0.875rem; line-height: 1.65;
+        color: #334155;
+      }
+      .topic-accordion.open .topic-body { display: block; }
+      .topic-body p { margin-bottom: 0.75rem; }
+      .topic-body p:last-child { margin-bottom: 0; }
+      .topic-body code {
+        font-size: 0.8rem; background: #f1f5f9; padding: 0.125rem 0.375rem;
+        border-radius: 0.25rem; color: #dc2626;
+      }
+      .topic-body pre {
+        font-size: 0.8rem; background: #0f172a; color: #e2e8f0;
+        padding: 0.75rem 1rem; border-radius: 0.5rem; overflow-x: auto;
+        margin-bottom: 0.75rem;
+      }
     </style>
   </head>
 
@@ -247,13 +333,56 @@
 
       <header class="header">
         <h1>Arquitectura Integral — PROG 3 2026</h1>
-        <p>Backend &lt;&gt; Frontend — Diagrama conceptual de la curr&iacute;cula</p>
+        <p id="header-subtitle">Seleccion&aacute; una materia para explorar</p>
       </header>
 
       <main class="main">
 
-        <!-- Version Selector -->
-        <div class="card version-selector">
+        <!-- VIEW: Landing -->
+        <section id="view-landing" class="view active">
+          <div class="subject-grid" id="subject-grid"></div>
+
+          <div class="info-grid">
+            <div class="info-card info-card-be">
+              <h3 class="info-title info-title-be">
+                <span class="info-icon">&#9000;</span> Backend
+              </h3>
+              <ul class="info-list">
+                <li class="info-item"><span class="info-bullet info-bullet-be">&bull;</span> <span>Java 21 + POO + SOLID</span></li>
+                <li class="info-item"><span class="info-bullet info-bullet-be">&bull;</span> <span>Colecciones y Gen&eacute;ricos</span></li>
+                <li class="info-item"><span class="info-bullet info-bullet-be">&bull;</span> <span>Spring Boot + JPA + RESTful</span></li>
+                <li class="info-item"><span class="info-bullet info-bullet-be">&bull;</span> <span>Testing (JUnit/Mockito)</span></li>
+                <li class="info-item"><span class="info-bullet info-bullet-be">&bull;</span> <span>Microservicios</span></li>
+              </ul>
+            </div>
+
+            <div class="info-card info-card-fe">
+              <h3 class="info-title info-title-fe">
+                <span class="info-icon">&#127760;</span> Frontend
+              </h3>
+              <ul class="info-list">
+                <li class="info-item"><span class="info-bullet info-bullet-fe">&bull;</span> <span>HTML5 + CSS3 + Tailwind</span></li>
+                <li class="info-item"><span class="info-bullet info-bullet-fe">&bull;</span> <span>JavaScript DOM + Fetch</span></li>
+                <li class="info-item"><span class="info-bullet info-bullet-fe">&bull;</span> <span>TypeScript + Utility Types</span></li>
+                <li class="info-item"><span class="info-bullet info-bullet-fe">&bull;</span> <span>Angular + RxJS</span></li>
+                <li class="info-item"><span class="info-bullet info-bullet-fe">&bull;</span> <span>Signals + Standalone Components</span></li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: Subject -->
+        <section id="view-subject" class="view">
+          <a href="#/" class="back-link" id="back-link">&larr; Volver al inicio</a>
+          <div class="subject-header" id="subject-header"></div>
+          <div class="content-section">
+            <h3 class="content-section-title">Colecciones de contenido</h3>
+            <div id="content-accordion"></div>
+          </div>
+        </section>
+
+        <!-- Version Selector (shared) -->
+        <div class="card version-selector" id="version-selector" style="display:none">
           <div class="version-row">
             <label for="version-select" class="version-label">Versi&oacute;n del diagrama</label>
             <div class="version-controls">
@@ -264,8 +393,8 @@
           <p id="version-description" class="version-desc"></p>
         </div>
 
-        <!-- Diagram Card -->
-        <div class="card diagram-card">
+        <!-- Diagram Card (shared) -->
+        <div class="card diagram-card" id="diagram-card" style="display:none">
           <div class="diagram-header">
             <h2 class="diagram-title">Diagrama de Arquitectura</h2>
             <span class="diagram-hint">Toca para ampliar</span>
@@ -294,35 +423,6 @@
             <a id="error-download-link" href="#" download class="error-link">
               Descargar archivo .puml
             </a>
-          </div>
-        </div>
-
-        <!-- Info Cards -->
-        <div class="info-grid">
-          <div class="info-card info-card-be">
-            <h3 class="info-title info-title-be">
-              <span class="info-icon">&#9000;</span> Backend
-            </h3>
-            <ul class="info-list">
-              <li class="info-item"><span class="info-bullet info-bullet-be">&bull;</span> <span>Java 21 + POO + SOLID</span></li>
-              <li class="info-item"><span class="info-bullet info-bullet-be">&bull;</span> <span>Colecciones y Gen&eacute;ricos</span></li>
-              <li class="info-item"><span class="info-bullet info-bullet-be">&bull;</span> <span>Spring Boot + JPA + RESTful</span></li>
-              <li class="info-item"><span class="info-bullet info-bullet-be">&bull;</span> <span>Testing (JUnit/Mockito)</span></li>
-              <li class="info-item"><span class="info-bullet info-bullet-be">&bull;</span> <span>Microservicios</span></li>
-            </ul>
-          </div>
-
-          <div class="info-card info-card-fe">
-            <h3 class="info-title info-title-fe">
-              <span class="info-icon">&#127760;</span> Frontend
-            </h3>
-            <ul class="info-list">
-              <li class="info-item"><span class="info-bullet info-bullet-fe">&bull;</span> <span>HTML5 + CSS3 + Tailwind</span></li>
-              <li class="info-item"><span class="info-bullet info-bullet-fe">&bull;</span> <span>JavaScript DOM + Fetch</span></li>
-              <li class="info-item"><span class="info-bullet info-bullet-fe">&bull;</span> <span>TypeScript + Utility Types</span></li>
-              <li class="info-item"><span class="info-bullet info-bullet-fe">&bull;</span> <span>Angular + RxJS</span></li>
-              <li class="info-item"><span class="info-bullet info-bullet-fe">&bull;</span> <span>Signals + Standalone Components</span></li>
-            </ul>
           </div>
         </div>
 
@@ -373,33 +473,286 @@
     </div>
 
     <script>
+      // ===== Data: FALLBACK_VERSIONS =====
       const FALLBACK_VERSIONS = [
         {
           id: 'v1',
           label: 'v1 — Arquitectura Integral BE-FE',
           file: 'diagrama-arquitectura-BE-FE-v1.puml',
           date: '2026-06-17',
-          description: 'Versión inicial: arquitectura completa Backend + Frontend'
+          description: 'Versión inicial: arquitectura completa Backend + Frontend',
+          subject: 'befe'
+        },
+        {
+          id: 'v2',
+          label: 'v2 — Secuencia: Request REST',
+          file: 'diagrama-secuencia-request-rest.puml',
+          date: '2026-06-18',
+          description: 'Diagrama de secuencia: cómo viaja una request REST desde el cliente hasta la base de datos',
+          subject: 'befe'
+        },
+        {
+          id: 'be-arch',
+          label: 'BE — Arquitectura por capas',
+          file: 'diagrama-be-arquitectura.puml',
+          date: '2026-06-18',
+          description: 'Backend: capas (Web/Service/Repository) + Spring IoC + cross-cutting concerns',
+          subject: 'be'
+        },
+        {
+          id: 'be-bean',
+          label: 'BE — Secuencia: Bean IoC',
+          file: 'diagrama-be-secuencia-bean.puml',
+          date: '2026-06-18',
+          description: 'Cómo Spring IoC crea, inyecta y maneja Beans desde el ComponentScan hasta el proxy AOP',
+          subject: 'be'
+        },
+        {
+          id: 'fe-pipa-1',
+          label: 'FE — Lifecycle, Binding, Directivas, Pipes',
+          file: 'diagrama-fe-pipa-lifecycle-binding.puml',
+          date: '2026-06-18',
+          description: 'Frontend Angular: ciclo de vida (8 hooks), one/two-way binding, directivas/contenedores y pipes',
+          subject: 'fe'
+        },
+        {
+          id: 'fe-pipa-2',
+          label: 'FE — Routing, Lazy, Guards, Servicios',
+          file: 'diagrama-fe-pipa-routing-services.puml',
+          date: '2026-06-18',
+          description: 'Routing con provideRouter, lazy loading, guards CanActivateFn, navegación programática, servicios con inject()',
+          subject: 'fe'
+        },
+        {
+          id: 'fe-pipa-3',
+          label: 'FE — RxJS + HttpClient + Reactive Forms',
+          file: 'diagrama-fe-pipa-rxjs-forms.puml',
+          date: '2026-06-18',
+          description: 'Observable + Operadores + HttpClient + FormControl/FormGroup/FormArray con flujo del formulario reactivo',
+          subject: 'fe'
         }
       ];
 
+      // ===== Data: SUBJECTS =====
+      const SUBJECTS = {
+        be: {
+          title: 'Backend',
+          icon: '\uD83D\uDCBB',
+          desc: 'Java, Spring Boot, Testing y Microservicios — todo el stack del lado del servidor',
+          topics: ['Java 21 + POO + SOLID', 'Colecciones y Gen\u00E9ricos', 'Spring Boot + JPA + RESTful', 'Testing (JUnit/Mockito)', 'Microservicios'],
+          color: 'blue'
+        },
+        fe: {
+          title: 'Frontend',
+          icon: '\uD83C\uDF10',
+          desc: 'HTML, CSS, TypeScript, Angular y RxJS — la cara visible de la aplicaci\u00F3n',
+          topics: ['HTML5 + CSS3', 'JavaScript DOM + Fetch', 'TypeScript + Utility Types', 'Angular + RxJS', 'Signals + Standalone Components'],
+          color: 'orange'
+        },
+        befe: {
+          title: 'BE + FE',
+          icon: '\uD83D\uDD17',
+          desc: 'Arquitectura integral y comunicaci\u00F3n entre capas — el cuadro completo',
+          topics: ['REST APIs', 'Arquitectura por capas', 'Spring IoC', 'Comunicaci\u00F3n FE\u2194BE', 'Diagramas de secuencia'],
+          color: 'purple'
+        }
+      };
+
+      // ===== Data: CONTENT =====
+      const CONTENT = {
+        be: [
+          {
+            topic: 'Java 21 + POO',
+            text: '<p><strong>Java 21</strong> es la versi\u00F3n LTS m\u00E1s reciente, trayendo features como <code>record</code> (clases de datos inmutables), <code>sealed classes</code> (jerarqu\u00EDas controladas), <code>pattern matching</code> para <code>instanceof</code> y <code>switch</code>, y <code>virtual threads</code> para concurrencia liviana.</p><p>La <strong>Programaci\u00F3n Orientada a Objetos</strong> es el paradigma central: clases como moldes, objetos como instancias. Los cuatro pilares son: <strong>abstracci\u00F3n</strong> (modelar entidades del dominio), <strong>encapsulamiento</strong> (ocultar estado interno), <strong>herencia</strong> (reutilizar comportamiento) y <strong>polimorfismo</strong> (misma interfaz, diferentes implementaciones).</p><p>En PROG 3 trabajamos con interfaces para definir contratos, clases abstractas para comportamiento base, y records para datos inmutables. El dise\u00F1o siempre favorece composici\u00F3n sobre herencia.</p>'
+          },
+          {
+            topic: 'SOLID',
+            text: '<p><strong>SOLID</strong> son cinco principios de dise\u00F1o que hacen el c\u00F3digo mantenible y extensible:</p><p><strong>S</strong> — <em>Single Responsibility</em>: cada clase tiene una \u00FAnica responsabilidad. Una clase que calcula impuestos <em>y</em> env\u00EDa emails viola SRP.</p><p><strong>O</strong> — <em>Open/Closed</em>: abierta para extensi\u00F3n, cerrada para modificaci\u00F3n. Usamos interfaces y polimorfismo para agregar comportamiento sin tocar c\u00F3digo existente.</p><p><strong>L</strong> — <em>Liskov Substitution</em>: una subclase debe poder reemplazar a su superclase sin romper el programa. Si hered\u00E1s, respet\u00E1 el contrato.</p><p><strong>I</strong> — <em>Interface Segregation</em>: mejor muchas interfaces chicas y espec\u00EDficas que una gigante. Clientes no deben depender de m\u00E9todos que no usan.</p><p><strong>D</strong> — <em>Dependency Inversion</em>: m\u00F3dulos de alto nivel no dependen de bajo nivel; ambos dependen de abstracciones. En Spring esto se logra con inyecci\u00F3n de dependencias.</p>'
+          },
+          {
+            topic: 'Colecciones y Gen\u00E9ricos',
+            text: '<p>El <strong>Collection Framework</strong> de Java es la base para manejar grupos de objetos. Las interfaces principales son:</p><p><strong>List</strong> — colecci\u00F3n ordenada con \u00EDndices. <code>ArrayList</code> (acceso r\u00E1pido por \u00EDndice) vs <code>LinkedList</code> (inserci\u00F3n/eliminaci\u00F3n eficiente).</p><p><strong>Set</strong> — sin duplicados. <code>HashSet</code> (basado en hashCode), <code>TreeSet</code> (ordenado).</p><p><strong>Map</strong> — pares clave-valor. <code>HashMap</code> (r\u00E1pido), <code>TreeMap</code> (ordenado), <code>LinkedHashMap</code> (orden de inserci\u00F3n).</p><p>Los <strong>gen\u00E9ricos</strong> (<code>List&lt;T&gt;</code>) dan type-safety en tiempo de compilaci\u00F3n. El <strong>Stream API</strong> permite procesamiento funcional: <code>filter</code>, <code>map</code>, <code>reduce</code>, <code>collect</code>. <code>Optional&lt;T&gt;</code> evita null pointer de forma declarativa.</p>'
+          },
+          {
+            topic: 'Spring Boot + JPA',
+            text: '<p><strong>Spring Boot</strong> es el framework de aplicaciones Java m\u00E1s usado. Simplifica la configuraci\u00F3n con auto-configuration y starter dependencies.</p><p><strong>Inyecci\u00F3n de dependencias</strong>: Spring maneja los objetos (beans) y los inyecta donde se necesitan. Anotaciones clave: <code>@Component</code>, <code>@Service</code>, <code>@Repository</code>, <code>@Controller</code>/<code>@RestController</code>.</p><p><strong>Spring Data JPA</strong> abstrae la capa de persistencia. Con <code>@Entity</code> mape\u00E1s clases a tablas, y <code>JpaRepository&lt;T, ID&gt;</code> te da CRUD autom\u00E1tico. Los m\u00E9todos derivados del nombre (<code>findByNombre</code>) generan queries autom\u00E1ticamente.</p><p>La arquitectura t\u00EDpica: Controller (HTTP) &#8594; Service (l\u00F3gica) &#8594; Repository (datos). Cada capa tiene una responsabilidad clara.</p>'
+          },
+          {
+            topic: 'Testing',
+            text: '<p>El testing automatizado es parte fundamental del desarrollo profesional. En PROG 3 usamos <strong>JUnit 5</strong> con <strong>Mockito</strong>.</p><p><strong>JUnit 5</strong> proporciona las anotaciones b\u00E1sicas: <code>@Test</code>, <code>@BeforeEach</code>, <code>@DisplayName</code>, y aserciones con <code>assertEquals</code>, <code>assertThrows</code>, etc.</p><p><strong>Mockito</strong> permite simular dependencias externas (repositorios, servicios remotos) para aislar la unidad bajo test. <code>@Mock</code> crea el mock, <code>@InjectMocks</code> lo inyecta, <code>when().thenReturn()</code> define comportamiento.</p><p><strong>TDD</strong> (Test-Driven Development): primero escrib\u00EDs el test que falla, despu\u00E9s la implementaci\u00F3n m\u00EDnima para que pase, y finalmente refactoriz\u00E1s. Test rojo &#8594; verde &#8594; refactor.</p>'
+          }
+        ],
+        fe: [
+          {
+            topic: 'HTML5 + CSS3',
+            text: '<p><strong>HTML5</strong> aporta sem\u00E1ntica con etiquetas como <code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;main&gt;</code>, <code>&lt;section&gt;</code>, <code>&lt;article&gt;</code> y <code>&lt;footer&gt;</code>. Esto mejora la accesibilidad y el SEO.</p><p><strong>CSS3</strong> trajo <strong>Flexbox</strong> (distribuci\u00F3n en una dimensi\u00F3n) y <strong>Grid</strong> (distribuci\u00F3n en dos dimensiones), que reemplazan los viejos floats y tables para layout. <strong>Media queries</strong> permiten dise\u00F1o responsive (<code>@media (min-width: 768px)</code>).</p><p>El approach mobile-first: dise\u00F1\u00E1 primero para pantallas chicas, despu\u00E9s agreg\u00E1 mejoras para pantallas grandes con <code>min-width</code>. Esto asegura que el sitio funcione en cualquier dispositivo.</p>'
+          },
+          {
+            topic: 'JavaScript DOM + Fetch',
+            text: '<p>El <strong>DOM</strong> (Document Object Model) es la representaci\u00F3n del HTML como un \u00E1rbol de objetos. Con JavaScript pod\u00E9s navegarlo y modificarlo: <code>document.getElementById()</code>, <code>element.querySelector()</code>, <code>element.addEventListener()</code>.</p><p><strong>Eventos</strong>: el Event Loop de JavaScript maneja la asincron\u00EDa. <code>setTimeout</code>, Promises, y async/await son herramientas clave. Las Promises tienen estados: pending, fulfilled, rejected.</p><p><strong>Fetch API</strong> reemplaza a XMLHttpRequest para llamadas HTTP. <code>fetch(url)</code> devuelve una Promise. <code>async/await</code> hace el c\u00F3digo as\u00EDncrono leer como s\u00EDncrono.</p><p><strong>CORS</strong> (Cross-Origin Resource Sharing) es una pol\u00EDtica de seguridad del navegador. El servidor debe incluir headers como <code>Access-Control-Allow-Origin</code> para permitir request desde or\u00EDgenes distintos.</p>'
+          },
+          {
+            topic: 'TypeScript',
+            text: '<p><strong>TypeScript</strong> es un superset de JavaScript que agrega tipos est\u00E1ticos. Compila a JS y atrapa errores en tiempo de desarrollo en vez de en producci\u00F3n.</p><p>Tipos b\u00E1sicos: <code>string</code>, <code>number</code>, <code>boolean</code>, <code>any</code> (evitar), <code>unknown</code> (preferir cuando no sab\u00E9s el tipo).</p><p><strong>Interfaces</strong> vs <strong>Types</strong>: interfaces describen la forma de un objeto y son extensibles (<code>extends</code>); types son alias que pueden ser uniones, intersecciones, o tipos primitivos. En Angular se usan ambos.</p><p><strong>Utility types</strong>: <code>Partial&lt;T&gt;</code>, <code>Required&lt;T&gt;</code>, <code>Pick&lt;T, K&gt;</code>, <code>Omit&lt;T, K&gt;</code>, <code>Record&lt;K, V&gt;</code>. Ahorran escribir tipos manualmente.</p><p><strong>Gen\u00E9ricos</strong>: <code>function identity&lt;T&gt;(arg: T): T</code> permiten componentes reutilizables type-safe.</p>'
+          },
+          {
+            topic: 'Angular + RxJS',
+            text: '<p><strong>Angular</strong> (v20+) es un framework de SPA basado en componentes standalone. Cada componente tiene <code>standalone: true</code> y no necesita NgModules.</p><p><strong>Componentes</strong>: decorador <code>@Component</code> con template, estilos, y l\u00F3gica. El constructor ya no se usa para DI — se usa <code>inject()</code>.</p><p><strong>Signals</strong> (<code>signal()</code>, <code>computed()</code>) son el nuevo modelo de reactividad. Reemplazan a zone.js para estado local. El template usa <code>@if</code>, <code>@for</code> con <code>track</code>.</p><p><strong>RxJS</strong> maneja flujos as\u00EDncronos con Observables. <code>HttpClient</code> devuelve Observables. Operadores clave: <code>map</code>, <code>filter</code>, <code>switchMap</code>, <code>debounceTime</code>. El pipe <code>| async</code> suscribe y desuscribe autom\u00E1ticamente.</p>'
+          },
+          {
+            topic: 'Pipes y Directivas',
+            text: '<p><strong>Pipes</strong> transforman datos en el template. Los built-in m\u00E1s usados: <code>DatePipe</code> (<code>| date</code>), <code>UpperCasePipe</code>, <code>LowerCasePipe</code>, <code>CurrencyPipe</code>. Pod\u00E9s crear pipes custom con <code>@Pipe({ name: \'...\' })</code> implementando <code>PipeTransform</code>.</p><p><strong>Directivas estructurales</strong> modifican el DOM. Las nuevas son <code>@if</code>, <code>@for</code>, <code>@switch</code> (reemplazan <code>*ngIf</code>, <code>*ngFor</code>, <code>*ngSwitch</code>).</p><p><strong>Directivas de atributo</strong> modifican aspecto o comportamiento. Ejemplos: <code>ngClass</code>, <code>ngStyle</code>, o directivas custom con <code>@Directive</code>.</p>'
+          }
+        ],
+        befe: [
+          {
+            topic: 'REST APIs',
+            text: '<p><strong>REST</strong> (Representational State Transfer) es un estilo arquitect\u00F3nico para APIs web. Usa los verbos HTTP de forma sem\u00E1ntica:</p><p><strong>GET</strong> — obtener recursos (idempotente, sin efecto secundario)<br/><strong>POST</strong> — crear recursos<br/><strong>PUT</strong> — reemplazar recursos (idempotente)<br/><strong>PATCH</strong> — modificar parcialmente<br/><strong>DELETE</strong> — eliminar recursos</p><p><strong>Status codes</strong>: 200 OK, 201 Created, 204 No Content, 400 Bad Request, 401 Unauthorized, 404 Not Found, 500 Internal Server Error.</p><p>Los endpoints se dise\u00F1an con nombres en plural: <code>/api/usuarios</code>, <code>/api/usuarios/{id}</code>. Las respuestas son JSON.</p>'
+          },
+          {
+            topic: 'Arquitectura por capas',
+            text: '<p>La <strong>arquitectura por capas</strong> separa la aplicaci\u00F3n en niveles con responsabilidades claras:</p><p><strong>Capa Web (Controller)</strong>: maneja HTTP requests/responses, valida entrada, delega al service. No tiene l\u00F3gica de negocio.</p><p><strong>Capa de Servicio (Service)</strong>: orquesta la l\u00F3gica de negocio, coordina repositorios, aplica reglas. Anotada con <code>@Service</code>.</p><p><strong>Capa de Acceso a Datos (Repository)</strong>: interact\u00FAa con la base de datos. <code>@Repository</code> + <code>JpaRepository</code>.</p><p><strong>Cross-cutting concerns</strong>: seguridad, logging, transacciones — se manejan con AOP (Aspect-Oriented Programming) en Spring.</p><p>Cada capa solo conoce a la inmediata inferior. Esto permite testear cada nivel de forma aislada.</p>'
+          },
+          {
+            topic: 'Spring IoC',
+            text: '<p><strong>Inversi\u00F3n de Control (IoC)</strong> es el principio donde el framework controla el flujo, no tu c\u00F3digo. El <strong>ApplicationContext</strong> de Spring es el contenedor IoC.</p><p><strong>Component Scan</strong>: Spring escanea el classpath buscando clases anotadas con <code>@Component</code> y sus derivadas. Las registra como <strong>beans</strong> en el contexto.</p><p><strong>Ciclo de vida de un bean</strong>: 1) instanciaci\u00F3n &#8594; 2) poblaci\u00F3n de propiedades &#8594; 3) <code>@PostConstruct</code> &#8594; 4) bean listo para usar &#8594; 5) <code>@PreDestroy</code> al cerrar.</p><p><strong>Inyecci\u00F3n de dependencias</strong>: Spring inyecta beans donde se necesitan, por constructor (recomendado), setter, o campo. Al ser framework-driven, vos solo defin\u00EDs qu\u00E9 dependencias necesit\u00E1s.</p><p><strong>AOP</strong> permite aspectos transversales como logging o transacciones sin contaminar la l\u00F3gica de negocio.</p>'
+          },
+          {
+            topic: 'Comunicaci\u00F3n FE\u2194BE',
+            text: '<p>La comunicaci\u00F3n entre Frontend y Backend se hace mediante <strong>HTTP requests</strong> desde el navegador al servidor.</p><p>El cliente (Angular, fetch nativo) env\u00EDa una request HTTP al endpoint REST del backend. El backend procesa, consulta la BD si es necesario, y devuelve una respuesta JSON.</p><p><strong>DTOs</strong> (Data Transfer Objects): objetos que definen qu\u00E9 datos viajan entre capas. Evitan exponer la entidad completa. Se usan <code>record</code> en Java para DTOs inmutables.</p><p><strong>Autenticaci\u00F3n</strong>: com\u00FAnmente con JWT (JSON Web Tokens). El frontend env\u00EDa credenciales &#8594; backend valida y devuelve un token &#8594; el frontend lo incluye en cada request posterior via <code>Authorization: Bearer &lt;token&gt;</code>.</p><p><strong>CORS</strong> debe estar configurado en el backend para aceptar requests desde el origen del frontend.</p>'
+          },
+          {
+            topic: 'Diagramas de secuencia',
+            text: '<p>Los <strong>diagramas de secuencia UML</strong> muestran la interacci\u00F3n entre objetos a trav\u00E9s del tiempo. Son ideales para visualizar el flujo de una request REST completa.</p><p>Elementos clave: <strong>lifelines</strong> (participantes), <strong>mensajes</strong> (flechas entre lifelines), <strong>activation boxes</strong> (cu\u00E1ndo un participante est\u00E1 activo), y <strong>alt/opt/loop</strong> (fragmentos condicionales o repetitivos).</p><p>Flujo t\u00EDpico: Browser &#8594; Controller &#8594; Service &#8594; Repository &#8594; DB. Cada flecha representa un llamado de m\u00E9todo o una response. Los diagramas se crean con <strong>PlantUML</strong>, una herramienta de texto-a-diagrama que usamos en este mismo proyecto.</p>'
+          }
+        ]
+      };
+
+      // ===== Routing State =====
       let versions = [];
       let currentVersion = null;
+      let currentSubject = null;
 
       const selectEl = document.getElementById('version-select');
       const badgeEl = document.getElementById('version-badge');
       const descEl = document.getElementById('version-description');
       const footerLink = document.getElementById('footer-download-link');
       const errorLink = document.getElementById('error-download-link');
+      const headerSubtitle = document.getElementById('header-subtitle');
 
-      async function loadVersions() {
+      // ===== Hash Router =====
+      function navigate(hash) {
+        var route = hash.replace(/^#\/?/, '') || '/';
+
+        // Hide all views
+        document.querySelectorAll('.view').forEach(function(v) {
+          v.classList.remove('active');
+        });
+        document.getElementById('version-selector').style.display = 'none';
+        document.getElementById('diagram-card').style.display = 'none';
+
+        if (route === '/') {
+          showLanding();
+        } else if (route === 'be' || route === 'fe' || route === 'befe') {
+          showSubject(route);
+        } else {
+          window.location.hash = '#/';
+        }
+      }
+
+      function showLanding() {
+        document.getElementById('view-landing').classList.add('active');
+        headerSubtitle.textContent = 'Seleccion\u00E1 una materia para explorar';
+        renderLandingCards();
+      }
+
+      function showSubject(subject) {
+        document.getElementById('view-subject').classList.add('active');
+        document.getElementById('version-selector').style.display = '';
+        document.getElementById('diagram-card').style.display = '';
+        currentSubject = subject;
+
+        var info = SUBJECTS[subject];
+        headerSubtitle.textContent = info.title + ' — ' + info.desc;
+
+        // Subject header
+        var headerEl = document.getElementById('subject-header');
+        headerEl.innerHTML = '<span class="subject-header-icon">' + info.icon + '</span>' +
+          '<span class="subject-header-title">' + info.title + '</span>' +
+          '<p class="subject-header-desc">' + info.desc + '</p>';
+
+        // Render content
+        renderSubjectContent(subject);
+
+        // Filter and load diagrams
+        loadVersionsForSubject(subject);
+      }
+
+      // ===== Landing =====
+      function renderLandingCards() {
+        var grid = document.getElementById('subject-grid');
+        grid.innerHTML = '';
+        var keys = Object.keys(SUBJECTS);
+        keys.forEach(function(key) {
+          var s = SUBJECTS[key];
+          var card = document.createElement('a');
+          card.className = 'subject-card';
+          card.href = '#/' + key;
+
+          var tagsHtml = '';
+          s.topics.forEach(function(t) {
+            tagsHtml += '<span class="subject-card-tag">' + t + '</span>';
+          });
+
+          card.innerHTML =
+            '<span class="subject-card-icon">' + s.icon + '</span>' +
+            '<div class="subject-card-title">' + s.title + '</div>' +
+            '<div class="subject-card-desc">' + s.desc + '</div>' +
+            '<div class="subject-card-topics">' + tagsHtml + '</div>' +
+            '<div class="subject-card-cta">Explorar <span class="subject-card-cta-arrow">&rarr;</span></div>';
+
+          grid.appendChild(card);
+        });
+      }
+
+      // ===== Subject Content =====
+      function renderSubjectContent(subject) {
+        var accordion = document.getElementById('content-accordion');
+        accordion.innerHTML = '';
+        var items = CONTENT[subject] || [];
+        items.forEach(function(item, index) {
+          var div = document.createElement('div');
+          div.className = 'topic-accordion' + (index === 0 ? ' open' : '');
+
+          div.innerHTML =
+            '<div class="topic-header" onclick="toggleTopic(this)">' +
+              '<span>' + item.topic + '</span>' +
+              '<span class="topic-header-icon">&rsaquo;</span>' +
+            '</div>' +
+            '<div class="topic-body">' + item.text + '</div>';
+
+          accordion.appendChild(div);
+        });
+      }
+
+      function toggleTopic(headerEl) {
+        var accordion = headerEl.parentElement;
+        accordion.classList.toggle('open');
+      }
+
+      // ===== Diagram Version Management =====
+      async function loadVersionsForSubject(subject) {
         try {
           const res = await fetch('versions.json');
           if (!res.ok) throw new Error('HTTP ' + res.status);
-          versions = await res.json();
-          if (!Array.isArray(versions) || versions.length === 0) throw new Error('Empty manifest');
+          var allVersions = await res.json();
+          if (!Array.isArray(allVersions) || allVersions.length === 0) throw new Error('Empty manifest');
+          versions = allVersions.filter(function(v) { return v.subject === subject; });
         } catch {
-          versions = FALLBACK_VERSIONS;
+          versions = FALLBACK_VERSIONS.filter(function(v) { return v.subject === subject; });
+        }
+        if (versions.length === 0) {
+          versions = FALLBACK_VERSIONS.filter(function(v) { return v.subject === subject; });
         }
         populateSelect();
         selectVersion(versions[0].id);
@@ -460,7 +813,7 @@
           };
 
           imgEl.onerror = function() {
-            showError('No se pudo cargar el diagrama. ¿Hay conexión a internet?');
+            showError('No se pudo cargar el diagrama. \u00BFHay conexi\u00F3n a internet?');
           };
 
           imgEl.src = svgUrl;
@@ -476,9 +829,24 @@
         document.getElementById('error-msg').textContent = 'Error: ' + msg;
       }
 
-      loadVersions();
+      // ===== Init =====
+      function initRouter() {
+        // Render landing cards immediately (no async needed)
+        renderLandingCards();
 
-      // Modal
+        // Navigate to current hash or default
+        var hash = window.location.hash || '#/';
+        navigate(hash);
+
+        // Listen for hash changes
+        window.addEventListener('hashchange', function() {
+          navigate(window.location.hash);
+        });
+      }
+
+      initRouter();
+
+      // ===== Modal (unchanged) =====
       var scrollContainer = document.getElementById('diagram-scroll');
       var modal = document.getElementById('modal');
       var modalZoomWrap = document.getElementById('modal-zoom-wrap');
