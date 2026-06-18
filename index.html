@@ -5,297 +5,479 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
     <title>Arquitectura BE-FE — PROG 3 2026</title>
 
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-
-    <!-- PlantUML Encoder -->
     <script src="https://cdn.jsdelivr.net/npm/plantuml-encoder@1.4.0/dist/plantuml-encoder.min.js"></script>
 
     <style>
-      .scroll-x {
-        -webkit-overflow-scrolling: touch;
-        overscroll-behavior-x: contain;
+      /* ===== Reset & Base ===== */
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        background: #f8fafc;
+        color: #1e293b;
+        min-height: 100vh;
+      }
+      a { color: #2563eb; }
+      a:hover { color: #1d4ed8; }
+
+      /* ===== Layout ===== */
+      .container {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 2rem 1rem;
+      }
+      @media (min-width: 640px) { .container { padding: 2rem 1.5rem; } }
+      @media (min-width: 1024px) { .container { padding: 2rem 2rem; } }
+
+      /* ===== Header ===== */
+      .header { text-align: center; margin-bottom: 2rem; }
+      .header h1 {
+        font-size: 1.5rem; font-weight: 700; color: #0f172a; margin-bottom: 0.5rem;
+      }
+      @media (min-width: 640px) { .header h1 { font-size: 1.875rem; } }
+      @media (min-width: 768px) { .header h1 { font-size: 2.25rem; } }
+      .header p { font-size: 0.875rem; color: #475569; }
+      @media (min-width: 640px) { .header p { font-size: 1rem; } }
+
+      /* ===== Main ===== */
+      .main { display: flex; flex-direction: column; gap: 1.5rem; }
+
+      /* ===== Card base ===== */
+      .card {
+        background: #ffffff;
+        border-radius: 0.75rem;
+        box-shadow: 0 1px 2px 0 rgba(0,0,0,0.05);
+        border: 1px solid #e2e8f0;
       }
 
+      /* ===== Version Selector ===== */
+      .version-selector { padding: 1rem; }
+      .version-row {
+        display: flex; flex-direction: column; gap: 0.5rem;
+      }
+      @media (min-width: 640px) {
+        .version-row { flex-direction: row; align-items: center; gap: 1rem; }
+      }
+      .version-label {
+        font-size: 0.875rem; font-weight: 600; color: #334155; white-space: nowrap;
+      }
+      .version-controls {
+        display: flex; align-items: center; gap: 0.75rem; width: 100%;
+      }
+      @media (min-width: 640px) { .version-controls { width: auto; } }
+      .version-select {
+        width: 100%; border-radius: 0.5rem; border: 1px solid #cbd5e1;
+        background: #fff; padding: 0.5rem 0.75rem; font-size: 0.875rem;
+        color: #1e293b; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        transition: border-color 0.15s, box-shadow 0.15s;
+      }
+      .version-select:focus {
+        border-color: #3b82f6; outline: none;
+        box-shadow: 0 0 0 3px rgba(191, 219, 254, 0.5);
+      }
+      @media (min-width: 640px) { .version-select { width: auto; flex: 0 1 auto; } }
+      .version-badge {
+        display: none; align-items: center; gap: 0.25rem;
+        padding: 0.25rem 0.625rem; border-radius: 9999px;
+        background: #f1f5f9; font-size: 0.75rem; font-weight: 500;
+        color: #64748b; border: 1px solid #e2e8f0; white-space: nowrap;
+      }
+      @media (min-width: 640px) { .version-badge { display: inline-flex; } }
+      .version-badge.show { display: inline-flex; }
+      .version-desc { font-size: 0.75rem; color: #64748b; margin-top: 0.5rem; }
+
+      /* ===== Diagram Card ===== */
+      .diagram-card { overflow: hidden; }
+      .diagram-header {
+        padding: 1rem; border-bottom: 1px solid #f1f5f9;
+        display: flex; align-items: center; justify-content: space-between;
+      }
+      .diagram-title {
+        font-weight: 600; color: #334155; font-size: 0.875rem;
+      }
+      @media (min-width: 640px) { .diagram-title { font-size: 1rem; } }
+      .diagram-hint {
+        font-size: 0.75rem; color: #64748b; display: none;
+      }
+      @media (min-width: 640px) { .diagram-hint { display: inline; } }
+      .diagram-scroll {
+        overflow-x: auto; overflow-y: hidden; cursor: grab;
+        background: #f8fafc; min-height: 300px;
+        -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
+      }
+      .diagram-scroll:active { cursor: grabbing; }
+
+      /* ===== Loading ===== */
+      .loading {
+        display: flex; align-items: center; justify-content: center;
+        padding: 4rem 0; min-width: 100%;
+      }
+      .loading-icon { font-size: 2.25rem; margin-bottom: 0.75rem; }
+      .loading-text { color: #64748b; font-size: 0.875rem; }
+
+      /* ===== Diagram Image ===== */
       .diagram-img {
-        image-rendering: auto;
-        max-width: none;
-        touch-action: pan-x pan-y;
+        display: block; min-width: 100%; width: max-content; margin: 0 auto;
+        image-rendering: auto; max-width: none; touch-action: pan-x pan-y;
+        max-height: 80vh;
+      }
+      .diagram-img.hidden { display: none; }
+
+      /* ===== Error ===== */
+      .error-box { display: none; padding: 1.5rem; text-align: center; }
+      .error-box.show { display: block; }
+      .error-icon-wrap {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 3rem; height: 3rem; border-radius: 9999px;
+        background: #fee2e2; margin-bottom: 0.75rem;
+      }
+      .error-icon { font-size: 1.5rem; }
+      .error-msg { color: #dc2626; font-size: 0.875rem; margin-bottom: 0.5rem; }
+      .error-link {
+        color: #2563eb; font-size: 0.875rem; font-weight: 500; text-decoration: underline;
+      }
+      .error-link:hover { color: #1d4ed8; }
+
+      /* ===== Info Grid ===== */
+      .info-grid {
+        display: grid; grid-template-columns: 1fr; gap: 1rem;
+      }
+      @media (min-width: 768px) { .info-grid { grid-template-columns: 1fr 1fr; } }
+
+      .info-card { border-radius: 0.5rem; padding: 1rem; border: 1px solid; }
+      .info-card-be { background: #eff6ff; border-color: #bfdbfe; }
+      .info-card-fe { background: #fff7ed; border-color: #fed7aa; }
+
+      .info-title {
+        font-weight: 600; margin-bottom: 0.5rem; display: flex; align-items: center;
+      }
+      .info-title-be { color: #1d4ed8; }
+      .info-title-fe { color: #c2410c; }
+
+      .info-icon { margin-right: 0.5rem; }
+
+      .info-list { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.875rem; color: #334155; }
+      .info-item { display: flex; align-items: flex-start; }
+      .info-bullet { margin-right: 0.5rem; margin-top: 0.125rem; }
+      .info-bullet-be { color: #3b82f6; }
+      .info-bullet-fe { color: #f97316; }
+
+      /* ===== Footer ===== */
+      .footer {
+        text-align: center; font-size: 0.75rem; color: #94a3b8; padding-top: 1.5rem; padding-bottom: 0.5rem;
+      }
+      .footer p { margin-bottom: 0.25rem; }
+      .footer-light { color: #cbd5e1; }
+
+      /* ===== Modal ===== */
+      .modal {
+        display: none; position: fixed; inset: 0; z-index: 50;
+        align-items: center; justify-content: center;
+        background: rgba(15, 23, 42, 0.9); padding: 1rem; touch-action: none;
+      }
+      .modal.show { display: flex; }
+      .modal-inner {
+        position: relative; width: 100%; max-width: 1152px; max-height: 100%;
+        overflow: auto; background: #fff; border-radius: 0.5rem;
+      }
+      .modal-header {
+        position: sticky; top: 0; left: 0; right: 0;
+        background: rgba(255,255,255,0.95);
+        backdrop-filter: blur(4px); padding: 0.75rem 1rem;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex; align-items: center; justify-content: space-between; z-index: 10;
+      }
+      .modal-header span {
+        font-size: 0.75rem; font-weight: 500; color: #64748b;
+      }
+      .modal-close {
+        padding: 0.5rem; border-radius: 9999px; border: none;
+        background: transparent; cursor: pointer; transition: background 0.15s;
+      }
+      .modal-close:hover { background: #f1f5f9; }
+      .modal-close svg {
+        width: 1.25rem; height: 1.25rem; color: #475569;
+        display: block; fill: none; stroke: currentColor;
+      }
+      .modal-body {
+        padding: 1rem; display: flex; align-items: center; justify-content: center;
+        min-height: 50vh;
+      }
+      .modal-body img {
+        max-width: none; width: 100%; height: auto; min-width: 800px; display: block;
       }
 
+      /* ===== Animations ===== */
       @keyframes pulse-custom {
         0%, 100% { opacity: 1; }
         50% { opacity: 0.5; }
       }
-      .animate-pulse-custom {
-        animation: pulse-custom 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-      }
+      .pulse { animation: pulse-custom 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
 
-      .zoom-enter {
-        animation: zoomIn 0.2s ease-out;
-      }
       @keyframes zoomIn {
         from { opacity: 0; transform: scale(0.95); }
         to { opacity: 1; transform: scale(1); }
       }
+      .zoom-enter { animation: zoomIn 0.2s ease-out; }
     </style>
   </head>
 
-  <body class="bg-slate-50 min-h-screen text-slate-800">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <body>
+    <div class="container">
 
-      <!-- Header -->
-      <header class="text-center mb-8">
-        <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 mb-2">
-          Arquitectura Integral — PROG 3 2026
-        </h1>
-        <p class="text-sm sm:text-base text-slate-600">
-          Backend <> Frontend — Diagrama conceptual de la currícula
-        </p>
+      <header class="header">
+        <h1>Arquitectura Integral — PROG 3 2026</h1>
+        <p>Backend &lt;&gt; Frontend — Diagrama conceptual de la curr&iacute;cula</p>
       </header>
 
-      <!-- Main Content -->
-      <main class="space-y-6">
+      <main class="main">
+
+        <!-- Version Selector -->
+        <div class="card version-selector">
+          <div class="version-row">
+            <label for="version-select" class="version-label">Versi&oacute;n del diagrama</label>
+            <div class="version-controls">
+              <select id="version-select" class="version-select"></select>
+              <span id="version-badge" class="version-badge"></span>
+            </div>
+          </div>
+          <p id="version-description" class="version-desc"></p>
+        </div>
 
         <!-- Diagram Card -->
-        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-          <div class="p-4 border-b border-slate-100 flex items-center justify-between">
-            <h2 class="font-semibold text-slate-700 text-sm sm:text-base">
-              📊 Diagrama de Arquitectura
-            </h2>
-            <span class="text-xs text-slate-500 hidden sm:inline">
-              Toca para ampliar
-            </span>
+        <div class="card diagram-card">
+          <div class="diagram-header">
+            <h2 class="diagram-title">Diagrama de Arquitectura</h2>
+            <span class="diagram-hint">Toca para ampliar</span>
           </div>
 
-          <!-- Contenedor scrolleable del diagrama -->
-          <div
-            id="diagram-scroll"
-            class="scroll-x overflow-x-auto overflow-y-hidden cursor-grab active:cursor-grabbing bg-slate-50"
-            style="min-height: 300px;"
-          >
-            <!-- Loading -->
-            <div id="loading" class="flex items-center justify-center py-16 min-w-full">
-              <div class="text-center">
-                <div class="text-4xl mb-3 animate-pulse-custom">⏳</div>
-                <p class="text-slate-500 text-sm">Cargando diagrama…</p>
+          <div id="diagram-scroll" class="diagram-scroll">
+            <div id="loading" class="loading">
+              <div class="loading-inner">
+                <div class="loading-icon pulse">&#9203;</div>
+                <p class="loading-text">Cargando diagrama&#8230;</p>
               </div>
             </div>
 
-            <!-- Imagen del diagrama -->
             <img
               id="diagram"
               alt="Diagrama de Arquitectura BE-FE"
-              class="diagram-img hidden min-w-full w-max mx-auto"
-              style="max-height: 80vh;"
+              class="diagram-img hidden"
             />
           </div>
 
-          <!-- Error -->
-          <div id="error" class="hidden p-6 text-center">
-            <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-red-100 mb-3">
-              <span class="text-2xl">⚠️</span>
+          <div id="error" class="error-box">
+            <div class="error-icon-wrap">
+              <span class="error-icon">&#9888;&#65039;</span>
             </div>
-            <p class="text-red-600 text-sm mb-2" id="error-msg"></p>
-            <a
-              href="diagrama-arquitectura-BE-FE.puml"
-              download
-              class="text-blue-600 hover:text-blue-700 text-sm font-medium underline"
-            >
+            <p class="error-msg" id="error-msg"></p>
+            <a id="error-download-link" href="#" download class="error-link">
               Descargar archivo .puml
             </a>
           </div>
         </div>
 
         <!-- Info Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="bg-blue-50 rounded-lg p-4 border border-blue-200">
-            <h3 class="font-semibold text-blue-700 mb-2 flex items-center">
-              <span class="mr-2">🖥</span> Backend
+        <div class="info-grid">
+          <div class="info-card info-card-be">
+            <h3 class="info-title info-title-be">
+              <span class="info-icon">&#9000;</span> Backend
             </h3>
-            <ul class="space-y-1 text-sm text-slate-700">
-              <li class="flex items-start">
-                <span class="text-blue-500 mr-2 mt-0.5">•</span>
-                <span>Java 21 + POO + SOLID</span>
-              </li>
-              <li class="flex items-start">
-                <span class="text-blue-500 mr-2 mt-0.5">•</span>
-                <span>Colecciones y Genéricos</span>
-              </li>
-              <li class="flex items-start">
-                <span class="text-blue-500 mr-2 mt-0.5">•</span>
-                <span>Spring Boot + JPA + RESTful</span>
-              </li>
-              <li class="flex items-start">
-                <span class="text-blue-500 mr-2 mt-0.5">•</span>
-                <span>Testing (JUnit/Mockito)</span>
-              </li>
-              <li class="flex items-start">
-                <span class="text-blue-500 mr-2 mt-0.5">•</span>
-                <span>Microservicios</span>
-              </li>
+            <ul class="info-list">
+              <li class="info-item"><span class="info-bullet info-bullet-be">&bull;</span> <span>Java 21 + POO + SOLID</span></li>
+              <li class="info-item"><span class="info-bullet info-bullet-be">&bull;</span> <span>Colecciones y Gen&eacute;ricos</span></li>
+              <li class="info-item"><span class="info-bullet info-bullet-be">&bull;</span> <span>Spring Boot + JPA + RESTful</span></li>
+              <li class="info-item"><span class="info-bullet info-bullet-be">&bull;</span> <span>Testing (JUnit/Mockito)</span></li>
+              <li class="info-item"><span class="info-bullet info-bullet-be">&bull;</span> <span>Microservicios</span></li>
             </ul>
           </div>
 
-          <div class="bg-orange-50 rounded-lg p-4 border border-orange-200">
-            <h3 class="font-semibold text-orange-700 mb-2 flex items-center">
-              <span class="mr-2">🌐</span> Frontend
+          <div class="info-card info-card-fe">
+            <h3 class="info-title info-title-fe">
+              <span class="info-icon">&#127760;</span> Frontend
             </h3>
-            <ul class="space-y-1 text-sm text-slate-700">
-              <li class="flex items-start">
-                <span class="text-orange-500 mr-2 mt-0.5">•</span>
-                <span>HTML5 + CSS3 + Tailwind</span>
-              </li>
-              <li class="flex items-start">
-                <span class="text-orange-500 mr-2 mt-0.5">•</span>
-                <span>JavaScript DOM + Fetch</span>
-              </li>
-              <li class="flex items-start">
-                <span class="text-orange-500 mr-2 mt-0.5">•</span>
-                <span>TypeScript + Utility Types</span>
-              </li>
-              <li class="flex items-start">
-                <span class="text-orange-500 mr-2 mt-0.5">•</span>
-                <span>Angular + RxJS</span>
-              </li>
-              <li class="flex items-start">
-                <span class="text-orange-500 mr-2 mt-0.5">•</span>
-                <span>Signals + Standalone Components</span>
-              </li>
+            <ul class="info-list">
+              <li class="info-item"><span class="info-bullet info-bullet-fe">&bull;</span> <span>HTML5 + CSS3 + Tailwind</span></li>
+              <li class="info-item"><span class="info-bullet info-bullet-fe">&bull;</span> <span>JavaScript DOM + Fetch</span></li>
+              <li class="info-item"><span class="info-bullet info-bullet-fe">&bull;</span> <span>TypeScript + Utility Types</span></li>
+              <li class="info-item"><span class="info-bullet info-bullet-fe">&bull;</span> <span>Angular + RxJS</span></li>
+              <li class="info-item"><span class="info-bullet info-bullet-fe">&bull;</span> <span>Signals + Standalone Components</span></li>
             </ul>
           </div>
         </div>
 
         <!-- Footer -->
-        <footer class="text-center text-xs text-slate-400 pt-6 pb-2">
-          <p class="mb-1">
-            <span class="inline-block mr-1">📄</span>
-            <a href="diagrama-arquitectura-BE-FE.puml" download class="text-blue-600 hover:underline">
-              Descargar .puml
-            </a>
-            ·
-            <span class="inline-block ml-1">🖼</span>
-            <a href="https://www.plantuml.com/" target="_blank" class="text-blue-600 hover:underline">
-              PlantUML Server
-            </a>
+        <footer class="footer">
+          <p>
+            <span class="footer-icon">&#128196;</span>
+            <a id="footer-download-link" href="#" download class="error-link">Descargar .puml</a>
+            &middot;
+            <span class="footer-icon">&#128444;</span>
+            <a href="https://www.plantuml.com/" target="_blank" class="error-link">PlantUML Server</a>
           </p>
-          <p class="text-slate-300">
-            PROG 3 UTN 2026 — Trabajo práctico integrador
-          </p>
+          <p class="footer-light">PROG 3 UTN 2026 — Trabajo pr&aacute;ctico integrador</p>
         </footer>
       </main>
     </div>
 
     <!-- Modal para zoom en mobile -->
-    <div
-      id="modal"
-      class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/90 p-4 touch-none"
-      onclick="closeModal()"
-    >
-      <div class="relative w-full max-w-6xl max-h-full overflow-auto bg-white rounded-lg" onclick="event.stopPropagation()">
-        <div class="sticky top-0 left-0 right-0 bg-white/95 backdrop-blur-sm p-3 border-b border-slate-200 flex items-center justify-between z-10">
-          <span class="text-xs font-medium text-slate-500">Zoom completo — usa gestos para acercar</span>
-          <button
-            onclick="closeModal()"
-            class="p-2 hover:bg-slate-100 rounded-full transition-colors"
-            aria-label="Cerrar"
-          >
-            <svg class="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <div id="modal" class="modal" onclick="closeModal()">
+      <div class="modal-inner" onclick="event.stopPropagation()">
+        <div class="modal-header">
+          <span>Zoom completo — usa gestos para acercar</span>
+          <button onclick="closeModal()" class="modal-close" aria-label="Cerrar">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
         </div>
-        <div class="p-4 flex items-center justify-center min-h-[50vh]">
-          <img
-            id="modal-img"
-            alt="Diagrama ampliado"
-            class="max-w-none w-full h-auto"
-            style="min-width: 800px;"
-          />
+        <div class="modal-body">
+          <img id="modal-img" alt="Diagrama ampliado" />
         </div>
       </div>
     </div>
 
     <script>
-      // Cargar diagrama desde PlantUML
-      (async () => {
+      const FALLBACK_VERSIONS = [
+        {
+          id: 'v1',
+          label: 'v1 — Arquitectura Integral BE-FE',
+          file: 'diagrama-arquitectura-BE-FE-v1.puml',
+          date: '2026-06-17',
+          description: 'Versión inicial: arquitectura completa Backend + Frontend'
+        }
+      ];
+
+      let versions = [];
+      let currentVersion = null;
+
+      const selectEl = document.getElementById('version-select');
+      const badgeEl = document.getElementById('version-badge');
+      const descEl = document.getElementById('version-description');
+      const footerLink = document.getElementById('footer-download-link');
+      const errorLink = document.getElementById('error-download-link');
+
+      async function loadVersions() {
         try {
-          const res = await fetch('diagrama-arquitectura-BE-FE.puml');
+          const res = await fetch('versions.json');
           if (!res.ok) throw new Error('HTTP ' + res.status);
-          const puml = await res.text();
+          versions = await res.json();
+          if (!Array.isArray(versions) || versions.length === 0) throw new Error('Empty manifest');
+        } catch {
+          versions = FALLBACK_VERSIONS;
+        }
+        populateSelect();
+        selectVersion(versions[0].id);
+      }
 
-          const encoded = plantumlEncoder.encode(puml);
-          const img = document.getElementById('diagram');
-          const svgUrl = 'https://www.plantuml.com/plantuml/svg/' + encoded;
+      function populateSelect() {
+        selectEl.innerHTML = '';
+        versions.forEach(function(v) {
+          var opt = document.createElement('option');
+          opt.value = v.id;
+          opt.textContent = v.label;
+          selectEl.appendChild(opt);
+        });
+      }
 
-          img.onload = () => {
-            document.getElementById('loading').style.display = 'none';
-            img.classList.remove('hidden');
-            img.classList.add('zoom-enter');
+      function findVersion(id) {
+        return versions.find(function(v) { return v.id === id; }) || versions[0];
+      }
+
+      function selectVersion(id) {
+        currentVersion = findVersion(id);
+        selectEl.value = currentVersion.id;
+        badgeEl.textContent = currentVersion.id + ' \u00B7 ' + currentVersion.date;
+        badgeEl.classList.add('show');
+        descEl.textContent = currentVersion.description;
+        footerLink.href = currentVersion.file;
+        errorLink.href = currentVersion.file;
+        loadDiagram(currentVersion.file);
+      }
+
+      selectEl.addEventListener('change', function() {
+        selectVersion(selectEl.value);
+      });
+
+      async function loadDiagram(file) {
+        var loadingEl = document.getElementById('loading');
+        var imgEl = document.getElementById('diagram');
+        var errorEl = document.getElementById('error');
+        var errorMsg = document.getElementById('error-msg');
+        var modalImg = document.getElementById('modal-img');
+
+        loadingEl.style.display = '';
+        imgEl.classList.add('hidden');
+        imgEl.classList.remove('zoom-enter');
+        errorEl.classList.remove('show');
+
+        try {
+          var res = await fetch(file);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          var puml = await res.text();
+          var encoded = plantumlEncoder.encode(puml);
+          var svgUrl = 'https://www.plantuml.com/plantuml/svg/' + encoded;
+
+          imgEl.onload = function() {
+            loadingEl.style.display = 'none';
+            imgEl.classList.remove('hidden');
+            imgEl.classList.add('zoom-enter');
           };
 
-          img.onerror = () => {
+          imgEl.onerror = function() {
             showError('No se pudo cargar el diagrama. ¿Hay conexión a internet?');
           };
 
-          img.src = svgUrl;
-
-          const modalImg = document.getElementById('modal-img');
-          if (modalImg) modalImg.src = svgUrl;
-
+          imgEl.src = svgUrl;
+          modalImg.src = svgUrl;
         } catch (err) {
           showError(err.message);
         }
-      })();
+      }
 
       function showError(msg) {
         document.getElementById('loading').style.display = 'none';
-        document.getElementById('error').classList.remove('hidden');
-        document.getElementById('error-msg').textContent = '❌ Error: ' + msg;
+        document.getElementById('error').classList.add('show');
+        document.getElementById('error-msg').textContent = 'Error: ' + msg;
       }
 
+      loadVersions();
+
       // Modal
-      const scrollContainer = document.getElementById('diagram-scroll');
-      const modal = document.getElementById('modal');
+      var scrollContainer = document.getElementById('diagram-scroll');
+      var modal = document.getElementById('modal');
 
       function openModal() {
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
+        modal.classList.add('show');
         document.body.style.overflow = 'hidden';
       }
 
       function closeModal() {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
+        modal.classList.remove('show');
         document.body.style.overflow = '';
       }
 
-      // Detectar tap en mobile (no drag)
-      let touchStartX = 0;
-      let touchStartY = 0;
+      var touchStartX = 0;
+      var touchStartY = 0;
 
-      scrollContainer.addEventListener('touchstart', (e) => {
+      scrollContainer.addEventListener('touchstart', function(e) {
         touchStartX = e.touches[0].clientX;
         touchStartY = e.touches[0].clientY;
       }, { passive: true });
 
-      scrollContainer.addEventListener('touchend', (e) => {
-        const touchEndX = e.changedTouches[0].clientX;
-        const touchEndY = e.changedTouches[0].clientY;
-        const diffX = Math.abs(touchEndX - touchStartX);
-        const diffY = Math.abs(touchEndY - touchStartY);
+      scrollContainer.addEventListener('touchend', function(e) {
+        var touchEndX = e.changedTouches[0].clientX;
+        var touchEndY = e.changedTouches[0].clientY;
+        var diffX = Math.abs(touchEndX - touchStartX);
+        var diffY = Math.abs(touchEndY - touchStartY);
 
-        // Si fue un tap (poco desplazamiento), abrir modal
         if (diffX < 10 && diffY < 10) {
           openModal();
         }
       }, { passive: true });
 
-      // También abrir con dblclick en desktop
       scrollContainer.addEventListener('dblclick', openModal);
 
-      // Cerrar con Escape
-      document.addEventListener('keydown', (e) => {
+      document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') closeModal();
       });
     </script>
