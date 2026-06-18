@@ -1,4 +1,4 @@
-<!do ctype html>
+<!DOCTYPE html>
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
@@ -12,20 +12,17 @@
     <script src="https://cdn.jsdelivr.net/npm/plantuml-encoder@1.4.0/dist/plantuml-encoder.min.js"></script>
 
     <style>
-      /* Scroll horizontal con inercia en mobile */
       .scroll-x {
         -webkit-overflow-scrolling: touch;
         overscroll-behavior-x: contain;
       }
 
-      /* Prevenir que el zoom nativo del navegador se bloquee en la imagen */
       .diagram-img {
         image-rendering: auto;
         max-width: none;
         touch-action: pan-x pan-y;
       }
 
-      /* Animación de carga */
       @keyframes pulse-custom {
         0%, 100% { opacity: 1; }
         50% { opacity: 0.5; }
@@ -34,7 +31,6 @@
         animation: pulse-custom 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
       }
 
-      /* Zoom suave cuando se abre el modal */
       .zoom-enter {
         animation: zoomIn 0.2s ease-out;
       }
@@ -43,47 +39,24 @@
         to { opacity: 1; transform: scale(1); }
       }
     </style>
-
-    <script>
-      tailwind.config = {
-        theme: {
-          extend: {
-            colors: {
-              utn: {
-                50: '#f0f9ff',
-                100: '#e0f2fe',
-                200: '#bae6fd',
-                300: '#7dd3fc',
-英文后面省略April 9, 2025 EDT-04004'>8c6f',
-                500: '#0ea5e9',
-                600: '#0284c7',
-                700: '#0369a1',
-                800: '#075985',
-                900: '#0c4a6e',
-              }
-            }
-          }
-        }
-      }
-    </script>
   </head>
 
   <body class="bg-slate-50 min-h-screen text-slate-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      
+
       <!-- Header -->
       <header class="text-center mb-8">
         <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 mb-2">
           Arquitectura Integral — PROG 3 2026
         </h1>
         <p class="text-sm sm:text-base text-slate-600">
-          Backend &lt;&gt; Frontend — Diagrama conceptual de la currícula
+          Backend <> Frontend — Diagrama conceptual de la currícula
         </p>
       </header>
 
       <!-- Main Content -->
       <main class="space-y-6">
-        
+
         <!-- Diagram Card -->
         <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
           <div class="p-4 border-b border-slate-100 flex items-center justify-between">
@@ -96,7 +69,7 @@
           </div>
 
           <!-- Contenedor scrolleable del diagrama -->
-          <div 
+          <div
             id="diagram-scroll"
             class="scroll-x overflow-x-auto overflow-y-hidden cursor-grab active:cursor-grabbing bg-slate-50"
             style="min-height: 300px;"
@@ -110,8 +83,8 @@
             </div>
 
             <!-- Imagen del diagrama -->
-            <img 
-              id="diagram" 
+            <img
+              id="diagram"
               alt="Diagrama de Arquitectura BE-FE"
               class="diagram-img hidden min-w-full w-max mx-auto"
               style="max-height: 80vh;"
@@ -124,10 +97,10 @@
               <span class="text-2xl">⚠️</span>
             </div>
             <p class="text-red-600 text-sm mb-2" id="error-msg"></p>
-            <a 
-              href="diagrama-arquitectura-BE-FE.puml" 
-              download 
-              class="text-utn-600 hover:text-utn-700 text-sm font-medium underline"
+            <a
+              href="diagrama-arquitectura-BE-FE.puml"
+              download
+              class="text-blue-600 hover:text-blue-700 text-sm font-medium underline"
             >
               Descargar archivo .puml
             </a>
@@ -136,30 +109,29 @@
 
         <!-- Info Cards -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="bg-utn-50 rounded-lg p-4 border border-utn-200">
-            <h3 class="font-semibold text-utn-700 mb-2 flex items-center">
-              <span class="mr-2">🖥</span> GBorden
+          <div class="bg-blue-50 rounded-lg p-4 border border-blue-200">
+            <h3 class="font-semibold text-blue-700 mb-2 flex items-center">
+              <span class="mr-2">🖥</span> Backend
             </h3>
             <ul class="space-y-1 text-sm text-slate-700">
               <li class="flex items-start">
-                <span class="text-utn-500 mr-2 mt-0.5">•</span>
+                <span class="text-blue-500 mr-2 mt-0.5">•</span>
                 <span>Java 21 + POO + SOLID</span>
               </li>
               <li class="flex items-start">
-                <span class="text-utn-500 mr-2 mt-0.5">•</span>
+                <span class="text-blue-500 mr-2 mt-0.5">•</span>
                 <span>Colecciones y Genéricos</span>
               </li>
               <li class="flex items-start">
-                <span class="text-utn-500 mr-2 mt-0.5">•</span>
+                <span class="text-blue-500 mr-2 mt-0.5">•</span>
                 <span>Spring Boot + JPA + RESTful</span>
               </li>
               <li class="flex items-start">
-                <span class="text-utn-500 mr-2 mt-0.5">•</span>
+                <span class="text-blue-500 mr-2 mt-0.5">•</span>
                 <span>Testing (JUnit/Mockito)</span>
-             琪琪
               </li>
               <li class="flex items-start">
-                <span class="text-utn-500 mr-2 mt-0.5">•</span>
+                <span class="text-blue-500 mr-2 mt-0.5">•</span>
                 <span>Microservicios</span>
               </li>
             </ul>
@@ -198,12 +170,12 @@
         <footer class="text-center text-xs text-slate-400 pt-6 pb-2">
           <p class="mb-1">
             <span class="inline-block mr-1">📄</span>
-            <a href="diagrama-arquitectura-BE-FE.puml" download class="text-utn-600 hover:underline">
+            <a href="diagrama-arquitectura-BE-FE.puml" download class="text-blue-600 hover:underline">
               Descargar .puml
             </a>
             ·
             <span class="inline-block ml-1">🖼</span>
-            <a href="https://www.plantuml.com/" target="_blank" class="text-utn-600 hover:underline">
+            <a href="https://www.plantuml.com/" target="_blank" class="text-blue-600 hover:underline">
               PlantUML Server
             </a>
           </p>
@@ -223,7 +195,7 @@
       <div class="relative w-full max-w-6xl max-h-full overflow-auto bg-white rounded-lg" onclick="event.stopPropagation()">
         <div class="sticky top-0 left-0 right-0 bg-white/95 backdrop-blur-sm p-3 border-b border-slate-200 flex items-center justify-between z-10">
           <span class="text-xs font-medium text-slate-500">Zoom completo — usa gestos para acercar</span>
-          <button 
+          <button
             onclick="closeModal()"
             class="p-2 hover:bg-slate-100 rounded-full transition-colors"
             aria-label="Cerrar"
@@ -234,8 +206,8 @@
           </button>
         </div>
         <div class="p-4 flex items-center justify-center min-h-[50vh]">
-          <img 
-            id="modal-img" 
+          <img
+            id="modal-img"
             alt="Diagrama ampliado"
             class="max-w-none w-full h-auto"
             style="min-width: 800px;"
@@ -249,7 +221,7 @@
       (async () => {
         try {
           const res = await fetch('diagrama-arquitectura-BE-FE.puml');
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
           const puml = await res.text();
 
           const encoded = plantumlEncoder.encode(puml);
@@ -268,7 +240,6 @@
 
           img.src = svgUrl;
 
-          // Preparar imagen para el modal
           const modalImg = document.getElementById('modal-img');
           if (modalImg) modalImg.src = svgUrl;
 
@@ -285,7 +256,7 @@
 
       // Modal
       const scrollContainer = document.getElementById('diagram-scroll');
-      const modal = document.getElementById('modal');n
+      const modal = document.getElementById('modal');
 
       function openModal() {
         modal.classList.remove('hidden');
@@ -318,9 +289,9 @@
         if (diffX < 10 && diffY < 10) {
           openModal();
         }
-      },的孩子 { passive: true });
+      }, { passive: true });
 
-      // También abrir con click en desktop
+      // También abrir con dblclick en desktop
       scrollContainer.addEventListener('dblclick', openModal);
 
       // Cerrar con Escape
