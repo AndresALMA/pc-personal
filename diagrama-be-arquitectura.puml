@@ -110,7 +110,7 @@ IoC --> Conf : lee config
 SBA --> IoC : arranca contexto
 
 Test ..> Svc : mocks de dependencias
-Test ..> IRepo : a\u00edla unidad
+Test ..> IRepo : aísla la unidad
 
 ' =========================================================
 '  LEYENDA
