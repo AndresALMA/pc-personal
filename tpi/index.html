@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guía de defensa — Pokémon TCG TPI 2w1-04</title>
+<link rel="stylesheet" href="assets/defensa.css">
+</head>
+<body>
+<div class="container">
+  <header class="page-head">
+    <span class="kicker">Guía de estudio · Defensa oral</span>
+    <h1>Pokémon TCG — TPI 2w1-04</h1>
+    <p class="subtitle">Spring Boot + Angular + PostgreSQL. Material para defender el proyecto oralmente.</p>
+  </header>
+
+  <div class="callout key">
+    <span class="label">Idea clave del proyecto</span>
+    <p>Juego de cartas Pokémon TCG full-stack. El eje arquitectónico es <strong>mantener el
+    <code>GameEngine</code> puro</strong> (Java sin Spring/JPA/WebSocket): toda la lógica de reglas
+    vive aislada y se comunica con el exterior por una <strong>fachada</strong> y por
+    <strong>eventos</strong>. La capa Spring orquesta, persiste y transmite por REST + WebSocket.</p>
+  </div>
+
+  <div class="legend">
+    <span class="tag hecho">HECHO</span> verificado en el código fuente. &nbsp;
+    <span class="tag interp">INTERPRETACIÓN</span> lectura de diseño. &nbsp;
+    <span class="tag confirm">REQUIERE CONFIRMACIÓN</span> no cerrado solo leyendo código.
+  </div>
+
+  <div class="callout defense">
+    <span class="label">Etapa 3 — confirmaciones resueltas</span>
+    <p>Se verificaron contra el código todos los puntos que en la etapa 2 quedaron como "Requiere
+    confirmación": estado de partida en JSONB (<code>games.state_snapshot</code>),
+    <code>GlobalExceptionHandler</code>, cookie sin <code>Secure</code>/<code>SameSite</code>,
+    sesiones <strong>sin expiración ni purga</strong>, <code>/auth/me</code> como código muerto, y las
+    páginas <code>community-page</code>/<code>game-page</code>. Detalle y "posibles errores reales" en
+    la guía <a href="08-preguntas-posibles.html">08</a>.</p>
+  </div>
+
+  <h2 id="guias">Guías</h2>
+  <div class="cards">
+    <a class="card" href="01-resumen-general.html">
+      <span class="num">01</span><h3>Resumen general</h3>
+      <p>Qué es, qué resuelve, stack, arquitectura, flujo del usuario y pitch de 2 minutos.</p>
+    </a>
+    <a class="card" href="02-patrones-gof.html">
+      <span class="num">02</span><h3>Patrones GoF</h3>
+      <p>Facade, Command, Chain of Responsibility, Strategy, State, Observer (+ aproximados).</p>
+    </a>
+    <a class="card" href="03-login.html">
+      <span class="num">03</span><h3>Login / Autenticación</h3>
+      <p>OTP + cookie de sesión. Por qué NO es JWT. Riesgos y respuesta a la pregunta trampa.</p>
+    </a>
+    <a class="card" href="04-engine.html">
+      <span class="num">04</span><h3>Engine del juego</h3>
+      <p>Estado, inicialización, acciones, reglas, eventos, victoria y <code>PendingDecision</code>.</p>
+    </a>
+    <a class="card" href="05-frontend.html">
+      <span class="num">05</span><h3>Frontend</h3>
+      <p>Angular: arquitectura, páginas, servicios, estado con signals, consumo de API.</p>
+    </a>
+    <a class="card" href="06-backend.html">
+      <span class="num">06</span><h3>Backend</h3>
+      <p>Spring: capas, controllers, services, repos, entidades, PostgreSQL + Flyway.</p>
+    </a>
+    <a class="card" href="07-comunicacion-front-back.html">
+      <span class="num">07</span><h3>Comunicación FE ↔ BE</h3>
+      <p>Tabla de endpoints, WebSocket/STOMP y el camino del click al resultado.</p>
+    </a>
+    <a class="card" href="08-preguntas-posibles.html">
+      <span class="num">08</span><h3>Preguntas posibles</h3>
+      <p>Banco de práctica oral: respuesta corta, desarrollada, repregunta y error a evitar.</p>
+    </a>
+  </div>
+
+  <div class="callout defense">
+    <span class="label">Orden recomendado de estudio</span>
+    <p><strong>1) 01 Resumen</strong> (panorama) → <strong>2) 04 Engine</strong> (el corazón y lo
+    más valioso para destacar) → <strong>3) 02 Patrones</strong> (se apoyan en el engine) →
+    <strong>4) 06 Backend</strong> y <strong>5) 05 Frontend</strong> →
+    <strong>6) 07 Comunicación</strong> (une todo) → <strong>7) 03 Login</strong> (cuidado con la
+    trampa de JWT) → <strong>8) 08 Preguntas</strong> (repaso final en voz alta).</p>
+  </div>
+
+  <div class="callout file">
+    <span class="label">Documentos fuente</span>
+    <p>Estas guías expanden los <code>.md</code> de <code>docs/defensa/</code> con lectura directa
+    del código. Documentación previa del equipo: <code>docs/ARQUITECTURA_PATRONES.md</code>,
+    <code>docs/fe-be-connection-map.md</code>, <code>docs/PLAN_MAESTRO_PROYECTO_v2.md</code>,
+    <code>docs/decisions/ADR-002-state-pattern-turnphase.md</code>.</p>
+  </div>
+</div>
+</body>
+</html>

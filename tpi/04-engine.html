@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>04 · Engine del juego — Defensa Pokémon TCG</title>
+<link rel="stylesheet" href="assets/defensa.css">
+</head>
+<body>
+<div class="container">
+  <header class="page-head">
+    <span class="kicker">Guía 04 de 08</span>
+    <h1>Engine del juego (motor de reglas)</h1>
+    <p class="subtitle">El corazón del proyecto: Java puro, aislado, testeable.</p>
+  </header>
+
+  <nav class="toc">
+    <h2>Índice</h2>
+    <ol>
+      <li><a href="#que-es">Qué es y qué NO es</a></li>
+      <li><a href="#paquetes">Paquetes principales</a></li>
+      <li><a href="#estado">Cómo se representa el estado</a></li>
+      <li><a href="#init">Inicializar una partida</a></li>
+      <li><a href="#accion">Procesar una acción</a></li>
+      <li><a href="#pending">PendingDecision</a></li>
+      <li><a href="#reglas">Validación de reglas</a></li>
+      <li><a href="#victoria">Resultado / victoria</a></li>
+      <li><a href="#eventos">Eventos hacia el exterior</a></li>
+      <li><a href="#porque">Por qué separar lógica de interfaz</a></li>
+      <li><a href="#complejidad">Complejidad y mejoras</a></li>
+      <li><a href="#preguntas">Preguntas posibles</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="que-es">1. Qué es y qué NO es</h2>
+  <div class="callout key"><span class="label">Idea clave</span>
+    <p>El <code>GameEngine</code> es <strong>Java puro</strong>: recibe un estado, aplica reglas,
+    devuelve un estado nuevo y emite eventos. <strong>No</strong> sabe de HTTP, BD, WebSocket ni
+    Angular. Esa pureza es la decisión de diseño más importante del proyecto.</p></div>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>SÍ es responsabilidad del engine</th><th>NO es responsabilidad del engine</th></tr></thead>
+    <tbody>
+      <tr><td>Reglas del TCG (ataques, energías, estados, premios)</td><td>Persistir en PostgreSQL</td></tr>
+      <tr><td>Validar movimientos y turnos</td><td>Hablar STOMP/WebSocket</td></tr>
+      <tr><td>Calcular daño (debilidad/resistencia)</td><td>Serializar JSON / DTOs</td></tr>
+      <tr><td>Decidir la victoria</td><td>Autenticación / sesiones</td></tr>
+      <tr><td>Emitir eventos de dominio</td><td>Saber quién escucha esos eventos</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2 id="paquetes">2. Paquetes principales</h2>
+  <p>Raíz: <code>BE/src/main/java/ar/edu/utn/frc/tup/piii/engine/</code></p>
+  <ul class="tree">
+    <li><span class="node">GameEngine.java</span> — Facade (createGame / applyAction)</li>
+    <li><span class="node">actions/</span> — acciones + <code>ActionDispatcher</code>
+      <ul><li><span class="node">commands/</span> — un Command por acción</li></ul></li>
+    <li><span class="node">setup/</span> — <code>GameSetup</code>, <code>CoinFlipper</code>, <code>DeckShuffler</code></li>
+    <li><span class="node">turn/</span> — <code>TurnManager</code> + fases (State)</li>
+    <li><span class="node">rules/</span> — <code>RuleValidator</code>, <code>ValidationResult</code></li>
+    <li><span class="node">attack/</span> — <code>AttackPipeline</code> + handlers (CoR)</li>
+    <li><span class="node">damage/</span> — <code>DamageCalculator</code></li>
+    <li><span class="node">effects/</span> — Strategy + <code>registry/EffectRegistry</code> + <code>primitives/</code></li>
+    <li><span class="node">status/</span> — <code>StatusEffectManager</code> (dormido, paralizado, etc.)</li>
+    <li><span class="node">state/</span> — <code>GameState</code>, <code>PokemonInPlay</code>, <code>PendingDecision</code></li>
+    <li><span class="node">events/</span> — <code>GameEvent</code> + <code>GameEventPublisher</code> (Observer)</li>
+    <li><span class="node">victory/</span> — <code>VictoryConditionChecker</code>, <code>KnockoutResolver</code></li>
+  </ul>
+
+  <h2 id="estado">3. Cómo se representa el estado</h2>
+  <div class="callout file"><span class="label">Archivo importante</span>
+    <p><code>engine/state/GameState.java</code> — POJO serializable, objeto central del juego.</p></div>
+  <div class="codeblock">
+    <div class="filemeta"><span class="path">engine/state/GameState.java</span> · campos principales (extracto)</div>
+<pre><code>private String gameId;
+private GameStatus status;          // WAITING / SETUP / ACTIVE / FINISHED
+private TurnPhase turnPhase;        // DRAW / MAIN / ATTACK / BETWEEN_TURNS
+private int turn;
+private String currentPlayerId;
+private PlayerState player1;
+private PlayerState player2;
+private TrainerCard stadium;
+private Long rngSeed;               // determinismo
+private boolean gameOver;
+private String winnerId;
+private PendingDecision pendingDecision;   // decisión que el motor espera del jugador
+
+public static class PlayerState {
+    private List&lt;Card&gt; hand, deck, discardPile, prizeCards;
+    private PokemonInPlay activePokemon;
+    private List&lt;PokemonInPlay&gt; bench;
+    private boolean usedSupporterThisTurn, attachedEnergyThisTurn, retreatUsedThisTurn;
+    private boolean isFirstPlayer, hasPlayedFirstTurn;
+    // + modificadores de efectos por turno...
+}</code></pre>
+  </div>
+  <div class="callout interp"><span class="label">Interpretación</span>
+    <p>El estado es un dato mutable que se pasa por las capas. Al ser serializable, permite persistir,
+    reconectar y enviar <strong>vistas filtradas</strong> por jugador (ver guía 07).</p></div>
+
+  <h2 id="init">4. Cómo se inicializa una partida</h2>
+  <div class="codeblock">
+    <div class="filemeta"><span class="path">engine/GameEngine.java</span> · createGame (modo automático vs interactivo)</div>
+<pre><code>public GameState createGame(String gameId, String p1Id, String p2Id,
+                            List&lt;Card&gt; deck1, List&lt;Card&gt; deck2,
+                            GameEventPublisher pub, boolean interactive) {
+    GameState state = buildInitialState(gameId, p1Id, p2Id, deck1, deck2);
+    if (interactive) {
+        state.setInteractiveSetup(true);
+        setup.startInteractiveSetup(state, pub);     // el jugador decide su setup
+    } else {
+        setup.execute(state, pub);                   // mulligan, mano, premios automáticos
+        turnManager.startTurn(state, pub);
+    }
+    return state;
+}
+// buildInitialState: status WAITING, turn 1, rngSeed = gameId.hashCode()</code></pre>
+  </div>
+  <div class="callout defense"><span class="label">Cómo defenderlo</span>
+    <p>"La semilla del RNG deriva del <code>gameId</code>: la partida es <strong>determinista</strong>,
+    lo que nos permite reproducir barajados y tiradas de moneda en los tests."</p></div>
+
+  <h2 id="accion">5. Cómo se procesa una acción</h2>
+  <div class="codeblock">
+    <div class="filemeta"><span class="path">engine/GameEngine.java</span> · applyAction — guardas de turno y decisión</div>
+<pre><code>public GameState applyAction(GameState state, PlayerAction action, GameEventPublisher pub) {
+    if (state.isGameOver() || state.getStatus() == GameStatus.FINISHED)
+        throw new InvalidTurnException("Game is already over");
+
+    // G20: una decisión pendiente puede ser del jugador fuera de turno → puede resolverla
+    boolean offTurnResolution = state.getPendingDecision() != null
+            && action instanceof ResolveSelectionAction
+            && state.getPendingDecision().getPlayerId().equals(action.playerId());
+    if (!offTurnResolution && !action.playerId().equals(state.getCurrentPlayerId()))
+        throw new InvalidTurnException("Not your turn: expected " + state.getCurrentPlayerId());
+
+    if (state.getPendingDecision() != null && !(action instanceof ResolveSelectionAction))
+        throw new RuleViolationException("Resolve pending decision before taking another action");
+
+    return dispatcher.dispatch(action, state, pub);   // Command pattern
+}</code></pre>
+  </div>
+  <div class="codeblock">
+    <div class="filemeta"><span class="path">engine/actions/ActionDispatcher.java</span> · dispatch resuelve el comando por tipo</div>
+<pre><code>public GameState dispatch(PlayerAction action, GameState state, GameEventPublisher pub) {
+    ActionCommand command = commandMap.get(action.getClass());
+    if (command != null) return command.execute(action, state, buildContext(pub));
+    throw new InvalidTurnException("Unknown action type: " + action.getClass().getSimpleName());
+}</code></pre>
+  </div>
+
+  <h2 id="pending">6. <code>PendingDecision</code> — el motor que "pregunta"</h2>
+  <p><span class="tag hecho">HECHO</span> <code>engine/state/PendingDecision.java</code> +
+  <code>PendingDecisionType</code>. Modela decisiones que el motor necesita del jugador: elegir activo
+  inicial, descartar exceso de banca, elegir premio, buscar carta en el mazo, etc. (handlers en
+  <code>engine/actions/</code>: <code>ChoosePrizeCardHandler</code>, <code>SearchPokemonHandler</code>,
+  <code>ChooseInitialActiveHandler</code>…).</p>
+  <div class="callout key"><span class="label">Idea clave</span>
+    <p>Cuando un efecto requiere una elección, el motor <strong>no se bloquea ni adivina</strong>:
+    guarda en el estado "qué se está esperando" y devuelve. El jugador responde con un
+    <code>ResolveSelectionAction</code>. Es lo que permite ataques/efectos/setup interactivos.</p></div>
+
+  <h2 id="reglas">7. Cómo se validan las reglas</h2>
+  <ul>
+    <li><code>rules/RuleValidator</code> (con <code>EnergyCostMatcher</code> + <code>EffectRegistry</code>)
+      valida cada movimiento y devuelve <code>ValidationResult</code>.</li>
+    <li>El ataque tiene su propia validación en cadena dentro de <code>AttackPipeline</code>
+      (<code>EnergyRequirementHandler</code>, <code>AttackPrerequisiteHandler</code>…). Ver guía 02.</li>
+    <li>Excepciones de dominio: <code>InvalidTurnException</code>, <code>RuleViolationException</code>.</li>
+  </ul>
+
+  <h2 id="victoria">8. Cómo se decide el resultado</h2>
+  <ul>
+    <li><code>victory/KnockoutResolver</code> — resuelve nocauts (Pokémon a 0 HP) y reparto de premios.</li>
+    <li><code>victory/VictoryConditionChecker</code> — evalúa victoria del TCG: tomar todos los premios,
+      dejar al rival sin Pokémon en juego, o sin cartas para robar. Devuelve <code>VictoryResult</code>;
+      marca <code>gameOver</code>/<code>winnerId</code> y emite <code>GameFinishedEvent</code>.</li>
+    <li>Soporta <strong>muerte súbita</strong> (<code>SuddenDeathStartedEvent</code>).</li>
+  </ul>
+
+  <h2 id="eventos">9. Cómo se comunica con el exterior</h2>
+  <div class="diagram">GameEngine  ── emite GameEvent ──►  GameEventPublisher (interfaz, Observer)
+                                          │
+                              capa Spring (NO el engine):
+                              WebSocketGameEventPublisher  → /topic/game/{id}/events
+                              GameStateBroadcaster         → /topic/game/{id}/state[/{playerId}]
+                              WebhookGameEventListener     → integración externa
+                                          │
+                                    STOMP/WebSocket → Angular signal `state`</div>
+  <p>Las acciones <em>entran</em> por REST (<code>POST /games/{id}/actions</code>) y el resultado
+  <em>sale</em> empujado por WebSocket. Detalle completo en guía 07.</p>
+
+  <h2 id="porque">10. Por qué separar lógica de juego de la interfaz</h2>
+  <div class="callout defense"><span class="label">Cómo defenderlo</span>
+    <ul>
+      <li><strong>Testeabilidad:</strong> ~440 tests del engine corren sin servidor, sin BD, sin red.</li>
+      <li><strong>Portabilidad:</strong> el mismo motor podría usarse desde una CLI, un bot o tests, no solo desde la web.</li>
+      <li><strong>Mantenibilidad:</strong> un bug de reglas se aísla en el engine; un bug de UI no toca las reglas.</li>
+      <li><strong>Seguridad:</strong> las reglas viven en el servidor; el FE no decide nada (no se puede hacer trampa desde el cliente).</li>
+    </ul></div>
+
+  <h2 id="complejidad">11. Complejidad, optimización y mejoras</h2>
+  <ul>
+    <li><strong>Determinismo:</strong> <code>rngSeed</code> derivado del <code>gameId</code> facilita testear, pero es <strong>predecible</strong> (el hashCode de String es conocido). <span class="tag interp">INTERPRETACIÓN</span></li>
+    <li><strong>Estado mutable y grande:</strong> muchas flags por turno → riesgo de inconsistencia si un comando olvida resetear una. Mejora: value objects por zona.</li>
+    <li><strong>Sin IA de oponente:</strong> es PvP. Las páginas <code>partida-test</code>/<code>board-preview</code> son maquetas visuales sin lógica.</li>
+  </ul>
+  <div class="callout improve"><span class="label">Mejora posible</span>
+    <p>Seed RNG aleatoria persistida (no derivada del gameId); estado inmutable por zona; y, si se
+    quisiera single-player, un agente que genere <code>PlayerAction</code>s (la Facade ya lo permite
+    sin tocar el core).</p></div>
+  <div class="callout key"><span class="label">CONFIRMADO (etapa 3): dónde vive el estado en vivo</span>
+    <p>El estado <strong>no vive en memoria</strong> entre acciones: se guarda como
+    <strong>snapshot JSONB</strong> en la columna <code>games.state_snapshot</code>
+    (<code>GameEntity</code>, <code>@JdbcTypeCode(SqlTypes.JSON)</code>, con <code>@Version</code>).</p>
+    <p>Por cada acción, <code>GameCommandServiceImpl.applyAction</code> hace:
+    (1) <code>findByGameIdForUpdate</code> → <em>SELECT ... FOR UPDATE</em> (lock pesimista);
+    (2) <code>serializer.deserialize(stateSnapshot)</code>;
+    (3) <code>engine.applyAction(...)</code> (motor puro, sin estado propio);
+    (4) <code>serializer.serialize</code> + <code>save</code>; (5) log + broadcast.</p>
+    <p><strong>Si se reinicia el backend, el estado sobrevive</strong> (está en PostgreSQL).
+    <strong>Concurrencia:</strong> lock pesimista + lock optimista (<code>@Version</code> → 409 si hay
+    modificación concurrente). Reparto: el objeto <code>GameState</code> y <code>applyAction</code> son
+    engine puro; <code>GameEntity</code> + <code>GameStateSerializer</code> + <code>GameRepository</code>
+    son persistencia.</p></div>
+  <div class="codeblock">
+    <div class="filemeta"><span class="path">entities/GameEntity.java</span> · snapshot JSONB + lock optimista</div>
+<pre><code>@Column(name = "state_snapshot", columnDefinition = "jsonb")
+@JdbcTypeCode(SqlTypes.JSON)
+private String stateSnapshot;
+
+@Version
+@Column(name = "version")
+private Long version;   // rechaza updates concurrentes del snapshot</code></pre>
+  </div>
+
+  <h2 id="preguntas">12. Preguntas posibles</h2>
+  <div class="qa"><div class="q">¿Dónde está la lógica del juego, en el front o en el back?</div><div class="body">
+    <p class="short">100% en el backend, dentro del engine. El FE solo muestra y manda acciones.</p></div></div>
+  <div class="qa"><div class="q">¿Cómo agregás una carta nueva?</div><div class="body">
+    <p class="short">Registro su efecto (Strategy) en el <code>EffectRegistry</code>; no toco el core.</p></div></div>
+  <div class="qa"><div class="q">¿Qué pasa si juego fuera de turno?</div><div class="body">
+    <p class="short"><code>applyAction</code> lo rechaza con <code>InvalidTurnException</code> (salvo resolver una decisión pendiente propia).</p></div></div>
+  <div class="qa"><div class="q">¿Cómo testean reglas sin levantar Spring?</div><div class="body">
+    <p class="short">El engine es Java puro: se instancia <code>new GameEngine()</code> y se le pasan estados y acciones.</p></div></div>
+
+  <div class="pager">
+    <a href="03-login.html">← 03 Login</a>
+    <a class="home" href="index.html">Índice</a>
+    <a href="05-frontend.html">05 Frontend →</a>
+  </div>
+</div>
+</body>
+</html>

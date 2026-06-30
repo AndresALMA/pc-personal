@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>01 · Resumen general — Defensa Pokémon TCG</title>
+<link rel="stylesheet" href="assets/defensa.css">
+</head>
+<body>
+<div class="container">
+  <header class="page-head">
+    <span class="kicker">Guía 01 de 08</span>
+    <h1>Resumen general del proyecto</h1>
+    <p class="subtitle">Qué es, qué problema resuelve, stack, arquitectura y cómo presentarlo.</p>
+  </header>
+
+  <nav class="toc">
+    <h2>Índice</h2>
+    <ol>
+      <li><a href="#que-es">Qué es y qué resuelve</a></li>
+      <li><a href="#stack">Stack tecnológico</a></li>
+      <li><a href="#division">División FE / BE / Engine / BD</a></li>
+      <li><a href="#arquitectura">Arquitectura general</a></li>
+      <li><a href="#carpetas">Mapa de carpetas</a></li>
+      <li><a href="#flujo">Flujo general del usuario</a></li>
+      <li><a href="#decisiones">Decisiones técnicas principales</a></li>
+      <li><a href="#destacar">Qué destacar en la defensa</a></li>
+      <li><a href="#pitch">Explicación oral de 2 minutos</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="que-es">1. Qué es y qué problema resuelve</h2>
+  <p><span class="tag hecho">HECHO</span> Es un <strong>juego de cartas Pokémon TCG</strong>
+  (Trading Card Game) implementado como aplicación web full-stack para la materia (TPI grupo 2w1-04).
+  Permite registrarse, armar mazos, emparejarse con otro jugador y jugar partidas TCG completas en
+  tiempo real, con todas las reglas del juego (energías, ataques, debilidad/resistencia, estados
+  especiales, premios, condiciones de victoria).</p>
+  <div class="callout key">
+    <span class="label">Idea clave</span>
+    <p>El problema "difícil" no es el CRUD ni la UI: es <strong>modelar las reglas del TCG</strong>
+    de forma correcta y testeable. Por eso el corazón del proyecto es un <strong>motor de reglas
+    puro</strong> (<code>GameEngine</code>) separado de todo el framework.</p>
+  </div>
+  <p>Documento maestro: <code>docs/PLAN_MAESTRO_PROYECTO_v2.md</code>. Sistema de checkpoints
+  C0→C8, todos entregados (ver cabecera de <code>CLAUDE.md</code> y <code>docs/reaudit_2026-06-01.md</code>).</p>
+
+  <h2 id="stack">2. Stack tecnológico</h2>
+  <p><span class="tag hecho">HECHO</span> Verificado en <code>BE/pom.xml</code> y <code>FE/package.json</code>.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Capa</th><th>Tecnología</th><th>Detalle</th></tr></thead>
+    <tbody>
+      <tr><td>Frontend</td><td>Angular ^21.1.0 (TypeScript)</td><td>Standalone components + signals, SPA</td></tr>
+      <tr><td>Estilos</td><td>TailwindCSS ^3.4.19</td><td>Utility-first</td></tr>
+      <tr><td>Reactividad FE</td><td>RxJS ~7.8 + Angular signals</td><td>HTTP/streams + estado UI</td></tr>
+      <tr><td>WebSocket FE</td><td>@stomp/stompjs ^7.3 + sockjs-client ^1.6</td><td>STOMP sobre SockJS</td></tr>
+      <tr><td>Validación FE</td><td>Zod</td><td>Parseo defensivo de respuestas</td></tr>
+      <tr><td>Tests FE</td><td>Jasmine + Karma, Playwright ^1.60</td><td>Unit + E2E</td></tr>
+      <tr><td>Backend</td><td>Spring Boot (Java)</td><td>Maven</td></tr>
+      <tr><td>Persistencia</td><td>Spring Data JPA + Hibernate</td><td>Dialecto PostgreSQL</td></tr>
+      <tr><td>Migraciones</td><td>Flyway</td><td>68 migraciones (V1…V71)</td></tr>
+      <tr><td>BD</td><td>PostgreSQL</td><td>H2 solo en tests, Testcontainers en integración</td></tr>
+      <tr><td>WebSocket BE</td><td>spring-boot-starter-websocket</td><td>Broker STOMP simple en memoria</td></tr>
+      <tr><td>Mail</td><td>spring-boot-starter-mail</td><td>Envío de OTP</td></tr>
+      <tr><td>Mapeo</td><td>ModelMapper</td><td>entity ↔ dto ↔ model</td></tr>
+      <tr><td>API docs</td><td>springdoc-openapi</td><td>Swagger UI</td></tr>
+      <tr><td>Calidad</td><td>Checkstyle, PMD, JaCoCo (≥80%)</td><td>Gates de calidad en build</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2 id="division">3. División FE / BE / Engine / Base de datos</h2>
+  <ul>
+    <li><span class="tag hecho">HECHO</span> <strong>Frontend (<code>FE/</code>)</strong>: Angular SPA. Solo presentación e interacción; <em>no</em> contiene reglas de negocio.</li>
+    <li><strong>Backend (<code>BE/</code>)</strong>: Spring Boot. Expone REST + WebSocket, orquesta, persiste.</li>
+    <li><strong>Engine (<code>BE/.../piii/engine/</code>)</strong>: Java puro, dentro del backend pero <em>aislado</em> de Spring/JPA/WebSocket. Contiene todas las reglas del juego.</li>
+    <li><strong>Base de datos</strong>: PostgreSQL, "única fuente de verdad" (regla del proyecto en <code>CLAUDE.md</code>).</li>
+  </ul>
+  <div class="callout interp">
+    <span class="label">Interpretación de diseño</span>
+    <p>El engine vive <em>dentro</em> del módulo backend pero es conceptualmente una capa aparte:
+    no importa ni una sola clase de Spring. Esa pureza es lo que lo hace testeable sin levantar el
+    servidor (~440 tests de engine).</p>
+  </div>
+
+  <h2 id="arquitectura">4. Arquitectura general</h2>
+  <div class="diagram">Angular SPA
+   │  REST (JSON, cookie de sesión)        WebSocket / STOMP (estado en vivo)
+   ▼                                        ▲
+┌───────────────────────────────────────────────────────────┐
+│  Capa Spring                                               │
+│   Controllers → Services → Repositories → PostgreSQL       │
+│        │                         ▲                         │
+│        ▼ applyAction(...)        │ publish(GameEvent)      │
+│   ┌─────────────────────────────┴───────────────────┐     │
+│   │  GameEngine  (Facade — única puerta de entrada)  │     │
+│   │   GameSetup · TurnManager · ActionDispatcher     │     │
+│   │   AttackPipeline · EffectRegistry · RuleValidator│     │
+│   │   DamageCalculator · VictoryConditionChecker     │     │
+│   └──────────────────────────────────────────────────┘    │
+│            Cero imports de Spring/JPA/WS en engine.*       │
+└───────────────────────────────────────────────────────────┘</div>
+
+  <h2 id="carpetas">5. Mapa de carpetas importantes</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Ruta</th><th>Qué contiene</th></tr></thead>
+    <tbody>
+      <tr><td><code>BE/src/main/java/ar/edu/utn/frc/tup/piii/</code></td><td>Todo el backend (paquete raíz)</td></tr>
+      <tr><td><code>.../piii/engine/</code></td><td>Motor de reglas puro</td></tr>
+      <tr><td><code>.../piii/controllers/</code></td><td>16 controladores REST</td></tr>
+      <tr><td><code>.../piii/services/</code></td><td>Lógica de aplicación (interfaz + impl)</td></tr>
+      <tr><td><code>.../piii/repositories/</code></td><td>Spring Data JPA</td></tr>
+      <tr><td><code>.../piii/entities/</code></td><td>Entidades JPA (~25)</td></tr>
+      <tr><td><code>.../piii/websocket/</code></td><td>STOMP: broadcaster, publishers, chat/emote</td></tr>
+      <tr><td><code>.../piii/security/</code></td><td><code>SessionAuthFilter</code></td></tr>
+      <tr><td><code>BE/src/main/resources/db/migration/</code></td><td>Migraciones Flyway</td></tr>
+      <tr><td><code>FE/src/app/core/</code></td><td>Servicios, guards, interceptors, constantes</td></tr>
+      <tr><td><code>FE/src/app/features/</code></td><td>Páginas por dominio (feature-based)</td></tr>
+      <tr><td><code>FE/src/app/shared/</code></td><td>Componentes/layouts reutilizables</td></tr>
+      <tr><td><code>docs/</code></td><td>Plan maestro, ADRs, auditorías, esta guía</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2 id="flujo">6. Flujo general del usuario</h2>
+  <ol>
+    <li><strong>Splash</strong> (<code>/</code>): calienta la API (<code>GET /ping</code>) y redirige.</li>
+    <li><strong>Login</strong> (<code>/auth/login</code>): pide email → recibe <strong>OTP</strong> por mail → verifica → se abre sesión por cookie.</li>
+    <li><strong>Lobby</strong> (<code>/lobby</code>): crea/une partida o matchmaking rápido.</li>
+    <li><strong>Partida</strong> (<code>/game/:id</code>): juega en tiempo real; el estado llega por WebSocket, las acciones salen por REST.</li>
+    <li>Soporte: <strong>deck-builder</strong>, <strong>pokedex</strong>, <strong>ranking</strong>, <strong>profile</strong>, <strong>shop</strong>, <strong>battle-pass</strong>.</li>
+  </ol>
+
+  <h2 id="decisiones">7. Decisiones técnicas principales</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Decisión</th><th>Por qué</th><th>Tipo</th></tr></thead>
+    <tbody>
+      <tr><td>Engine puro fuera de Spring</td><td>Testeable, portable, desacoplado del transporte</td><td><span class="tag interp">INTERPRETACIÓN</span></td></tr>
+      <tr><td>OTP + cookie de sesión (no JWT)</td><td>Sin gestión de passwords + revocación inmediata</td><td><span class="tag hecho">HECHO</span></td></tr>
+      <tr><td>Flyway + <code>ddl-auto=validate</code></td><td>Esquema versionado, no autogenerado por Hibernate</td><td><span class="tag hecho">HECHO</span></td></tr>
+      <tr><td>WebSocket/STOMP para partida</td><td>Estado en vivo, sincronización entre jugadores</td><td><span class="tag hecho">HECHO</span></td></tr>
+      <tr><td>Angular standalone + signals</td><td>Menos boilerplate, render granular</td><td><span class="tag hecho">HECHO</span></td></tr>
+      <tr><td>Zod en el FE</td><td>No confiar ciegamente en el contrato del backend</td><td><span class="tag hecho">HECHO</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2 id="destacar">8. Qué conviene destacar en la defensa</h2>
+  <div class="callout defense">
+    <span class="label">Cómo explicarlo en la defensa</span>
+    <ul>
+      <li><strong>El engine puro</strong> es tu mejor carta: demuestra separación de responsabilidades y testeabilidad.</li>
+      <li>Los <strong>patrones GoF</strong> (Facade, Command, Chain of Responsibility, Strategy, State, Observer) no son decorativos: existen para sostener esa pureza.</li>
+      <li><strong>Seguridad de información en la partida</strong>: el backend filtra la vista por jugador (no se ve la mano rival) — RNF-05.</li>
+      <li><strong>Calidad</strong>: 440 tests de engine, JaCoCo ≥80%, E2E con Playwright, ADRs documentados.</li>
+    </ul>
+  </div>
+  <div class="callout trap">
+    <span class="label">Cuidado: posible pregunta trampa</span>
+    <p>"¿Usa JWT?" → <strong>No.</strong> Usa OTP + cookie de sesión server-side. El archivo
+    <code>jwt.interceptor.ts</code> tiene nombre engañoso. Ver guía 03.</p>
+  </div>
+
+  <h2 id="pitch">9. Explicación oral de 2 minutos</h2>
+  <div class="callout key">
+    <span class="label">Pitch listo para decir</span>
+    <p>"Construimos un juego de cartas Pokémon TCG full-stack. El <strong>frontend</strong> es una
+    SPA en Angular 21 con componentes standalone y signals; el <strong>backend</strong> es Spring
+    Boot con PostgreSQL como única fuente de verdad y migraciones con Flyway.</p>
+    <p>La decisión arquitectónica central fue <strong>aislar el motor de reglas del juego</strong>:
+    el <code>GameEngine</code> es Java puro, no importa Spring, JPA ni WebSocket. Eso nos permitió
+    testear todas las reglas del TCG —ataques, energías, estados, premios, victoria— sin levantar
+    el servidor, con unos 440 tests.</p>
+    <p>El motor se conecta al mundo exterior con dos patrones: una <strong>Facade</strong>
+    (<code>GameEngine.applyAction</code>) que es la única puerta de entrada desde Spring, y
+    <strong>Observer</strong> (<code>GameEventPublisher</code>) para emitir eventos que la capa
+    WebSocket retransmite a los jugadores. Internamente usamos <strong>Command</strong> para rutear
+    las acciones, <strong>Chain of Responsibility</strong> para resolver un ataque paso a paso,
+    <strong>Strategy</strong> con un registry para los efectos de las 461 cartas, y
+    <strong>State</strong> para las fases del turno.</p>
+    <p>La autenticación es por <strong>OTP por email</strong> con sesión en cookie httpOnly. Y un
+    detalle de seguridad del que estamos orgullosos: el estado de la partida se <strong>filtra por
+    jugador</strong>, así que nadie puede ver la mano del rival, ni falsificando el id."</p>
+  </div>
+
+  <div class="pager">
+    <a class="home" href="index.html">Índice</a>
+    <span class="spacer"></span>
+    <a href="02-patrones-gof.html">Siguiente → 02 Patrones GoF</a>
+  </div>
+</div>
+</body>
+</html>

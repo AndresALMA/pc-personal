@@ -141,7 +141,8 @@
       .info-grid {
         display: grid; grid-template-columns: 1fr; gap: 1rem;
       }
-      @media (min-width: 768px) { .info-grid { grid-template-columns: 1fr 1fr; } }
+      @media (min-width: 768px) { .info-grid { grid-template-columns: repeat(2, 1fr); } }
+      @media (min-width: 1024px) { .info-grid { grid-template-columns: repeat(3, 1fr); } }
 
       .info-card { border-radius: 0.5rem; padding: 1rem; border: 1px solid; }
       .info-card-be { background: #eff6ff; border-color: #bfdbfe; }
@@ -160,6 +161,20 @@
       .info-bullet { margin-right: 0.5rem; margin-top: 0.125rem; }
       .info-bullet-be { color: #3b82f6; }
       .info-bullet-fe { color: #f97316; }
+
+      .info-card-tpi { background: #f0fdf4; border-color: #bbf7d0; }
+      .info-title-tpi { color: #16a34a; }
+      .info-bullet-tpi { color: #22c55e; }
+
+      /* ===== TPI Iframe ===== */
+      .tpi-iframe-wrap {
+        border: 1px solid #e2e8f0; border-radius: 0.75rem; overflow: hidden;
+        background: #fff;
+      }
+      .tpi-iframe {
+        width: 100%; height: 75vh; min-height: 500px;
+        border: none; display: block;
+      }
 
       /* ===== Footer ===== */
       .footer {
@@ -368,6 +383,19 @@
                 <li class="info-item"><span class="info-bullet info-bullet-fe">&bull;</span> <span>Signals + Standalone Components</span></li>
               </ul>
             </div>
+
+            <div class="info-card info-card-tpi">
+              <h3 class="info-title info-title-tpi">
+                <span class="info-icon">&#128220;</span> TPI
+              </h3>
+              <ul class="info-list">
+                <li class="info-item"><span class="info-bullet info-bullet-tpi">&bull;</span> <span>Pok&eacute;mon TCG &mdash; Full-stack</span></li>
+                <li class="info-item"><span class="info-bullet info-bullet-tpi">&bull;</span> <span>Spring Boot + Angular + PostgreSQL</span></li>
+                <li class="info-item"><span class="info-bullet info-bullet-tpi">&bull;</span> <span>GameEngine puro + Eventos</span></li>
+                <li class="info-item"><span class="info-bullet info-bullet-tpi">&bull;</span> <span>Patrones GoF: Facade, Command, State, Strategy</span></li>
+                <li class="info-item"><span class="info-bullet info-bullet-tpi">&bull;</span> <span>WebSocket + REST</span></li>
+              </ul>
+            </div>
           </div>
         </section>
 
@@ -378,6 +406,15 @@
           <div class="content-section">
             <h3 class="content-section-title">Colecciones de contenido</h3>
             <div id="content-accordion"></div>
+          </div>
+        </section>
+
+        <!-- VIEW: TPI -->
+        <section id="view-tpi" class="view">
+          <a href="#/" class="back-link">&larr; Volver al inicio</a>
+          <div class="subject-header" id="tpi-header"></div>
+          <div class="tpi-iframe-wrap">
+            <iframe class="tpi-iframe" src="tpi/index.html" title="Gu&iacute;a de defensa TPI"></iframe>
           </div>
         </section>
 
@@ -555,6 +592,13 @@
           desc: 'Arquitectura integral y comunicaci\u00F3n entre capas — el cuadro completo',
           topics: ['REST APIs', 'Arquitectura por capas', 'Spring IoC', 'Comunicaci\u00F3n FE\u2194BE', 'Diagramas de secuencia'],
           color: 'purple'
+        },
+        tpi: {
+          title: 'TPI',
+          icon: '\uD83D\uDCE4',
+          desc: 'Pok\u00E9mon TCG — Defensa oral del proyecto integrador. Spring Boot + Angular + PostgreSQL.',
+          topics: ['Pok\u00E9mon TCG Full-stack', 'GameEngine puro + Eventos', 'Patrones GoF', 'Spring Boot + JPA', 'Angular + Signals'],
+          color: 'green'
         }
       };
 
@@ -665,6 +709,8 @@
 
         if (route === '/') {
           showLanding();
+        } else if (route === 'tpi') {
+          showTpi();
         } else if (route === 'be' || route === 'fe' || route === 'befe') {
           showSubject(route);
         } else {
@@ -750,6 +796,18 @@
       function toggleTopic(headerEl) {
         var accordion = headerEl.parentElement;
         accordion.classList.toggle('open');
+      }
+
+      // ===== TPI =====
+      function showTpi() {
+        document.getElementById('view-tpi').classList.add('active');
+        headerSubtitle.textContent = 'TPI — Defensa del proyecto integrador';
+
+        var info = SUBJECTS.tpi;
+        var headerEl = document.getElementById('tpi-header');
+        headerEl.innerHTML = '<span class="subject-header-icon">' + info.icon + '</span>' +
+          '<span class="subject-header-title">' + info.title + '</span>' +
+          '<p class="subject-header-desc">' + info.desc + '</p>';
       }
 
       // ===== Diagram Version Management =====

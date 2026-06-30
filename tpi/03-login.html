@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>03 · Login / Autenticación — Defensa Pokémon TCG</title>
+<link rel="stylesheet" href="assets/defensa.css">
+</head>
+<body>
+<div class="container">
+  <header class="page-head">
+    <span class="kicker">Guía 03 de 08</span>
+    <h1>Login / Autenticación</h1>
+    <p class="subtitle">OTP por email + cookie de sesión httpOnly. Por qué NO es JWT.</p>
+  </header>
+
+  <nav class="toc">
+    <h2>Índice</h2>
+    <ol>
+      <li><a href="#mecanismo">Mecanismo real</a></li>
+      <li><a href="#jwt-corto">¿Usa JWT? (respuesta corta)</a></li>
+      <li><a href="#archivos">Archivos que participan</a></li>
+      <li><a href="#flujo">Flujo paso a paso</a></li>
+      <li><a href="#otp">Cómo funciona el OTP</a></li>
+      <li><a href="#cookie">La cookie pokemon_session</a></li>
+      <li><a href="#interceptor">Qué hace jwt.interceptor.ts</a></li>
+      <li><a href="#endpoints">Endpoints</a></li>
+      <li><a href="#mantener">Mantener / cerrar sesión</a></li>
+      <li><a href="#riesgos">Riesgos y mejoras</a></li>
+      <li><a href="#trampas">Preguntas trampa</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="mecanismo">1. Mecanismo real</h2>
+  <div class="callout key"><span class="label">Idea clave</span>
+    <p>No hay contraseñas ni JWT. El login es: pido un <strong>código OTP de 6 dígitos por email</strong>,
+    lo verifico, y el backend abre una <strong>sesión server-side</strong> identificada por un UUID que
+    viaja en una <strong>cookie httpOnly</strong> (<code>pokemon_session</code>) y se persiste en la
+    tabla <code>user_sessions</code>.</p></div>
+
+  <h2 id="jwt-corto">2. Respuesta corta si me preguntan si usa JWT</h2>
+  <div class="callout trap"><span class="label">Respuesta lista para decir</span>
+    <p>"<strong>No, no usamos JWT.</strong> Usamos autenticación por OTP enviado por email y una
+    sesión del lado del servidor: el identificador de sesión es un UUID guardado en PostgreSQL y
+    enviado al cliente en una cookie httpOnly. El archivo se llama <code>jwt.interceptor.ts</code> por
+    una cuestión histórica de nombre, pero lo único que hace es agregar <code>withCredentials</code>
+    para que la cookie viaje; no genera ni valida ningún token JWT."</p></div>
+
+  <h2 id="archivos">3. Archivos que participan</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Capa</th><th>Archivo</th><th>Rol</th></tr></thead>
+    <tbody>
+      <tr><td>BE</td><td><code>controllers/AuthController.java</code></td><td>Endpoints <code>/auth/*</code></td></tr>
+      <tr><td>BE</td><td><code>services/OtpServiceImpl.java</code></td><td>Genera/verifica OTP</td></tr>
+      <tr><td>BE</td><td><code>services/SessionStore.java</code></td><td>Crea/lee/borra sesión (UUID en BD)</td></tr>
+      <tr><td>BE</td><td><code>entities/UserSessionEntity</code> + <code>repositories/UserSessionRepository</code></td><td>Persistencia de sesión</td></tr>
+      <tr><td>BE</td><td><code>security/SessionAuthFilter.java</code></td><td>Resuelve cookie → playerId por request</td></tr>
+      <tr><td>BE</td><td><code>services/EmailService</code> (Smtp/Console impl)</td><td>Envía el código</td></tr>
+      <tr><td>FE</td><td><code>core/services/auth.service.ts</code></td><td>Llama a <code>/auth/*</code></td></tr>
+      <tr><td>FE</td><td><code>core/services/session.service.ts</code></td><td>Guarda el Player (signal + localStorage)</td></tr>
+      <tr><td>FE</td><td><code>core/guards/auth.guard.ts</code> / <code>guest.guard.ts</code></td><td>Protegen rutas</td></tr>
+      <tr><td>FE</td><td><code>core/interceptors/jwt.interceptor.ts</code></td><td>Agrega <code>withCredentials</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2 id="flujo">4. Flujo paso a paso</h2>
+  <div class="diagram">FRONTEND                                  BACKEND
+1. /auth/login (guestGuard: pasa si NO hay sesión)
+2. POST /auth/otp/request {email}  ───────►  OtpServiceImpl.generate()
+                                              · valida que el player exista
+                                              · código 6 dígitos, expira 10 min
+                                              · EmailService.sendOtp(...)
+3. usuario lee el código del mail
+4. POST /auth/otp/verify {email,code} ─────► OtpServiceImpl.verify()
+                                              · valida código + expiración
+                                              · borra OTP (un solo uso)
+                                              AuthController:
+                                              · SessionStore.create(playerId) → UUID en BD
+                                              · Set-Cookie pokemon_session (httpOnly, 7 días)
+   ◄──────────── 200 { player } + cookie ───┘
+5. SessionService.setPlayer(player)  (signal + localStorage)
+6. cada request: jwtInterceptor añade withCredentials → la cookie viaja
+7.                                  SessionAuthFilter lee cookie → authPlayerId
+                                    endpoints sensibles: requirePlayer()/assertPlayer()</div>
+
+  <h2 id="otp">5. Cómo funciona el OTP</h2>
+  <div class="codeblock">
+    <div class="filemeta"><span class="path">services/OtpServiceImpl.java</span> · generación y verificación del código</div>
+<pre><code>private static final int EXPIRY_MINUTES = 10;
+private record OtpEntry(String code, LocalDateTime expiresAt) {}
+private final ConcurrentHashMap&lt;String, OtpEntry&gt; store = new ConcurrentHashMap&lt;&gt;();
+
+public void generate(String email) {
+    playerRepository.findByEmail(email)
+        .orElseThrow(() -&gt; new ResourceNotFoundException("No existe un jugador con ese email"));
+    String code = String.format("%06d", ThreadLocalRandom.current().nextInt(1_000_000));
+    store.put(email, new OtpEntry(code, LocalDateTime.now().plusMinutes(EXPIRY_MINUTES)));
+    emailService.sendOtp(email, code, EXPIRY_MINUTES);
+}
+
+public Player verify(String email, String code) {
+    OtpEntry entry = store.get(email);
+    if (entry == null || entry.expiresAt().isBefore(LocalDateTime.now())) {
+        store.remove(email);
+        throw new BadRequestException("OTP inválido o expirado");
+    }
+    if (!entry.code().equals(code)) throw new BadRequestException("Código incorrecto");
+    store.remove(email);   // un solo uso
+    return playerRepository.findByEmail(email).map(e -&gt; modelMapper.map(e, Player.class))
+        .orElseThrow(() -&gt; new ResourceNotFoundException("No existe un jugador con ese email"));
+}</code></pre>
+  </div>
+  <div class="callout interp"><span class="label">Interpretación</span>
+    <p>El OTP vive en un <code>ConcurrentHashMap</code> en memoria, no en BD. Es simple y suficiente
+    para el TPI, pero tiene consecuencias (ver Riesgos): se pierde al reiniciar y no escala a varias
+    instancias.</p></div>
+
+  <h2 id="cookie">6. La cookie <code>pokemon_session</code></h2>
+  <div class="codeblock">
+    <div class="filemeta"><span class="path">controllers/AuthController.java</span> · verify abre sesión y setea la cookie</div>
+<pre><code>Player player = otpService.verify(request.email(), request.code());
+String sessionId = sessionStore.create(player.getId());   // UUID persistido en user_sessions
+
+Cookie cookie = new Cookie(SESSION_COOKIE, sessionId);    // "pokemon_session"
+cookie.setHttpOnly(true);
+cookie.setPath("/");
+cookie.setMaxAge(COOKIE_MAX_AGE);   // 60*60*24*7 = 7 días
+response.addCookie(cookie);
+return ResponseEntity.ok(new AuthResponse(player));</code></pre>
+  </div>
+  <div class="codeblock">
+    <div class="filemeta"><span class="path">services/SessionStore.java</span> · la sesión se persiste en PostgreSQL</div>
+<pre><code>public String create(Long playerId) {
+    String sessionId = UUID.randomUUID().toString();
+    userSessionRepository.save(UserSessionEntity.builder()
+        .sessionId(sessionId).playerId(playerId).createdAt(LocalDateTime.now()).build());
+    return sessionId;
+}
+public Long getPlayerId(String sessionId) {
+    return sessionId == null ? null :
+        userSessionRepository.findById(sessionId).map(UserSessionEntity::getPlayerId).orElse(null);
+}</code></pre>
+  </div>
+  <div class="codeblock">
+    <div class="filemeta"><span class="path">security/SessionAuthFilter.java</span> · resuelve la cookie en cada request</div>
+<pre><code>protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain) {
+    Long playerId = resolvePlayer(req);              // lee cookie → SessionStore.getPlayerId
+    if (playerId != null) req.setAttribute(AUTH_PLAYER_ID, playerId);
+    chain.doFilter(req, res);                         // nunca rechaza por sí mismo
+}
+public static void assertPlayer(HttpServletRequest req, Long claimed) {
+    Long authenticated = requirePlayer(req);         // 401 si no hay sesión
+    if (!authenticated.equals(claimed))              // 403 si actúa como otro
+        throw new ForbiddenException("Session player " + authenticated + " cannot act as " + claimed);
+}</code></pre>
+  </div>
+  <div class="callout defense"><span class="label">Cómo defenderlo</span>
+    <p>"El filtro no bloquea: solo resuelve la identidad y la deja en un atributo. Cada endpoint que
+    necesita identidad llama <code>requirePlayer()</code> o <code>assertPlayer()</code>. Eso último
+    evita que un jugador actúe en nombre de otro aunque mande otro id en el body."</p></div>
+
+  <h2 id="interceptor">7. Qué hace (y qué NO hace) <code>jwt.interceptor.ts</code></h2>
+  <div class="codeblock solo">
+    <div class="filemeta"><span class="path">core/interceptors/jwt.interceptor.ts</span> · el archivo completo</div>
+<pre><code>export const jwtInterceptor: HttpInterceptorFn = (req, next) =&gt; {
+  return next(req.clone({ withCredentials: true }));
+};</code></pre>
+  </div>
+  <p>No genera, no firma, no valida tokens. Solo agrega <code>withCredentials: true</code> para que el
+  navegador envíe la cookie httpOnly en cada request. <strong>Nombre engañoso = deuda de naming</strong>,
+  no de seguridad.</p>
+
+  <h2 id="endpoints">8. Endpoints</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Método</th><th>Endpoint</th><th>Body</th><th>Devuelve</th></tr></thead>
+    <tbody>
+      <tr><td>POST</td><td><code>/auth/check-email</code></td><td><code>{email}</code></td><td><code>{exists}</code></td></tr>
+      <tr><td>POST</td><td><code>/auth/otp/request</code></td><td><code>{email}</code></td><td>200 vacío</td></tr>
+      <tr><td>POST</td><td><code>/auth/otp/verify</code></td><td><code>{email,code}</code></td><td><code>{player}</code> + Set-Cookie</td></tr>
+      <tr><td>POST</td><td><code>/auth/logout</code></td><td><code>{}</code></td><td>200</td></tr>
+      <tr><td>POST</td><td><code>/players</code></td><td>datos de registro</td><td><code>Player</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="callout defense"><span class="label">CONFIRMADO (etapa 3): <code>/auth/me</code> es código muerto</span>
+    <p><strong>Hecho verificado:</strong> <code>GET /auth/me</code> <strong>no existe en el backend</strong>
+    (ningún controller lo mapea) y en el FE está <strong>definido pero nunca invocado</strong>
+    (<code>grep "\.me("</code> sobre <code>FE/src/app</code> no devuelve llamadores). La validación de
+    sesión al arrancar usa <code>GET /players/{id}</code> en <code>SessionService.validateSession()</code>.</p>
+    <p><strong>Consecuencia:</strong> ninguna en ejecución — nadie lo llama, no hay 404 real.</p>
+    <p><strong>Respuesta oral:</strong> "Es un método cliente que quedó preparado para un endpoint que
+    nunca implementamos ni usamos; la sesión se valida contra <code>/players/{id}</code>. Código muerto
+    a limpiar, no afecta el funcionamiento."</p></div>
+
+  <h2 id="mantener">9. Mantener y cerrar sesión</h2>
+  <ul>
+    <li><strong>Mantener:</strong> cookie httpOnly de 7 días + fila en <code>user_sessions</code>.
+      El FE guarda una copia del <code>Player</code> en <code>localStorage</code>
+      (<code>pokemon_tcg_player</code>) y en un signal <code>currentPlayer</code>, solo para UX.</li>
+    <li><strong>Cerrar:</strong> <code>POST /auth/logout</code> → <code>SessionStore.remove()</code>
+      (borra la fila) + cookie vacía con <code>maxAge=0</code>. El FE limpia signal + localStorage
+      (incluso si la llamada falla, por <code>catchError</code>).</li>
+  </ul>
+
+  <h2 id="riesgos">10. Riesgos y mejoras</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Riesgo / limitación</th><th>Mejora posible</th></tr></thead>
+    <tbody>
+      <tr><td>OTP en memoria (se pierde al reiniciar, no escala horizontal)</td><td>OTP en Redis/BD con TTL</td></tr>
+      <tr><td>Sin rate limiting en <code>/auth/otp/request</code> (spam de mails / enumeración)</td><td>Rate limit + lockout</td></tr>
+      <tr><td>Cookie sin <code>Secure</code>/<code>SameSite</code> <span class="tag hecho">CONFIRMADO</span> (solo httpOnly/path/maxAge)</td><td>Agregarlos en prod (HTTPS)</td></tr>
+      <tr><td><code>/auth/check-email</code> revela si un email existe</td><td>Respuesta neutral / captcha</td></tr>
+      <tr><td>Nombres "JWT" engañosos</td><td>Renombrar a <code>credentials.interceptor</code></td></tr>
+      <tr><td>Sesión server-side <strong>sin expiración</strong> + sin job de purga <span class="tag hecho">CONFIRMADO</span></td><td><code>expiresAt</code> + validación + <code>@Scheduled</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="callout key"><span class="label">CONFIRMADO (etapa 3): cookie y expiración de sesión</span>
+    <p><strong>Cookie:</strong> se crea con <code>jakarta.servlet.http.Cookie</code> en
+    <code>AuthController.verifyOtp</code> con <code>setHttpOnly(true)</code>, <code>setPath("/")</code>,
+    <code>setMaxAge(7 días)</code>. <strong>No</strong> hay <code>setSecure</code> ni <code>SameSite</code>
+    (la API usada no lo expone). No hay Spring Security (no está en el <code>pom.xml</code>), así que
+    tampoco hay endurecimiento global. Dev funciona; prod necesitaría <code>Secure</code>+<code>SameSite</code>.</p>
+    <p><strong>Expiración:</strong> <code>UserSessionEntity</code> tiene solo
+    <code>sessionId/playerId/createdAt</code> — <strong>sin <code>expiresAt</code></strong>.
+    <code>SessionStore.getPlayerId</code> hace <code>findById</code> sin chequear vencimiento, el repo
+    no tiene purga y no hay <code>@Scheduled</code>. La fila solo se borra en logout → del lado del
+    servidor el UUID de sesión <strong>no caduca nunca</strong> (el <code>maxAge</code> de 7 días es
+    solo del navegador).</p></div>
+  <div class="callout improve"><span class="label">Mejora posible (resumen)</span>
+    <p>Mover OTP a Redis con TTL, sumar rate limiting, y endurecer la cookie con
+    <code>Secure</code>+<code>SameSite</code> en producción.</p></div>
+
+  <h2 id="trampas">11. Preguntas trampa</h2>
+  <div class="qa"><div class="q">¿Esto usa JWT?</div><div class="body">
+    <p class="short">No. OTP + cookie de sesión server-side; el id de sesión es un UUID en BD.</p>
+    <p>El <code>jwt.interceptor</code> solo agrega <code>withCredentials</code>.</p></div></div>
+  <div class="qa"><div class="q">¿Cómo evitás que un jugador vea/actúe como otro?</div><div class="body">
+    <p class="short"><code>assertPlayer()</code> compara el player de la sesión con el id reclamado.</p>
+    <p>Si no coinciden, <code>ForbiddenException</code> (403). Ver también guía 07: el estado de partida se filtra por jugador.</p></div></div>
+  <div class="qa"><div class="q">¿Qué pasa si reinicio el servidor a mitad de login?</div><div class="body">
+    <p class="short">Se pierde el OTP pendiente (está en memoria), pero las sesiones ya abiertas sobreviven (están en BD).</p></div></div>
+
+  <div class="pager">
+    <a href="02-patrones-gof.html">← 02 Patrones</a>
+    <a class="home" href="index.html">Índice</a>
+    <a href="04-engine.html">04 Engine →</a>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>07 · Comunicación FE ↔ BE — Defensa Pokémon TCG</title>
+<link rel="stylesheet" href="assets/defensa.css">
+</head>
+<body>
+<div class="container">
+  <header class="page-head">
+    <span class="kicker">Guía 07 de 08</span>
+    <h1>Comunicación Frontend ↔ Backend</h1>
+    <p class="subtitle">REST + WebSocket/STOMP. Endpoints, topics y el camino del click al resultado.</p>
+  </header>
+
+  <nav class="toc">
+    <h2>Índice</h2>
+    <ol>
+      <li><a href="#dos-canales">Dos canales</a></li>
+      <li><a href="#identidad">Cómo viaja la identidad</a></li>
+      <li><a href="#endpoints">Tabla de endpoints REST</a></li>
+      <li><a href="#ws">WebSocket / STOMP</a></li>
+      <li><a href="#diferencia">HTTP vs WebSocket en este proyecto</a></li>
+      <li><a href="#click">Del click al resultado</a></li>
+      <li><a href="#errores">Manejo de errores y carga</a></li>
+      <li><a href="#preguntas">Preguntas posibles</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="dos-canales">1. Dos canales de comunicación</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th></th><th>REST / JSON</th><th>WebSocket / STOMP (SockJS)</th></tr></thead>
+    <tbody>
+      <tr><td>Cuándo</td><td>Operaciones request/response</td><td>Estado de partida en vivo</td></tr>
+      <tr><td>Ejemplos</td><td>Login, lobby, decks, cartas, <em>enviar</em> acción</td><td><em>Recibir</em> estado, eventos, chat, emotes, errores</td></tr>
+      <tr><td>FE</td><td><code>HttpClient</code> (RxJS) + Zod</td><td><code>@stomp/stompjs</code> + <code>sockjs-client</code> → signal</td></tr>
+      <tr><td>BE</td><td><code>@RestController</code></td><td><code>WebSocketConfig</code> + <code>GameStateBroadcaster</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2 id="identidad">2. Cómo viaja la identidad</h2>
+  <ul>
+    <li><strong>REST:</strong> cookie httpOnly <code>pokemon_session</code>. El <code>jwt.interceptor</code> agrega <code>withCredentials</code> para que viaje. El BE la resuelve en <code>SessionAuthFilter</code>.</li>
+    <li><strong>WS:</strong> <code>PlayerHandshakeHandler</code> resuelve el player en el handshake; query <code>?gameId&amp;playerId</code>; <code>SubscriptionAuthInterceptor</code> valida cada SUBSCRIBE.</li>
+  </ul>
+
+  <h2 id="endpoints">3. Tabla de endpoints REST</h2>
+  <p><span class="tag hecho">HECHO</span> Método y ruta verificados (<code>controllers/*</code> + <code>api.ts</code>).</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Método</th><th>URL</th><th>Recibe</th><th>Devuelve</th><th>FE (servicio)</th><th>Controller</th></tr></thead>
+    <tbody>
+      <tr><td>POST</td><td><code>/auth/otp/request</code></td><td><code>OtpRequestDto {email}</code></td><td>200</td><td>AuthService</td><td>AuthController</td></tr>
+      <tr><td>POST</td><td><code>/auth/otp/verify</code></td><td><code>OtpVerifyDto {email,code:6díg}</code></td><td><code>AuthResponse {player}</code>+cookie</td><td>AuthService</td><td>AuthController</td></tr>
+      <tr><td>POST</td><td><code>/auth/logout</code></td><td>— (cookie)</td><td>200</td><td>SessionService</td><td>AuthController</td></tr>
+      <tr><td>GET</td><td><code>/auth/me</code></td><td>—</td><td><strong>NO EXISTE</strong></td><td><strong>nadie</strong> (código muerto)</td><td>—</td></tr>
+      <tr><td>POST</td><td><code>/games</code></td><td><code>CreateGameRequest {player1Id,deckId1,isPrivate}</code></td><td><code>GameSummaryResponse</code></td><td>GameService</td><td>GameController</td></tr>
+      <tr><td>GET</td><td><code>/games</code></td><td><code>?status</code></td><td><code>GameSummaryResponse[]</code></td><td>GameService</td><td>GameController</td></tr>
+      <tr><td>GET</td><td><code>/games/{id}</code></td><td><code>?viewerId</code> (validado, no confiado)</td><td><code>GameStateView</code></td><td>GameService</td><td>GameController</td></tr>
+      <tr><td>POST</td><td><code>/games/{id}/join</code></td><td><code>JoinGameRequest {player2Id,deckId2}</code></td><td><code>GameStateView</code></td><td>GameService</td><td>GameController</td></tr>
+      <tr><td>POST</td><td><code>/games/matchmaking</code></td><td><code>QuickMatchRequest {playerId,deckId}</code></td><td><code>GameStateView</code></td><td>GameService</td><td>GameController</td></tr>
+      <tr><td>POST</td><td><code>/games/join-by-code</code></td><td><code>JoinByCodeRequest {roomCode,player2Id,deckId2}</code></td><td><code>GameStateView</code></td><td>GameService</td><td>GameController</td></tr>
+      <tr><td><strong>POST</strong></td><td><strong><code>/games/{id}/actions</code></strong></td><td><code>ActionRequest {type,playerId(String),handIndex,attackIndex,…}</code></td><td><code>GameStateView</code></td><td>GameService</td><td>GameController</td></tr>
+      <tr><td>GET</td><td><code>/games/{id}/log</code></td><td>—</td><td><code>ActionLogEntryResponse[]</code></td><td>GameService</td><td>GameController</td></tr>
+      <tr><td>GET</td><td><code>/games/{id}/chat</code></td><td>—</td><td><code>ChatMessage[]</code></td><td>GameService</td><td>GameController</td></tr>
+      <tr><td>GET</td><td><code>/games/{id}/reconnect</code></td><td><code>?playerId&amp;lastSequence</code></td><td><code>ReconnectResponse</code></td><td>GameService</td><td>GameController</td></tr>
+      <tr><td>GET</td><td><code>/games/history</code></td><td><code>?playerId</code></td><td><code>GameHistoryResponse[]</code></td><td>GameService</td><td>GameController</td></tr>
+      <tr><td>GET</td><td><code>/games/active-for-player</code></td><td><code>?playerId</code></td><td>summary (404→null)</td><td>GameService</td><td>GameController</td></tr>
+      <tr><td>DELETE</td><td><code>/games/{id}</code></td><td><code>?playerId</code></td><td>204</td><td>GameService</td><td>GameController</td></tr>
+      <tr><td>GET/POST/PUT/DELETE</td><td><code>/decks[/...]</code></td><td>deck DTOs</td><td>deck DTOs</td><td>DeckService</td><td>DeckController</td></tr>
+      <tr><td>GET</td><td><code>/cards</code>, <code>/cards/{id}</code></td><td>—</td><td>card DTOs</td><td>CardService</td><td>CardController</td></tr>
+      <tr><td>GET</td><td><code>/dictionaries/*</code></td><td>—</td><td>listas</td><td>DictionaryService</td><td>DictionaryController</td></tr>
+      <tr><td>GET/PUT</td><td><code>/players/{id}</code></td><td>player DTO</td><td>player DTO</td><td>PlayerService</td><td>PlayerController</td></tr>
+      <tr><td>GET/POST/PATCH</td><td><code>/players/{id}/pets...</code>, <code>/pets/catalog</code></td><td>pet DTOs</td><td>pet DTOs</td><td>PetService</td><td>PetController</td></tr>
+      <tr><td>GET/POST</td><td><code>/battle-pass</code>, <code>/rewards/{lvl}/claim</code></td><td><code>?playerId</code></td><td>bp DTOs</td><td>BattlePassService</td><td>BattlePassController</td></tr>
+      <tr><td>POST</td><td><code>/packs/open</code></td><td>—</td><td>cartas</td><td>PackService</td><td>PackController</td></tr>
+      <tr><td>GET</td><td><code>/ping</code></td><td>—</td><td>200</td><td>—</td><td>PingController</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="callout key"><span class="label">CONFIRMADO (etapa 3)</span>
+    <p>DTOs de Auth y Games verificados leyendo <code>dtos/requests/*</code> y <code>dtos/auth/*</code>
+    (records con bean-validation). <code>GET /auth/me</code> <strong>no existe en el backend</strong> y
+    <strong>no tiene llamadores</strong> en el FE — es código muerto (guía 03). En Decks/Players/Pets
+    se listan rutas y servicio; los DTOs internos no se detallaron uno por uno.</p></div>
+
+  <h2 id="ws">4. WebSocket / STOMP</h2>
+  <div class="codeblock">
+    <div class="filemeta"><span class="path">configs/WebSocketConfig.java</span> · broker simple + endpoint /ws</div>
+<pre><code>@Override public void configureMessageBroker(MessageBrokerRegistry config) {
+    config.enableSimpleBroker("/topic", "/queue");   // broker en memoria
+    config.setApplicationDestinationPrefixes("/app"); // cliente → servidor
+    config.setUserDestinationPrefix("/user");         // mensajes privados
+}
+@Override public void registerStompEndpoints(StompEndpointRegistry registry) {
+    registry.addEndpoint("/ws")
+            .setHandshakeHandler(playerHandshakeHandler)
+            .setAllowedOriginPatterns(allowedOrigins.split(","))
+            .withSockJS();
+}</code></pre>
+  </div>
+  <div class="codeblock">
+    <div class="filemeta"><span class="path">websocket/GameStateBroadcaster.java</span> · vista filtrada por jugador + espectador (RNF-05)</div>
+<pre><code>public void broadcastState(GameState state) {
+    String base = "/topic/game/" + state.getGameId() + "/state";
+    messagingTemplate.convertAndSend(base, mapper.toPlayerView(state, null)); // espectador (sin manos)
+    sendPlayerView(state, base, state.getPlayer1().getPlayerId());            // vista jugador 1
+    sendPlayerView(state, base, state.getPlayer2().getPlayerId());            // vista jugador 2
+}
+private void sendPlayerView(GameState state, String base, String playerId) {
+    messagingTemplate.convertAndSend(base + "/" + playerId, mapper.toPlayerView(state, playerId));
+}</code></pre>
+  </div>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Dirección</th><th>Destino</th><th>Contenido</th></tr></thead>
+    <tbody>
+      <tr><td>BE→FE</td><td><code>/topic/game/{id}/state</code></td><td>Vista espectador (sin manos)</td></tr>
+      <tr><td>BE→FE</td><td><code>/topic/game/{id}/state/{playerId}</code></td><td>Vista filtrada del jugador</td></tr>
+      <tr><td>BE→FE</td><td><code>/topic/game/{id}/events</code></td><td>Eventos de dominio</td></tr>
+      <tr><td>BE→FE</td><td><code>/topic/game/{id}/chat</code> · <code>/emote</code></td><td>Chat / emotes</td></tr>
+      <tr><td>BE→FE</td><td><code>/user/queue/errors</code></td><td>Error privado (acción rechazada)</td></tr>
+      <tr><td>FE→BE</td><td><code>/app/game/{id}/chat</code> · <code>/emote</code></td><td>Enviar chat / emote</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2 id="diferencia">5. HTTP vs WebSocket en este proyecto</h2>
+  <div class="callout key"><span class="label">Idea clave</span>
+    <p>La acción <strong>entra por REST</strong> (request/response puntual) pero el resultado
+    <strong>sale por WebSocket</strong> (push a ambos jugadores). ¿Por qué? Porque una jugada de un
+    jugador <strong>también</strong> tiene que actualizar la pantalla del rival, y HTTP no puede
+    empujar al rival; WebSocket sí.</p></div>
+
+  <h2 id="click">6. Qué pasa desde el click hasta ver el resultado</h2>
+  <div class="diagram">1. Jugador hace click en "Atacar" (game-page)
+2. GameService.executeAction() → POST /games/{id}/actions  (REST)
+3. GameController.processAction:
+      SessionAuthFilter.assertPlayer(...)   ← no podés actuar por otro
+      commandService.applyAction(gameId, request)
+4. GameCommandServiceImpl:
+      ActionRequest → PlayerAction (ActionRequestConverter)
+      state = engine.applyAction(state, action, publisher)   ← reglas (motor puro)
+         · engine emite GameEvent → /topic/game/{id}/events
+      broadcaster.broadcastState(state):
+         · /topic/game/{id}/state/{p1}   (vista jugador 1)
+         · /topic/game/{id}/state/{p2}   (vista jugador 2)
+5. AMBOS clientes: WebSocketService recibe, valida con Zod, state.set(...)
+6. game-page re-renderiza desde el signal  → los dos jugadores ven el cambio
+   (si la acción era inválida → /user/queue/errors → toast de error solo a quien la hizo)</div>
+  <div class="callout defense"><span class="label">Cómo defenderlo</span>
+    <p>"El POST devuelve la vista del que jugó, pero la sincronización real la hace el broadcaster por
+    WebSocket: cada jugador recibe <strong>su</strong> vista filtrada. Por eso el rival ve la jugada
+    sin haber pedido nada."</p></div>
+
+  <h2 id="errores">7. Manejo de errores y carga</h2>
+  <ul>
+    <li><strong>REST FE:</strong> <code>server-error.interceptor</code> (5xx → <code>/error</code>); <code>catchError</code> por servicio.</li>
+    <li><strong>BE <span class="tag hecho">CONFIRMADO</span>:</strong> handler global <code>exceptions/GlobalExceptionHandler</code> (<code>@ControllerAdvice</code>) → <code>ErrorApi {timestamp,status,error,message}</code> o <code>ValidationErrorResponse</code>. Mapeos: 400/401/403/404/409/422/429/503/500 (tabla en guía 06).</li>
+    <li><strong>WS:</strong> errores de acción → <code>/user/queue/errors</code> (<code>broadcaster.sendError</code>) → <code>errors$</code> en el FE.</li>
+    <li><strong>Reconexión:</strong> backoff exponencial (máx 30s, 5 reintentos) + <code>GET /games/{id}/reconnect</code>.</li>
+    <li><strong>Carga:</strong> <code>loading-overlay</code>/<code>skeleton</code>; éxito vía signal; <code>toast.service</code> para feedback.</li>
+  </ul>
+
+  <h2 id="preguntas">8. Preguntas posibles</h2>
+  <div class="qa"><div class="q">¿Por qué usás WebSocket y no solo REST?</div><div class="body">
+    <p class="short">Porque la jugada de un jugador debe actualizar también al rival, y el servidor necesita <em>empujar</em> ese cambio.</p></div></div>
+  <div class="qa"><div class="q">¿Cómo evitás que un jugador vea la mano del otro por WebSocket?</div><div class="body">
+    <p class="short">El broadcaster manda una vista filtrada por <code>playerId</code> y un interceptor impide suscribirse al topic ajeno (RNF-05).</p></div></div>
+  <div class="qa"><div class="q">Si se cae la conexión, ¿qué pasa?</div><div class="body">
+    <p class="short">Reconexión automática con backoff; <code>GET /games/{id}/reconnect</code> recupera el estado.</p></div></div>
+
+  <div class="pager">
+    <a href="06-backend.html">← 06 Backend</a>
+    <a class="home" href="index.html">Índice</a>
+    <a href="08-preguntas-posibles.html">08 Preguntas →</a>
+  </div>
+</div>
+</body>
+</html>

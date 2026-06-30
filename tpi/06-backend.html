@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>06 · Backend — Defensa Pokémon TCG</title>
+<link rel="stylesheet" href="assets/defensa.css">
+</head>
+<body>
+<div class="container">
+  <header class="page-head">
+    <span class="kicker">Guía 06 de 08</span>
+    <h1>Backend (Spring Boot)</h1>
+    <p class="subtitle">Capas, controllers, services, repos, entidades, PostgreSQL + Flyway.</p>
+  </header>
+
+  <nav class="toc">
+    <h2>Índice</h2>
+    <ol>
+      <li><a href="#stack">Lenguaje y framework</a></li>
+      <li><a href="#deps">Dependencias clave</a></li>
+      <li><a href="#capas">Capas y paquetes</a></li>
+      <li><a href="#controllers">Controllers</a></li>
+      <li><a href="#wiring">Costura engine ↔ Spring</a></li>
+      <li><a href="#entidades">Entidades y DTOs</a></li>
+      <li><a href="#bd">Base de datos y Flyway</a></li>
+      <li><a href="#seguridad">Seguridad y WebSocket</a></li>
+      <li><a href="#optimizacion">Optimización y cuellos de botella</a></li>
+      <li><a href="#mejoras">Mejoras</a></li>
+      <li><a href="#oral">Explicar la arquitectura en defensa</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="stack">1. Lenguaje y framework</h2>
+  <ul>
+    <li><span class="tag hecho">HECHO</span> <strong>Java</strong> + <strong>Spring Boot</strong>, build con <strong>Maven</strong>.</li>
+    <li>Paquete raíz: <code>ar.edu.utn.frc.tup.piii</code> — 359 archivos <code>.java</code>.</li>
+  </ul>
+
+  <h2 id="deps">2. Dependencias clave (<code>BE/pom.xml</code>)</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Dependencia</th><th>Para qué</th></tr></thead>
+    <tbody>
+      <tr><td><code>spring-boot-starter-web</code></td><td>API REST</td></tr>
+      <tr><td><code>spring-boot-starter-data-jpa</code> + <code>postgresql</code></td><td>Persistencia (Hibernate)</td></tr>
+      <tr><td><code>spring-boot-starter-validation</code></td><td>Bean validation (<code>@Valid</code>)</td></tr>
+      <tr><td><code>spring-boot-starter-websocket</code></td><td>STOMP / tiempo real</td></tr>
+      <tr><td><code>spring-boot-starter-mail</code></td><td>Envío de OTP</td></tr>
+      <tr><td><code>flyway</code> + <code>flyway-database-postgresql</code></td><td>Migraciones versionadas</td></tr>
+      <tr><td><code>modelmapper</code></td><td>entity ↔ dto ↔ model</td></tr>
+      <tr><td><code>springdoc-openapi</code></td><td>Swagger UI</td></tr>
+      <tr><td><code>actuator</code>, <code>lombok</code></td><td>Health/metrics, boilerplate</td></tr>
+      <tr><td>Test: <code>testcontainers</code>, <code>h2</code>, JUnit; JaCoCo, Checkstyle, PMD</td><td>Tests + calidad ≥80%</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2 id="capas">3. Capas y paquetes</h2>
+  <div class="diagram">Controller (REST + validación + autorización)
+   → Service (interfaz) / ServiceImpl (lógica, @Transactional)
+        → Repository (Spring Data JPA) → PostgreSQL
+        → GameEngine (motor puro) → GameEventPublisher (Observer) → WebSocket
+        → Mapper (entity ↔ dto ↔ model)</div>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Paquete</th><th>Responsabilidad</th></tr></thead>
+    <tbody>
+      <tr><td><code>controllers/</code></td><td>16 endpoints REST</td></tr>
+      <tr><td><code>services/</code> (+<code>impl/</code>, <code>support/</code>)</td><td>Lógica de aplicación (interfaz + impl)</td></tr>
+      <tr><td><code>repositories/</code></td><td>Acceso a datos JPA (Repository pattern)</td></tr>
+      <tr><td><code>entities/</code> (+<code>enums/</code>)</td><td>Entidades JPA (~25)</td></tr>
+      <tr><td><code>models/</code></td><td>POJOs de dominio (usados por engine/servicios)</td></tr>
+      <tr><td><code>dtos/</code> + <code>mappers/</code></td><td>Transferencia + conversión (no exponer entidades)</td></tr>
+      <tr><td><code>engine/</code></td><td>Motor de reglas puro (guía 04)</td></tr>
+      <tr><td><code>websocket/</code></td><td>STOMP: broadcaster, publishers, handshake, chat/emote</td></tr>
+      <tr><td><code>security/</code></td><td><code>SessionAuthFilter</code></td></tr>
+      <tr><td><code>configs/</code></td><td>WebSocket, CORS, Swagger, ModelMapper, SPA, Flyway</td></tr>
+      <tr><td><code>exceptions/</code></td><td>Excepciones de dominio + <code>GlobalExceptionHandler</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2 id="controllers">4. Controllers</h2>
+  <p>16 controllers. El central es <code>GameController</code> (<code>/games</code>).</p>
+  <div class="codeblock">
+    <div class="filemeta"><span class="path">controllers/GameController.java</span> · seguridad: el viewer es el de la sesión, NO el query param</div>
+<pre><code>/**
+ * The viewer is the session player, never the client-supplied viewerId (RNF-05):
+ * trusting the query param would let anyone fetch the opponent's hand with a forged id.
+ */
+@GetMapping("/{gameId}")
+public ResponseEntity&lt;GameStateView&gt; getGame(@PathVariable String gameId,
+        @RequestParam(required = false) Long viewerId, HttpServletRequest httpRequest) {
+    Long sessionPlayer = SessionAuthFilter.currentPlayer(httpRequest);
+    if (viewerId != null &amp;&amp; sessionPlayer != null &amp;&amp; !viewerId.equals(sessionPlayer))
+        throw new ForbiddenException("viewerId does not match the session player.");
+    return ResponseEntity.ok(sessionService.getGame(gameId, sessionPlayer));
+}
+
+@PostMapping("/{gameId}/actions")
+public ResponseEntity&lt;GameStateView&gt; processAction(@PathVariable String gameId,
+        @Valid @RequestBody ActionRequest request, HttpServletRequest httpRequest) {
+    SessionAuthFilter.assertPlayer(httpRequest, parsePlayerId(request.playerId())); // no actuar por otro
+    return ResponseEntity.ok(commandService.applyAction(gameId, request));
+}</code></pre>
+  </div>
+  <div class="callout defense"><span class="label">Cómo defenderlo (punto fuerte)</span>
+    <p>"Aunque el cliente mande un <code>viewerId</code>, el backend usa el id de la <strong>sesión</strong>,
+    no el del query. Así nadie puede pedir la mano del rival falsificando un id. Y
+    <code>assertPlayer</code> impide ejecutar acciones en nombre de otro jugador (RNF-05)."</p></div>
+
+  <h2 id="wiring">5. Costura engine ↔ Spring</h2>
+  <p>La clase que une el motor puro con la infraestructura es
+  <code>services/impl/GameCommandServiceImpl</code>:</p>
+  <div class="codeblock">
+    <div class="filemeta"><span class="path">services/impl/GameCommandServiceImpl.java</span> · aplica acción y retransmite (extracto)</div>
+<pre><code>state = engine.applyAction(state, action, eventPublisher);   // motor puro
+// si hay error de regla, se envía al jugador por WS:
+//   broadcaster.sendError(request.playerId(), gameId, e.getMessage());
+broadcaster.broadcastState(state);   // empuja el nuevo estado por STOMP</code></pre>
+  </div>
+
+  <h2 id="entidades">6. Entidades y DTOs</h2>
+  <p><span class="tag hecho">HECHO</span> ~25 entidades en <code>entities/</code>. Destacadas:
+  <code>PlayerEntity</code>, <code>UserSessionEntity</code>, <code>CardEntity</code> (+
+  <code>PokemonCardEntity</code>, <code>TrainerCardEntity</code>, <code>EnergyCardEntity</code>,
+  <code>AttackEntity</code>, <code>AbilityEntity</code>, <code>WeaknessResistanceEntity</code>),
+  <code>DeckEntity</code>, <code>GameEntity</code>, <code>GamePlayerEntity</code>,
+  <code>GameActionLogEntity</code>, <code>GameChatMessageEntity</code>.</p>
+  <div class="callout interp"><span class="label">Interpretación de diseño</span>
+    <p>Las cartas usan <strong>herencia</strong> (Pokémon / Trainer / Energy) — modelado natural del
+    TCG. Los DTOs (<code>dtos/*</code>) + mappers evitan exponer entidades JPA en la API: la capa web
+    nunca ve directamente las entidades.</p></div>
+
+  <h2 id="bd">7. Base de datos y Flyway</h2>
+  <div class="codeblock">
+    <div class="filemeta"><span class="path">BE/src/main/resources/application.properties</span> · datasource + JPA + Flyway</div>
+<pre><code>spring.datasource.url=${DB_URL:jdbc:postgresql://localhost:5432/pokemon_tcg?...}
+spring.datasource.username=${DB_USERNAME:postgres}
+spring.datasource.password=${DB_PASSWORD:postgres}
+spring.jpa.database-platform=org.hibernate.dialect.PostgreSQLDialect
+spring.jpa.hibernate.ddl-auto=validate      # Hibernate NO crea esquema; solo valida
+spring.flyway.enabled=true
+spring.flyway.locations=classpath:db/migration
+spring.flyway.out-of-order=true</code></pre>
+  </div>
+  <div class="callout key"><span class="label">Idea clave: por qué PostgreSQL + Flyway</span>
+    <ul>
+      <li>Dominio <strong>relacional</strong> (jugadores, mazos, cartas, partidas, logs) con integridad referencial y transacciones.</li>
+      <li><strong>"PostgreSQL es la única fuente de verdad"</strong> (regla del proyecto).</li>
+      <li><strong>Flyway + <code>validate</code></strong>: el esquema lo controlan 68 migraciones versionadas (V1…V71), no la "magia" de Hibernate. Reproducible y auditable.</li>
+      <li>H2 solo en tests; integración con <strong>Testcontainers</strong> (PostgreSQL real).</li>
+    </ul></div>
+
+  <h2 id="seguridad">8. Seguridad y WebSocket</h2>
+  <ul>
+    <li><code>security/SessionAuthFilter</code> resuelve la cookie en cada request (guía 03).</li>
+    <li><code>configs/CorsConfig</code> + <code>cors.allowed-origins</code> (default <code>http://localhost:4200</code>).</li>
+    <li><code>configs/WebSocketConfig</code>: endpoint <code>/ws</code> (SockJS), broker simple
+      <code>/topic</code>+<code>/queue</code>, prefijo app <code>/app</code>, user <code>/user</code>.</li>
+    <li><code>websocket/SubscriptionAuthInterceptor</code>: impide suscribirse al topic de otro jugador (RNF-05).</li>
+  </ul>
+
+  <h2 id="optimizacion">9. Optimización y cuellos de botella</h2>
+  <ul>
+    <li><span class="tag hecho">HECHO</span> Índices por migración (<code>V7__add_indexes...</code>).</li>
+    <li><code>@Transactional</code> en servicios; broadcast filtrado por jugador.</li>
+    <li><strong>Cuello 1:</strong> OTP en memoria → no escala horizontalmente (guía 03).</li>
+    <li><strong>Cuello 2:</strong> broker STOMP <em>simple en memoria</em> (<code>enableSimpleBroker</code>) → límite con muchas partidas.</li>
+    <li><strong>Cuello 3:</strong> <code>GET /cards</code> sin paginación (461 cartas).</li>
+    <li><strong>Cuello 4 <span class="tag hecho">CONFIRMADO</span>:</strong> el estado se serializa/deserializa a JSONB (<code>games.state_snapshot</code>) <em>en cada acción</em> (no vive en memoria); robusto y sobrevive reinicios, pero con costo por acción (mitigado por lock por fila). Ver guía 04.</li>
+  </ul>
+
+  <h2>9.b Handler global de excepciones — CONFIRMADO (etapa 3)</h2>
+  <div class="callout file"><span class="label">Archivo importante</span>
+    <p><code>exceptions/GlobalExceptionHandler.java</code> — <code>@ControllerAdvice</code> con un
+    <code>@ExceptionHandler</code> por tipo. Devuelve <code>ErrorApi {timestamp,status,error,message}</code>
+    o <code>ValidationErrorResponse</code> (con <code>FieldError[]</code>).</p></div>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Excepción</th><th>HTTP</th></tr></thead>
+    <tbody>
+      <tr><td>BadRequest, IllegalArgument, JSON malformado, validación, type mismatch</td><td>400</td></tr>
+      <tr><td>UnauthorizedException</td><td>401</td></tr>
+      <tr><td>ForbiddenException</td><td>403</td></tr>
+      <tr><td>ResourceNotFoundException</td><td>404</td></tr>
+      <tr><td>InvalidTurn, Conflict, DataIntegrity, OptimisticLock</td><td>409</td></tr>
+      <tr><td>RuleViolationException</td><td>422</td></tr>
+      <tr><td>TooManyRequestsException</td><td>429</td></tr>
+      <tr><td>HttpClient/ServerError (API externa)</td><td>503</td></tr>
+      <tr><td>Exception (genérica, logueada)</td><td>500</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2 id="mejoras">10. Mejoras posibles</h2>
+  <div class="callout improve"><span class="label">Mejora posible</span>
+    <ul>
+      <li>Broker STOMP externo (RabbitMQ/ActiveMQ) para escalar WebSocket.</li>
+      <li>OTP/sesión en Redis.</li>
+      <li>Paginación/caché en el catálogo de cartas.</li>
+      <li>Persistir en BD lo que el FE guarda en localStorage.</li>
+    </ul></div>
+
+  <h2 id="oral">11. Cómo explicar la arquitectura backend en defensa oral</h2>
+  <div class="callout defense"><span class="label">Pitch backend</span>
+    <p>"El backend es Spring Boot en capas: <strong>controllers</strong> validan y autorizan,
+    <strong>services</strong> orquestan con interfaz + implementación, <strong>repositories</strong>
+    de Spring Data acceden a PostgreSQL, y el esquema lo controla <strong>Flyway</strong> con
+    <code>ddl-auto=validate</code>. Aparte vive el <strong>engine</strong>, motor de reglas puro sin
+    Spring. La pieza que los une es <code>GameCommandServiceImpl</code>: carga el estado, llama
+    <code>engine.applyAction</code>, y retransmite el resultado por WebSocket. La identidad se
+    resuelve por cookie de sesión en un filtro, y un detalle de seguridad importante: las vistas de
+    partida se filtran por jugador usando el id de la sesión, no el que mande el cliente."</p></div>
+
+  <div class="pager">
+    <a href="05-frontend.html">← 05 Frontend</a>
+    <a class="home" href="index.html">Índice</a>
+    <a href="07-comunicacion-front-back.html">07 Comunicación →</a>
+  </div>
+</div>
+</body>
+</html>

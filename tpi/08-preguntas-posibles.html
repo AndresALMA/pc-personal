@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>08 · Preguntas posibles — Defensa Pokémon TCG</title>
+<link rel="stylesheet" href="assets/defensa.css">
+</head>
+<body>
+<div class="container">
+  <header class="page-head">
+    <span class="kicker">Guía 08 de 08</span>
+    <h1>Banco de preguntas — práctica oral</h1>
+    <p class="subtitle">Respuesta corta, desarrollada, archivos de respaldo, repregunta y error a evitar.</p>
+  </header>
+
+  <nav class="toc">
+    <h2>Índice por tema</h2>
+    <ol>
+      <li><a href="#arq">Arquitectura general</a></li>
+      <li><a href="#fe">Frontend</a></li>
+      <li><a href="#be">Backend</a></li>
+      <li><a href="#login">Login</a></li>
+      <li><a href="#engine">Engine</a></li>
+      <li><a href="#bd">Base de datos</a></li>
+      <li><a href="#gof">Patrones GoF</a></li>
+      <li><a href="#opt">Optimización</a></li>
+      <li><a href="#dec">Decisiones técnicas</a></li>
+      <li><a href="#mejoras">Posibles mejoras</a></li>
+    </ol>
+  </nav>
+
+  <div class="callout key"><span class="label">Cómo usar esta guía</span>
+    <p>Tapá la respuesta y respondé en voz alta. Si dudás, abrí el archivo de respaldo. Prestá especial
+    atención a las "trampas" marcadas en rojo.</p></div>
+
+  <div class="callout defense"><span class="label">⭐ Hallazgos confirmados (etapa 3) — preguntas finas</span>
+    <ul>
+      <li><strong>¿Dónde vive el estado de la partida?</strong> En la columna JSONB
+        <code>games.state_snapshot</code>; se (de)serializa por acción, no vive en memoria, sobrevive
+        reinicios; lock pesimista + <code>@Version</code>. → 04/06.</li>
+      <li><strong>¿Hay handler global de excepciones?</strong> Sí, <code>GlobalExceptionHandler</code>
+        (<code>@ControllerAdvice</code>) → <code>ErrorApi</code>; mapeos 400–503. → 06.</li>
+      <li><strong>¿La cookie tiene Secure/SameSite?</strong> No, solo httpOnly/path/maxAge. → 03.</li>
+      <li><strong>¿Las sesiones expiran/se limpian?</strong> No: sin <code>expiresAt</code>, sin
+        <code>@Scheduled</code>, solo se borran en logout. → 03.</li>
+      <li><strong>¿Y <code>/auth/me</code>?</strong> No existe en el BE y nadie lo llama: código muerto. → 03/07.</li>
+      <li><strong>¿Qué hace Comunidad?</strong> Lista mazos públicos (<code>GET /decks/public</code>). → 05.</li>
+    </ul></div>
+
+  <div class="callout trap"><span class="label">Posibles errores reales detectados (no corregidos)</span>
+    <ul>
+      <li><strong>Sesión server-side sin expiración</strong> + sin purga (solo logout borra la fila):
+        el UUID de sesión es válido indefinidamente. → 03.</li>
+      <li><strong>Doble contabilidad de créditos al ganar:</strong> el FE suma
+        <code>shopService.earnCredits(200)</code> (localStorage) y el BE otorga
+        <code>CREDITS_WIN = 50</code> — dos sistemas distintos. → 05.</li>
+      <li><strong>Cookie sin <code>Secure</code>/<code>SameSite</code></strong> (riesgo en prod HTTPS). → 03.</li>
+      <li><strong><code>/auth/me</code> código muerto</strong> en FE + ausente en BE. → 03/07.</li>
+      <li><strong><code>game-page</code> usa <code>fetch('/api/games/...')</code> hardcodeado</strong>
+        en <code>pagehide</code> (no pasa por <code>environment.apiBase</code>). → 05.</li>
+    </ul></div>
+
+  <!-- ARQUITECTURA -->
+  <h2 id="arq">1. Arquitectura general</h2>
+  <div class="qa"><div class="q">¿Cómo está estructurado el proyecto?</div><div class="body">
+    <p class="short">FE Angular + BE Spring Boot + PostgreSQL, con un motor de reglas puro dentro del backend.</p>
+    <p><strong>Desarrollada:</strong> El frontend es una SPA de presentación; el backend expone REST + WebSocket, orquesta y persiste; el <code>GameEngine</code> es Java puro aislado de Spring. La BD es la única fuente de verdad.</p>
+    <p><strong>Respaldo:</strong> <code>docs/ARQUITECTURA_PATRONES.md</code>, guía 01.</p>
+    <p><strong>Concepto:</strong> separación de responsabilidades / arquitectura en capas.</p>
+    <p><strong>Repregunta:</strong> "¿Y el engine dónde vive?" → dentro de <code>BE</code> pero sin importar Spring.</p>
+    <p><strong>Error a evitar:</strong> decir que el front tiene lógica de juego. No la tiene.</p></div></div>
+  <div class="qa"><div class="q">¿Cuál fue la decisión arquitectónica más importante?</div><div class="body">
+    <p class="short">Aislar el motor de reglas del framework (engine puro).</p>
+    <p><strong>Desarrollada:</strong> permite testear todas las reglas sin levantar Spring/BD/red (~440 tests) y desacopla la lógica del transporte.</p>
+    <p><strong>Respaldo:</strong> guía 04; <code>engine/GameEngine.java</code>.</p></div></div>
+
+  <!-- FRONTEND -->
+  <h2 id="fe">2. Frontend</h2>
+  <div class="qa"><div class="q">¿Qué framework y qué versión, y por qué standalone?</div><div class="body">
+    <p class="short">Angular 21 con componentes standalone + signals; menos boilerplate y mejor carga.</p>
+    <p><strong>Respaldo:</strong> <code>FE/package.json</code>, <code>app.config.ts</code>, guía 05.</p>
+    <p><strong>Repregunta:</strong> "¿Signals o RxJS?" → ambos: signals para estado de UI, RxJS para HTTP/streams.</p></div></div>
+  <div class="qa"><div class="q">¿Para qué usás Zod en el frontend?</div><div class="body">
+    <p class="short">Validar el contrato de las respuestas del backend en runtime.</p>
+    <p><strong>Desarrollada:</strong> cada respuesta se pasa por <code>Schema.parse()</code>; si el backend cambia el contrato, falla claro en vez de romper la UI.</p>
+    <p><strong>Respaldo:</strong> <code>game.service.ts</code> (<code>GameStateViewSchema.parse</code>).</p>
+    <p><strong>Error a evitar:</strong> decir que Zod "tipa" — TypeScript tipa en compilación; Zod valida en runtime.</p></div></div>
+  <div class="qa"><div class="q">¿Cómo recibís el estado de la partida?</div><div class="body">
+    <p class="short">Por WebSocket: un signal <code>state</code> en <code>WebSocketService</code> que la UI consume.</p>
+    <p><strong>Respaldo:</strong> <code>websocket.service.ts</code>, guía 07.</p></div></div>
+
+  <!-- BACKEND -->
+  <h2 id="be">3. Backend</h2>
+  <div class="qa"><div class="q">¿Qué capas tiene el backend?</div><div class="body">
+    <p class="short">Controller → Service(+impl) → Repository → PostgreSQL; el engine va aparte.</p>
+    <p><strong>Respaldo:</strong> guía 06, paquetes en <code>.../piii/</code>.</p>
+    <p><strong>Repregunta:</strong> "¿Por qué interfaz + impl?" → inversión de dependencias y testeo.</p></div></div>
+  <div class="qa"><div class="q">¿Cómo se conecta el engine puro con Spring?</div><div class="body">
+    <p class="short"><code>GameCommandServiceImpl</code> carga el estado, llama <code>engine.applyAction</code> y retransmite por WebSocket.</p>
+    <p><strong>Respaldo:</strong> <code>services/impl/GameCommandServiceImpl.java</code>.</p></div></div>
+  <div class="qa"><div class="q">¿Exponés las entidades JPA en la API?</div><div class="body">
+    <p class="short">No, uso DTOs + mappers (ModelMapper).</p>
+    <p><strong>Error a evitar:</strong> confundir <code>entities/</code> (JPA) con <code>dtos/</code> (transporte).</p></div></div>
+
+  <!-- LOGIN -->
+  <h2 id="login">4. Login</h2>
+  <div class="qa"><div class="q">⚠ ¿Usa JWT?</div><div class="body">
+    <p class="short">No. OTP por email + cookie de sesión httpOnly server-side (UUID en BD).</p>
+    <p><strong>Desarrollada:</strong> el <code>jwt.interceptor</code> solo agrega <code>withCredentials</code>; no hay tokens JWT. La sesión se persiste en <code>user_sessions</code> y se resuelve por <code>SessionAuthFilter</code>.</p>
+    <p><strong>Respaldo:</strong> <code>AuthController</code>, <code>SessionStore</code>, <code>jwt.interceptor.ts</code>, guía 03.</p>
+    <p><strong>Error a evitar:</strong> dejarte llevar por el nombre del archivo y decir que sí usa JWT.</p></div></div>
+  <div class="qa"><div class="q">¿Cómo evitás que un jugador actúe en nombre de otro?</div><div class="body">
+    <p class="short"><code>SessionAuthFilter.assertPlayer()</code>: si el player de la sesión ≠ el id reclamado → 403.</p>
+    <p><strong>Respaldo:</strong> <code>GameController.processAction</code>, guía 03/06.</p></div></div>
+  <div class="qa"><div class="q">¿Qué riesgo tiene el login actual?</div><div class="body">
+    <p class="short">OTP en memoria (no escala / se pierde al reiniciar) y sin rate limiting.</p>
+    <p><strong>Mejora:</strong> OTP en Redis + rate limit + cookie Secure/SameSite.</p></div></div>
+
+  <!-- ENGINE -->
+  <h2 id="engine">5. Engine</h2>
+  <div class="qa"><div class="q">¿Cómo se representa el estado del juego?</div><div class="body">
+    <p class="short">Un POJO <code>GameState</code> con dos <code>PlayerState</code> (mano, mazo, banca, premios…).</p>
+    <p><strong>Respaldo:</strong> <code>engine/state/GameState.java</code>, guía 04.</p></div></div>
+  <div class="qa"><div class="q">¿Cómo se procesa una acción y qué es una decisión pendiente?</div><div class="body">
+    <p class="short"><code>applyAction</code> valida turno/decisión y despacha (Command). <code>PendingDecision</code> es algo que el motor espera del jugador.</p>
+    <p><strong>Desarrollada:</strong> si un efecto requiere elegir (premio, descarte, búsqueda), el motor guarda la decisión y espera un <code>ResolveSelectionAction</code> en vez de bloquear o adivinar.</p>
+    <p><strong>Respaldo:</strong> <code>GameEngine.applyAction</code>, <code>ActionDispatcher</code>, <code>state/PendingDecision</code>.</p>
+    <p><strong>Repregunta:</strong> "¿Y si la decisión es del jugador fuera de turno?" → caso G20: puede resolverla aunque no sea su turno.</p></div></div>
+  <div class="qa"><div class="q">¿Cómo se resuelve un ataque?</div><div class="body">
+    <p class="short">Con un pipeline (Chain of Responsibility) de 9 handlers en orden fijo; si uno falla, se corta.</p>
+    <p><strong>Respaldo:</strong> <code>engine/attack/AttackPipeline.java</code>.</p>
+    <p><strong>Error a evitar:</strong> decir "7 pasos" (el doc viejo lo dice; el código tiene 9).</p></div></div>
+  <div class="qa"><div class="q">¿Hay IA de oponente?</div><div class="body">
+    <p class="short">No, es PvP. <code>partida-test</code>/<code>board-preview</code> son maquetas visuales sin lógica.</p></div></div>
+
+  <!-- BD -->
+  <h2 id="bd">6. Base de datos</h2>
+  <div class="qa"><div class="q">¿Qué motor y por qué?</div><div class="body">
+    <p class="short">PostgreSQL: dominio relacional, integridad referencial y transacciones.</p>
+    <p><strong>Respaldo:</strong> <code>application.properties</code>, guía 06.</p></div></div>
+  <div class="qa"><div class="q">¿Por qué <code>ddl-auto=validate</code> y no <code>update</code>?</div><div class="body">
+    <p class="short">El esquema lo controla Flyway con migraciones versionadas; Hibernate solo valida que coincida.</p>
+    <p><strong>Desarrollada:</strong> 68 migraciones (V1…V71) → esquema reproducible y auditable, sin sorpresas de autogeneración.</p>
+    <p><strong>Error a evitar:</strong> decir que Hibernate crea las tablas. No: las crea Flyway.</p></div></div>
+  <div class="qa"><div class="q">¿Cómo testean contra la BD?</div><div class="body">
+    <p class="short">H2 en unit; Testcontainers (PostgreSQL real) en integración.</p></div></div>
+
+  <!-- GOF -->
+  <h2 id="gof">7. Patrones GoF</h2>
+  <div class="qa"><div class="q">¿Qué patrones usás y dónde?</div><div class="body">
+    <p class="short">Facade, Command, Chain of Responsibility, Strategy, State, Observer (+ Repository).</p>
+    <p><strong>Respaldo:</strong> guía 02 (tabla con archivo/clase de cada uno).</p>
+    <p><strong>Repregunta típica:</strong> "Mostrame el patrón X en el código" → tené a mano los fragmentos de la guía 02.</p></div></div>
+  <div class="qa"><div class="q">¿Por qué State para las fases pero enum para <code>GameStatus</code>?</div><div class="body">
+    <p class="short">State para lo que tiene comportamiento por estado; enum para una etiqueta persistida (ADR-002).</p>
+    <p><strong>Respaldo:</strong> <code>docs/decisions/ADR-002-state-pattern-turnphase.md</code>, <code>TurnPhase.toState()</code>.</p></div></div>
+  <div class="qa"><div class="q">¿Repository es un patrón GoF?</div><div class="body">
+    <p class="short">No estrictamente; es un patrón DAO/arquitectónico de Spring Data.</p>
+    <p><strong>Error a evitar:</strong> sobreactuar y meterlo entre los 23 de GoF.</p></div></div>
+  <div class="qa"><div class="q">¿Alguno es "aproximado"?</div><div class="body">
+    <p class="short">Sí: Factory (<code>EffectRegistryFactory</code>, <code>TurnPhase.toState()</code>) y Composite (<code>CompositeGameEventPublisher</code>).</p></div></div>
+
+  <!-- OPT -->
+  <h2 id="opt">8. Optimización</h2>
+  <div class="qa"><div class="q">¿Qué optimizaciones tiene el frontend?</div><div class="body">
+    <p class="short">Lazy loading, signals (render granular), <code>eventCoalescing</code>, reconexión con backoff.</p></div></div>
+  <div class="qa"><div class="q">¿Cuáles son los cuellos de botella?</div><div class="body">
+    <p class="short">OTP en memoria, broker WS simple en memoria, catálogo sin paginar.</p>
+    <p><strong>Mejora:</strong> Redis para OTP/sesión, broker externo (RabbitMQ), paginación.</p>
+    <p><strong>Respaldo:</strong> guías 03 y 06.</p></div></div>
+
+  <!-- DEC -->
+  <h2 id="dec">9. Decisiones técnicas</h2>
+  <div class="qa"><div class="q">¿Por qué cookie de sesión y no JWT?</div><div class="body">
+    <p class="short">Revocación inmediata (borro la fila) + cookie httpOnly (anti-XSS).</p></div></div>
+  <div class="qa"><div class="q">¿Por qué acción por REST pero estado por WebSocket?</div><div class="body">
+    <p class="short">La jugada también debe actualizar al rival, y HTTP no puede empujar; WebSocket sí.</p>
+    <p><strong>Respaldo:</strong> guía 07 (diagrama del click al resultado).</p></div></div>
+  <div class="qa"><div class="q">¿Por qué el engine no usa Spring?</div><div class="body">
+    <p class="short">Para testearlo y reutilizarlo sin el framework; desacople total.</p></div></div>
+
+  <!-- MEJORAS -->
+  <h2 id="mejoras">10. Posibles mejoras</h2>
+  <div class="callout improve"><span class="label">Lista para cerrar fuerte</span>
+    <ul>
+      <li>Persistir en BD lo que hoy está en localStorage (shop, XP, desafíos).</li>
+      <li>OTP/sesión en Redis + rate limiting + cookie Secure/SameSite.</li>
+      <li>Endpoint propio de ranking (ELO/temporadas).</li>
+      <li>Seed RNG aleatoria persistida (no derivada del <code>gameId</code>).</li>
+      <li>Broker STOMP externo para escalar tiempo real.</li>
+      <li>Renombrar <code>jwt.interceptor</code> y limpiar referencias a "JWT".</li>
+    </ul></div>
+  <div class="callout defense"><span class="label">Cómo plantear una mejora en la defensa</span>
+    <p>Mostrá que <em>sabés</em> la limitación y que es una decisión consciente para el alcance del TPI:
+    "Hoy el OTP está en memoria porque alcanza para un entorno académico; en producción lo movería a
+    Redis con TTL para escalar y sobrevivir reinicios."</p></div>
+
+  <div class="pager">
+    <a href="07-comunicacion-front-back.html">← 07 Comunicación</a>
+    <a class="home" href="index.html">Índice</a>
+    <span class="spacer"></span>
+  </div>
+</div>
+</body>
+</html>

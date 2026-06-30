@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>02 · Patrones GoF — Defensa Pokémon TCG</title>
+<link rel="stylesheet" href="assets/defensa.css">
+</head>
+<body>
+<div class="container">
+  <header class="page-head">
+    <span class="kicker">Guía 02 de 08</span>
+    <h1>Patrones de diseño GoF</h1>
+    <p class="subtitle">Cada patrón con su código real, por qué cuenta como tal y cómo defenderlo.</p>
+  </header>
+
+  <nav class="toc">
+    <h2>Índice</h2>
+    <ol>
+      <li><a href="#hilo">Hilo conductor</a></li>
+      <li><a href="#tabla">Tabla resumen</a></li>
+      <li><a href="#facade">Facade — GameEngine</a></li>
+      <li><a href="#command">Command — ActionDispatcher</a></li>
+      <li><a href="#cor">Chain of Responsibility — ataque</a></li>
+      <li><a href="#strategy">Strategy — efectos de carta</a></li>
+      <li><a href="#state">State — fases del turno</a></li>
+      <li><a href="#observer">Observer — eventos</a></li>
+      <li><a href="#repo">Repository</a></li>
+      <li><a href="#aprox">Usos aproximados</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="hilo">1. Hilo conductor</h2>
+  <div class="callout key">
+    <span class="label">Idea clave</span>
+    <p>Casi todos los patrones existen para <strong>mantener el <code>GameEngine</code> puro</strong>
+    (sin Spring/JPA/WebSocket) y para que escale a 461 cartas sin convertirse en un
+    <code>switch</code> gigante. No los pusimos "porque sí": cada uno resuelve un dolor concreto.</p>
+  </div>
+
+  <h2 id="tabla">2. Tabla resumen</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Patrón</th><th>Tipo</th><th>Dónde</th><th>Rigor</th></tr></thead>
+    <tbody>
+      <tr><td>Facade</td><td>Estructural</td><td><code>engine/GameEngine.java</code></td><td>Estricto</td></tr>
+      <tr><td>Command</td><td>Comportamiento</td><td><code>engine/actions/ActionDispatcher</code> + <code>actions/commands/*</code></td><td>Estricto</td></tr>
+      <tr><td>Chain of Responsibility</td><td>Comportamiento</td><td><code>engine/attack/AttackPipeline</code> + <code>attack/handlers/*</code></td><td>Estricto</td></tr>
+      <tr><td>Strategy</td><td>Comportamiento</td><td><code>engine/effects/*</code> + <code>EffectRegistry</code></td><td>Estricto</td></tr>
+      <tr><td>State</td><td>Comportamiento</td><td><code>engine/turn/TurnPhaseState</code> + fases</td><td>Estricto</td></tr>
+      <tr><td>Observer</td><td>Comportamiento</td><td><code>engine/events/GameEventPublisher</code> → <code>websocket/*</code></td><td>Estricto</td></tr>
+      <tr><td>Repository</td><td>Arquitectónico (DAO)</td><td><code>repositories/*Repository</code></td><td>No es GoF puro</td></tr>
+      <tr><td>Factory (Method/Simple)</td><td>Creacional</td><td><code>EffectRegistryFactory.build()</code>, <code>TurnPhase.toState()</code></td><td>Aproximado</td></tr>
+      <tr><td>Composite</td><td>Estructural</td><td><code>websocket/CompositeGameEventPublisher</code></td><td>Inspirado en</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <!-- FACADE -->
+  <h2 id="facade">3. Facade — <code>GameEngine</code></h2>
+  <p><strong>Intención teórica:</strong> ofrecer una interfaz unificada y simple a un subsistema
+  complejo, ocultando sus detalles internos.</p>
+  <div class="callout file"><span class="label">Archivo importante</span>
+    <p><code>BE/.../piii/engine/GameEngine.java</code> — clase <code>GameEngine</code>.</p></div>
+  <div class="codeblock">
+    <div class="filemeta"><span class="path">engine/GameEngine.java</span> · método <code>applyAction</code> — única puerta de entrada para ejecutar una acción</div>
+<pre><code>public GameState applyAction(GameState state, PlayerAction action, GameEventPublisher pub) {
+    if (state.isGameOver() || state.getStatus() == GameStatus.FINISHED) {
+        throw new InvalidTurnException("Game is already over");
+    }
+    // ... control de turno y de decisión pendiente ...
+    return dispatcher.dispatch(action, state, pub);   // delega en el subsistema
+}</code></pre>
+  </div>
+  <p><strong>Por qué es Facade:</strong> el constructor arma todo el grafo interno
+  (<code>GameSetup</code>, <code>TurnManager</code>, <code>ActionDispatcher</code>,
+  <code>AttackPipeline</code>, <code>EffectRegistry</code>, <code>RuleValidator</code>,
+  <code>DamageCalculator</code>, <code>VictoryConditionChecker</code>…) y expone solo
+  <code>createGame()</code> y <code>applyAction()</code>. La capa Spring nunca toca esas piezas.</p>
+  <p><strong>Problema que resuelve:</strong> una única costura engine↔Spring. <strong>Alternativa
+  simple:</strong> que el service llamara directo a dispatcher/turnManager (más acoplamiento).
+  <strong>Ventajas:</strong> bajo acoplamiento, testeable. <strong>Desventajas:</strong> riesgo de
+  god-object si se mete lógica ahí.</p>
+  <div class="callout defense"><span class="label">Cómo defenderlo</span>
+    <p>"La <code>GameEngine</code> es la fachada: el resto del sistema solo conoce dos métodos.
+    Toda la complejidad de resolver una jugada queda encapsulada detrás."</p></div>
+
+  <!-- COMMAND -->
+  <h2 id="command">4. Command — despacho de acciones</h2>
+  <p><strong>Intención teórica:</strong> encapsular una petición como un objeto, desacoplando quien
+  invoca de quien ejecuta.</p>
+  <div class="callout file"><span class="label">Archivo importante</span>
+    <p><code>engine/actions/ActionDispatcher.java</code>, interfaz <code>ActionCommand</code>,
+    comandos en <code>engine/actions/commands/</code>.</p></div>
+  <div class="codeblock">
+    <div class="filemeta"><span class="path">engine/actions/ActionCommand.java</span> · interfaz común de todos los comandos</div>
+<pre><code>public interface ActionCommand {
+    GameState execute(PlayerAction action, GameState state, ActionContext ctx);
+}</code></pre>
+  </div>
+  <div class="codeblock">
+    <div class="filemeta"><span class="path">engine/actions/ActionDispatcher.java</span> · registro acción→comando y despacho</div>
+<pre><code>private final Map&lt;Class&lt;? extends PlayerAction&gt;, ActionCommand&gt; commandMap;
+// ...
+map.put(DrawAction.class,            new DrawCommand());
+map.put(AttackAction.class,          new AttackCommand());
+map.put(PlayTrainerAction.class,     new PlayTrainerCommand());
+map.put(ResolveSelectionAction.class,new ResolveSelectionCommand());
+// (11 acciones en total)
+
+public GameState dispatch(PlayerAction action, GameState state, GameEventPublisher pub) {
+    ActionCommand command = commandMap.get(action.getClass());
+    if (command != null) {
+        ActionContext ctx = buildContext(pub);
+        return command.execute(action, state, ctx);
+    }
+    throw new InvalidTurnException("Unknown action type: " + action.getClass().getSimpleName());
+}</code></pre>
+  </div>
+  <p><strong>Qué hace:</strong> mapea la <em>clase</em> de la acción a su comando y lo ejecuta.
+  <strong>Por qué importa:</strong> agregar una acción nueva es registrar un comando, sin tocar el
+  resto. <strong>Alternativa simple:</strong> un <code>switch(action.getType())</code> (todo
+  mezclado y frágil). <strong>Ventajas:</strong> extensible, cada comando testeable.
+  <strong>Desventajas:</strong> muchas clases pequeñas, indirección.</p>
+  <div class="callout interp"><span class="label">Interpretación honesta</span>
+    <p>Es Command "de despacho": <em>no</em> implementa undo/redo (no hace falta). Si te preguntan
+    por undo, decilo: el patrón está usado para desacoplar invocación de ejecución, no para deshacer.</p></div>
+
+  <!-- COR -->
+  <h2 id="cor">5. Chain of Responsibility — resolución de ataque (RF-01c)</h2>
+  <p><strong>Intención teórica:</strong> pasar una petición por una cadena de handlers; cada uno
+  decide si la procesa y/o si la pasa al siguiente.</p>
+  <div class="callout file"><span class="label">Archivo importante</span>
+    <p><code>engine/attack/AttackPipeline.java</code>, interfaz <code>AttackHandler</code>,
+    handlers en <code>engine/attack/handlers/</code>.</p></div>
+  <div class="codeblock">
+    <div class="filemeta"><span class="path">engine/attack/AttackHandler.java</span> · contrato de un eslabón</div>
+<pre><code>public interface AttackHandler {
+    boolean handle(AttackContext ctx);   // false → cortar la cadena
+}</code></pre>
+  </div>
+  <div class="codeblock">
+    <div class="filemeta"><span class="path">engine/attack/AttackPipeline.java</span> · cadena en orden fijo + corte temprano</div>
+<pre><code>public AttackPipeline(EffectRegistry registry) {
+    this.handlers = List.of(
+        new EnergyRequirementHandler(registry),
+        new ConfusionCheckHandler(),
+        new AttackFailFlipHandler(),
+        new TargetSelectionHandler(),
+        new AttackPrerequisiteHandler(registry),
+        new AttackCostPaymentHandler(registry),
+        new AttackModifierHandler(registry),
+        new DamageCalculationHandler(registry),
+        new PostDamageEffectHandler(registry)
+    );
+}
+
+public AttackContext execute(AttackContext ctx) {
+    for (AttackHandler handler : handlers) {
+        if (!handler.handle(ctx)) {
+            ctx.interrupt();   // ej: confusión cruz → se corta
+            break;
+        }
+    }
+    return ctx;
+}</code></pre>
+  </div>
+  <div class="callout key"><span class="label">Corrección confirmada (código)</span>
+    <p>El <code>docs/ARQUITECTURA_PATRONES.md</code> dice "7 pasos". En el código real hay
+    <strong>9 handlers</strong> (se sumaron <code>AttackFailFlipHandler</code> y
+    <code>AttackCostPaymentHandler</code>). En la defensa, citá el código: <strong>9 eslabones</strong>.</p></div>
+  <p><strong>Por qué es CoR:</strong> cada paso es una clase independiente; si uno devuelve
+  <code>false</code> la cadena se interrumpe. <strong>Alternativa simple:</strong> un método
+  monolítico con ifs anidados (intesteable). <strong>Ventajas:</strong> cada paso testeable, orden
+  explícito, corte temprano. <strong>Desventajas:</strong> hay que conocer el orden global.</p>
+
+  <!-- STRATEGY -->
+  <h2 id="strategy">6. Strategy — efectos de carta</h2>
+  <p><strong>Intención teórica:</strong> definir una familia de algoritmos intercambiables detrás de
+  una interfaz común y elegir uno en runtime.</p>
+  <div class="callout file"><span class="label">Archivo importante</span>
+    <p>Interfaces en <code>engine/effects/</code> (<code>AttackEffect</code>,
+    <code>TrainerEffectStrategy</code>, <code>AbilityStrategy</code>, <code>PassiveEffect</code>,
+    <code>StadiumActionStrategy</code>) + <code>engine/effects/registry/EffectRegistry.java</code>.</p></div>
+  <div class="codeblock">
+    <div class="filemeta"><span class="path">engine/effects/registry/EffectRegistry.java</span> · mapea cardId → estrategia (POJO puro)</div>
+<pre><code>/** Pure POJO registry — no Spring, no JPA. Keyed by cardId#attackName or cardId. */
+public final class EffectRegistry {
+    private final Map&lt;String, AttackEffect&gt; attacks  = new HashMap&lt;&gt;();
+    private final Map&lt;String, TrainerEffectStrategy&gt; trainers = new HashMap&lt;&gt;();
+    private final Map&lt;String, AbilityStrategy&gt; abilities = new HashMap&lt;&gt;();
+    // ...
+    public Optional&lt;AttackEffect&gt; forAttack(String cardId, String attackName) {
+        return Optional.ofNullable(attacks.get(attackKey(cardId, attackName)));
+    }
+}</code></pre>
+  </div>
+  <p><strong>Qué hace:</strong> resuelve "qué hace esta carta" por <code>cardId</code> (o
+  <code>cardId#ataque</code>). Los efectos concretos se registran en módulos
+  (<code>CoreAttacksModule</code>, <code>Batch*Module</code>) vía
+  <code>EffectRegistryFactory.build()</code>. <strong>Por qué importa:</strong> evita el
+  anti-patrón <code>switch(cardName)</code> con cientos de ramas. <strong>Alternativa simple:</strong>
+  ese switch gigante (inmantenible con 461 cartas). <strong>Ventajas:</strong> escalable, cada efecto
+  aislado. <strong>Desventajas:</strong> muchísimas clases/módulos, requiere convención de "batches".</p>
+  <div class="callout defense"><span class="label">Cómo defenderlo</span>
+    <p>"Cada carta es una estrategia. El registry actúa como un diccionario carta→comportamiento.
+    Agregar una carta nueva no toca el motor: solo registro su efecto."</p></div>
+
+  <!-- STATE -->
+  <h2 id="state">7. State — fases del turno</h2>
+  <p><strong>Intención teórica:</strong> permitir que un objeto cambie su comportamiento cuando
+  cambia su estado interno, como si cambiara de clase.</p>
+  <div class="codeblock">
+    <div class="filemeta"><span class="path">engine/turn/TurnPhaseState.java</span> · contrato de una fase</div>
+<pre><code>public interface TurnPhaseState {
+    boolean allowsDraw();
+    boolean allowsMainActions();
+    boolean allowsAttack();
+}</code></pre>
+  </div>
+  <div class="codeblock">
+    <div class="filemeta"><span class="path">engine/turn/MainPhase.java</span> · una fase concreta define sus reglas</div>
+<pre><code>public class MainPhase implements TurnPhaseState {
+    @Override public boolean allowsDraw()        { return false; }
+    @Override public boolean allowsMainActions() { return true;  }
+    @Override public boolean allowsAttack()      { return true;  }
+}</code></pre>
+  </div>
+  <div class="codeblock">
+    <div class="filemeta"><span class="path">engine/enums/TurnPhase.java</span> · enum serializable + factory toState()</div>
+<pre><code>public enum TurnPhase {
+    DRAW, MAIN, ATTACK, BETWEEN_TURNS;
+    public TurnPhaseState toState() {
+        return switch (this) {
+            case DRAW          -&gt; new DrawPhase();
+            case MAIN          -&gt; new MainPhase();
+            case ATTACK        -&gt; new AttackPhase();
+            case BETWEEN_TURNS -&gt; new BetweenTurnsPhase();
+        };
+    }
+}</code></pre>
+  </div>
+  <div class="callout trap"><span class="label">Cuidado: posible pregunta trampa</span>
+    <p>"¿Por qué <code>GameStatus</code> no es State y <code>TurnPhase</code> sí?" Respuesta (ADR-002):
+    <strong>State para lo que tiene comportamiento por estado</strong> (lo permitido cambia por fase);
+    <strong>enum para una etiqueta de ciclo de vida persistida</strong> en <code>GameEntity</code>
+    (<code>WAITING/SETUP/ACTIVE/FINISHED</code>). Forzar State ahí agregaría complejidad sin beneficio.</p></div>
+  <p><strong>Ventajas:</strong> reglas de cada fase localizadas. <strong>Desventajas:</strong> más
+  clases + mantener enum y estado en sincronía.</p>
+
+  <!-- OBSERVER -->
+  <h2 id="observer">8. Observer — eventos del juego → WebSocket</h2>
+  <p><strong>Intención teórica:</strong> definir una dependencia uno-a-muchos para que, al cambiar un
+  objeto, se notifique automáticamente a sus observadores.</p>
+  <div class="callout file"><span class="label">Archivo importante</span>
+    <p>Interfaz <code>engine/events/GameEventPublisher</code> (<code>void publish(GameEvent)</code>),
+    ~15 eventos (<code>AttackedEvent</code>, <code>KnockoutEvent</code>, <code>GameFinishedEvent</code>…).
+    Observers concretos: <code>websocket/WebSocketGameEventPublisher</code>,
+    <code>websocket/CompositeGameEventPublisher</code>,
+    <code>services/impl/WebhookGameEventListener</code>.</p></div>
+  <p><strong>Por qué importa:</strong> el engine emite eventos <em>sin saber quién escucha</em>; la
+  capa Spring observa y retransmite por STOMP. Es lo que <strong>sostiene la pureza del engine</strong>.
+  <strong>Alternativa simple:</strong> que el engine llamara directo al broadcaster (acoplamiento total).
+  <strong>Ventajas:</strong> desacople transporte↔lógica, engine testeable sin WebSocket.
+  <strong>Desventajas:</strong> flujo indirecto (cuesta seguir quién reacciona a qué).</p>
+
+  <!-- REPOSITORY -->
+  <h2 id="repo">9. Repository</h2>
+  <p><span class="tag hecho">HECHO</span> <code>repositories/*Repository</code> (Spring Data JPA):
+  cartas, mazos, partidas, jugadores, logs, sesiones (<code>UserSessionRepository</code>).</p>
+  <div class="callout interp"><span class="label">Interpretación honesta</span>
+    <p>Repository de Spring Data es un patrón <strong>arquitectónico/DAO</strong>, no un GoF estricto.
+    Defendelo como "patrón de acceso a datos", no como uno de los 23 de GoF, para no sobreactuar.</p></div>
+
+  <!-- APROX -->
+  <h2 id="aprox">10. Usos aproximados / inspirados</h2>
+  <ul>
+    <li><strong>Factory (aproximado):</strong> <code>EffectRegistryFactory.build()</code> y
+      <code>TurnPhase.toState()</code> son <em>factory methods</em> simples (creación encapsulada),
+      no un Abstract Factory completo.</li>
+    <li><strong>Composite (inspirado en):</strong> <code>websocket/CompositeGameEventPublisher</code>
+      agrupa varios <code>GameEventPublisher</code> y los trata como uno solo.</li>
+    <li><strong>DTO + Mapper:</strong> <code>dtos/*</code> + <code>mappers/*</code> + ModelMapper —
+      patrón arquitectónico (separa entidades JPA de la API), no GoF.</li>
+  </ul>
+
+  <div class="callout key"><span class="label">Resumen de 30 segundos</span>
+    <p>Facade (<code>GameEngine</code>) + Command (rutear acciones) + CoR (ataque en 9 pasos) +
+    Strategy con registry (461 cartas) + State (fases) + Observer (eventos→WebSocket), todo para
+    mantener el motor puro. Repository para persistir.</p></div>
+
+  <div class="pager">
+    <a href="01-resumen-general.html">← 01 Resumen</a>
+    <a class="home" href="index.html">Índice</a>
+    <a href="03-login.html">03 Login →</a>
+  </div>
+</div>
+</body>
+</html>

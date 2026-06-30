@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>05 · Frontend — Defensa Pokémon TCG</title>
+<link rel="stylesheet" href="assets/defensa.css">
+</head>
+<body>
+<div class="container">
+  <header class="page-head">
+    <span class="kicker">Guía 05 de 08</span>
+    <h1>Frontend (Angular)</h1>
+    <p class="subtitle">Arquitectura, páginas, servicios, estado con signals y consumo de API.</p>
+  </header>
+
+  <nav class="toc">
+    <h2>Índice</h2>
+    <ol>
+      <li><a href="#stack">Stack y arquitectura</a></li>
+      <li><a href="#carpetas">Estructura de carpetas</a></li>
+      <li><a href="#routing">Routing y guards</a></li>
+      <li><a href="#servicios">Servicios y consumo de API</a></li>
+      <li><a href="#estado">Manejo de estado</a></li>
+      <li><a href="#ws">Estado en vivo (WebSocket)</a></li>
+      <li><a href="#errores">Errores y carga</a></li>
+      <li><a href="#paginas">Páginas una por una</a></li>
+      <li><a href="#decisiones">Decisiones defendibles</a></li>
+      <li><a href="#mejoras">Mejoras</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="stack">1. Stack y arquitectura</h2>
+  <ul>
+    <li><span class="tag hecho">HECHO</span> <strong>TypeScript</strong> + <strong>Angular ^21.1.0</strong>.</li>
+    <li><strong>Componentes standalone</strong> (sin NgModules) + <strong>lazy loading</strong> de rutas.</li>
+    <li><strong>Reactividad:</strong> Angular <strong>signals</strong> (estado UI/observado) + <strong>RxJS</strong> (HTTP/streams).</li>
+    <li><strong>Estilos:</strong> TailwindCSS ^3.4.</li>
+    <li><strong>Validación:</strong> <strong>Zod</strong> en el borde (parseo de respuestas).</li>
+    <li><strong>Tests:</strong> Jasmine + Karma (unit), Playwright (E2E).</li>
+  </ul>
+  <div class="callout key"><span class="label">Idea clave</span>
+    <p>El FE es solo presentación: <strong>no contiene reglas de negocio</strong>. Toda decisión de
+    juego la toma el backend. El FE muestra el estado que recibe y manda las intenciones del usuario.</p></div>
+
+  <h2 id="carpetas">2. Estructura de carpetas</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Carpeta</th><th>Responsabilidad</th></tr></thead>
+    <tbody>
+      <tr><td><code>core/services/</code></td><td>17 servicios singleton de comunicación con el BE</td></tr>
+      <tr><td><code>core/guards/</code></td><td><code>auth.guard</code>, <code>guest.guard</code></td></tr>
+      <tr><td><code>core/interceptors/</code></td><td><code>jwt.interceptor</code>, <code>server-error.interceptor</code></td></tr>
+      <tr><td><code>core/constants/</code></td><td><code>api.ts</code> (URLs centralizadas)</td></tr>
+      <tr><td><code>features/</code></td><td>Una carpeta por dominio (game, lobby, deck-builder…)</td></tr>
+      <tr><td><code>shared/</code></td><td>Componentes/layouts/modelos reutilizables</td></tr>
+      <tr><td><code>environments/</code></td><td><code>apiBase</code> por entorno</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="callout interp"><span class="label">Interpretación: por qué feature-based</span>
+    <p>La estructura se organiza por <strong>dominio</strong> (screaming architecture), no por tipo
+    técnico. Abrir <code>features/</code> te dice qué <em>hace</em> la app, no con qué está hecha.
+    Escala mejor que carpetas <code>components/services/pipes</code> globales.</p></div>
+
+  <h2 id="routing">3. Routing y guards</h2>
+  <div class="codeblock">
+    <div class="filemeta"><span class="path">app/app.routes.ts</span> · rutas privadas protegidas + lazy load</div>
+<pre><code>{ path: 'lobby',     component: LobbyPage, canActivate: [authGuard] },
+{ path: 'game/:id',  component: GamePage,  canActivate: [authGuard] },
+{ path: 'profile',
+  loadComponent: () =&gt; import('./features/profile/pages/profile-page/profile-page')
+                         .then((m) =&gt; m.ProfilePage),
+  canActivate: [authGuard] },
+{ path: '**', loadComponent: () =&gt; import('.../not-found-page').then(m =&gt; m.NotFoundPage) }</code></pre>
+  </div>
+  <div class="codeblock">
+    <div class="filemeta"><span class="path">core/guards/auth.guard.ts</span> · guard funcional (CanActivateFn)</div>
+<pre><code>export const authGuard: CanActivateFn = () =&gt; {
+  const session = inject(SessionService);
+  const router  = inject(Router);
+  return session.currentPlayer() ? true : router.createUrlTree(['/auth/login']);
+};</code></pre>
+  </div>
+  <p><code>guestGuard</code> hace lo inverso: impide entrar a <code>/auth</code> si ya hay sesión.</p>
+
+  <h2 id="servicios">4. Servicios y consumo de API</h2>
+  <p>Los componentes <strong>no</strong> arman URLs ni llaman <code>HttpClient</code> directo: todo
+  pasa por un servicio en <code>core/services/</code> que usa las URLs de <code>core/constants/api.ts</code>.</p>
+  <div class="codeblock">
+    <div class="filemeta"><span class="path">core/services/game.service.ts</span> · ejecutar una acción + validar respuesta con Zod</div>
+<pre><code>executeAction(gameId: string, action: GameAction): Observable&lt;GameStateView&gt; {
+  return this.http
+    .post&lt;unknown&gt;(API.games.actions(gameId), action)
+    .pipe(map((response) =&gt; GameStateViewSchema.parse(response)));   // Zod valida el contrato
+}
+
+getState(gameId: string, viewerId: number): Observable&lt;GameStateView&gt; {
+  const params = new HttpParams().set('viewerId', viewerId);
+  return this.http.get&lt;unknown&gt;(API.games.byId(gameId), { params })
+    .pipe(map((r) =&gt; GameStateViewSchema.parse(r)));
+}</code></pre>
+  </div>
+  <div class="callout defense"><span class="label">Cómo defenderlo</span>
+    <p>"Cada respuesta del backend se valida con un esquema Zod antes de usarse. Si el backend cambia
+    el contrato, falla acá de forma clara en vez de romper la UI silenciosamente."</p></div>
+
+  <h2 id="estado">5. Manejo de estado</h2>
+  <ul>
+    <li><strong>Sesión:</strong> <code>SessionService</code> — signal <code>currentPlayer</code> + copia en localStorage.</li>
+    <li><strong>Partida en vivo:</strong> <code>WebSocketService.state</code> (signal).</li>
+    <li><strong>Conexión WS:</strong> signal <code>connectionState</code> (<code>CONNECTED|RECONNECTING|DISCONNECTED</code>).</li>
+    <li><strong>Local por feature:</strong> propiedades/señales del propio componente.</li>
+    <li><strong>No hay NgRx:</strong> estado distribuido en servicios singleton + signals. <span class="tag interp">INTERPRETACIÓN</span></li>
+  </ul>
+
+  <h2 id="ws">6. Estado en vivo (WebSocket)</h2>
+  <div class="codeblock">
+    <div class="filemeta"><span class="path">core/services/websocket.service.ts</span> · suscripción al topic filtrado del jugador</div>
+<pre><code>// Un jugador se suscribe SOLO a su topic filtrado. El /state base es la vista espectador
+// (manos ocultas); si un jugador escuchara ahí, podría perder datos propios (decisión pendiente).
+if (this.currentPlayerId) {
+  this.stompClient.subscribe(
+    `/topic/game/${this.currentGameId}/state/${this.currentPlayerId}`,
+    (message) =&gt; {
+      const parsed = this.parseJsonMessage(message, GameStateViewSchema, 'state');
+      if (parsed) this.state.set(parsed);   // actualiza el signal → la UI re-renderiza
+    });
+}</code></pre>
+  </div>
+  <div class="codeblock">
+    <div class="filemeta"><span class="path">core/services/websocket.service.ts</span> · reconexión con backoff exponencial</div>
+<pre><code>export function calculateReconnectDelay(attempt: number): number {
+  return Math.min(1000 * 2 ** Math.max(attempt - 1, 0), MAX_RECONNECT_DELAY_MS); // máx 30s
+}
+// MAX_RECONNECT_RETRIES = 5 → tras 5 intentos pasa a DISCONNECTED</code></pre>
+  </div>
+
+  <h2 id="errores">7. Errores y estados de carga</h2>
+  <ul>
+    <li><strong>5xx:</strong> <code>server-error.interceptor</code> redirige a <code>/error</code>.</li>
+    <li><strong>Por servicio:</strong> <code>catchError</code> (ej. <code>getActiveGameForPlayer</code> mapea 404 → <code>null</code>).</li>
+    <li><strong>Carga:</strong> componentes <code>loading-overlay</code> / <code>skeleton</code> (en <code>shared/</code>).</li>
+    <li><strong>Feedback:</strong> <code>toast.service</code>; en partida, errores de acción llegan por <code>errors$</code> (WS).</li>
+  </ul>
+
+  <h2 id="paginas">8. Páginas una por una</h2>
+  <p>Ruta (de <code>app.routes.ts</code>) · servicios/endpoints (de <code>api.ts</code>). Guard
+  <code>authGuard</code> salvo aclaración.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Página</th><th>Ruta</th><th>Qué muestra / hace</th><th>Servicios → Endpoints</th></tr></thead>
+    <tbody>
+      <tr><td>Splash</td><td><code>/</code> (sin guard)</td><td>Calienta API y redirige</td><td><code>GET /ping</code></td></tr>
+      <tr><td>Auth</td><td><code>/auth/login</code> (guestGuard)</td><td>Login por OTP / registro</td><td>AuthService → <code>/auth/*</code></td></tr>
+      <tr><td>Lobby</td><td><code>/lobby</code></td><td>Listar/crear partida, matchmaking</td><td>GameService → <code>/games</code>, <code>/matchmaking</code>, <code>/join-by-code</code></td></tr>
+      <tr><td>Waiting room</td><td><code>/lobby/waiting/:gameId</code></td><td>Sala de espera del rival</td><td>GameService</td></tr>
+      <tr><td><strong>Game</strong></td><td><code>/game/:id</code></td><td><strong>Jugar en tiempo real</strong></td><td>GameService + WebSocketService</td></tr>
+      <tr><td>Deck Builder</td><td><code>/deck-builder[/...]</code></td><td>Crear/editar/clonar/personalizar mazos</td><td>DeckService → <code>/decks/*</code>, CardService</td></tr>
+      <tr><td>Pokédex</td><td><code>/pokedex</code></td><td>Catálogo de cartas</td><td>CardService → <code>/cards</code>, DictionaryService</td></tr>
+      <tr><td>Ranking</td><td><code>/ranking</code></td><td>Historial/ranking</td><td>GameService → <code>/games/history</code> (sin endpoint propio)</td></tr>
+      <tr><td>Profile</td><td><code>/profile</code></td><td>Avatar, mascotas, logros, stats</td><td>PlayerService, PetService, <code>/players/{id}/*</code></td></tr>
+      <tr><td>Shop</td><td><code>/shop</code></td><td>Comprar sobres</td><td>BoosterShopService (localStorage), PackService → <code>/packs/open</code></td></tr>
+      <tr><td>Battle Pass</td><td><code>/battle-pass</code></td><td>Progreso y recompensas</td><td>BattlePassService → <code>/battle-pass</code></td></tr>
+      <tr><td>Community</td><td><code>/community</code></td><td>Mazos públicos de la comunidad <span class="tag hecho">CONFIRMADO</span></td><td>DeckService → <code>GET /decks/public</code></td></tr>
+      <tr><td>Error / 404</td><td><code>/error</code> / <code>**</code></td><td>Páginas de error</td><td>—</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Página estrella: <code>game-page</code></h3>
+  <ul>
+    <li><strong>Archivo:</strong> <code>features/game/pages/game-page/</code>; tablero en <code>components/ptcgl-board</code>; setup interactivo en <code>components/setup-wizard</code>.</li>
+    <li><strong>Qué muestra:</strong> el <code>GameStateView</code> filtrado para el jugador (mano propia, banca, premios, activo, rival oculto).</li>
+    <li><strong>De dónde:</strong> WebSocket (signal <code>state</code>) + REST al entrar (<code>GET /games/{id}</code>).</li>
+    <li><strong>Acciones del usuario:</strong> jugar carta, atacar, retirar, evolucionar, fin de turno → <code>POST /games/{id}/actions</code>.</li>
+    <li><strong>WS:</strong> suscribe a <code>state/{playerId}</code>, <code>/events</code>, <code>/chat</code>, <code>/emote</code>, <code>/user/queue/errors</code>; manda chat/emote por <code>/app/...</code>.</li>
+  </ul>
+  <div class="callout key"><span class="label">CONFIRMADO (etapa 3): estado interno de <code>game-page</code></span>
+    <p><code>game-page.ts</code> (~1100 líneas, OnPush) es el componente más complejo del FE.
+    <strong>Inyecta</strong> 13 servicios (game, card, pet, session, ws, toast, actionLog, shop…).
+    <strong>Señales:</strong> <code>state</code>, <code>loading</code>, <code>error</code>,
+    <code>selectedHandIndex</code>, <code>selectedAction</code>, <code>pendingAction</code> (debounce 8s),
+    <code>gameOverReason</code>, <code>unreadChat</code>, <code>opponentEmote</code>, etc.
+    <strong>Computed:</strong> <code>myView</code>/<code>opponentView</code> (qué <code>PlayerView</code> soy yo),
+    <code>myPendingDecision</code>, <code>setupDecision</code>, <code>attackBlockReasons</code>.</p>
+    <p><strong>Recibe updates</strong> por <code>toObservable(ws.state)</code> → <code>state.set</code>,
+    más <code>events$/errors$/emotes$/chat$</code>; con <strong>fallback de polling</strong>
+    <code>interval(4000)</code> → <code>loadState()</code> si el WS no está conectado.
+    <strong>Envía acciones</strong> con <code>sendAction()</code> → <code>POST /games/{id}/actions</code>
+    (con debounce anti-doble-envío). <strong>Errores/carga:</strong> signals + toasts.</p></div>
+  <div class="callout trap"><span class="label">Posible inconsistencia detectada (etapa 3)</span>
+    <p>Al ganar, <code>game-page.ts</code> llama <code>shopService.earnCredits(200)</code> (créditos
+    locales en localStorage) <em>además</em> de los créditos que otorga el BE
+    (<code>CREDITS_WIN = 50</code> en <code>GameCommandServiceImpl</code>). Son dos sistemas de
+    créditos distintos. Ver doc 08 (hallazgos). No corregir en esta etapa.</p></div>
+  <div class="callout key"><span class="label">CONFIRMADO (etapa 3): <code>community-page</code></span>
+    <p><code>community-page.ts</code> (standalone, OnPush, template inline). Muestra la grilla de
+    <strong>mazos públicos</strong> de la comunidad. Inyecta <code>DeckService</code>, consume
+    <code>GET /decks/public</code> (<code>deckService.getPublic()</code>), estado en signals
+    <code>decks</code>/<code>loading</code>. Datos internos, sin features incompletas. Acción del
+    usuario: ir a <code>/deck-builder</code> para compartir/crear mazo.</p></div>
+
+  <h2 id="decisiones">9. Decisiones técnicas defendibles</h2>
+  <div class="callout defense"><span class="label">Cómo defenderlo</span>
+    <ul>
+      <li><strong>Standalone + lazy:</strong> menos boilerplate, mejor carga inicial.</li>
+      <li><strong>Signals + RxJS:</strong> cada uno donde brilla — signals para estado de UI, RxJS para streams/HTTP.</li>
+      <li><strong>Zod en el borde:</strong> el FE no confía ciegamente en el backend.</li>
+      <li><strong>API centralizada (<code>api.ts</code>):</strong> un solo lugar para las URLs.</li>
+      <li><strong>Feature-based:</strong> estructura por dominio, escalable.</li>
+    </ul></div>
+
+  <h2 id="mejoras">10. Mejoras posibles</h2>
+  <div class="callout improve"><span class="label">Mejora posible</span>
+    <ul>
+      <li>Migrar a BD lo que hoy vive en localStorage (shop, XP, desafíos) para cumplir "PostgreSQL es la única fuente de verdad".</li>
+      <li>Endpoint propio de ranking si crece (ELO/temporadas).</li>
+      <li>Eliminar rutas legacy (<code>deck-builder/styles-legacy</code>).</li>
+      <li>Renombrar <code>jwt.interceptor</code> (no usa JWT).</li>
+    </ul></div>
+
+  <div class="pager">
+    <a href="04-engine.html">← 04 Engine</a>
+    <a class="home" href="index.html">Índice</a>
+    <a href="06-backend.html">06 Backend →</a>
+  </div>
+</div>
+</body>
+</html>
