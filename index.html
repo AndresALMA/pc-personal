@@ -166,14 +166,69 @@
       .info-title-tpi { color: #16a34a; }
       .info-bullet-tpi { color: #22c55e; }
 
-      /* ===== TPI Iframe ===== */
-      .tpi-iframe-wrap {
-        border: 1px solid #e2e8f0; border-radius: 0.75rem; overflow: hidden;
-        background: #fff;
+      /* ===== TPI Fullscreen ===== */
+      .view-tpi-fullscreen {
+        position: fixed; inset: 0; z-index: 40;
+        background: #f8fafc;
+        display: none; flex-direction: column;
       }
-      .tpi-iframe {
-        width: 100%; height: 75vh; min-height: 500px;
-        border: none; display: block;
+      .view-tpi-fullscreen.active { display: flex; }
+
+      .tpi-topbar {
+        display: flex; align-items: center; gap: 1rem;
+        padding: 0.5rem 1rem;
+        background: #fff; border-bottom: 1px solid #e2e8f0;
+        flex-shrink: 0; z-index: 2;
+      }
+      .tpi-topbar-back {
+        font-size: 0.875rem; color: #64748b; text-decoration: none;
+        display: flex; align-items: center; gap: 0.25rem;
+        white-space: nowrap;
+      }
+      .tpi-topbar-back:hover { color: #1e293b; }
+      .tpi-topbar-title {
+        font-weight: 700; font-size: 0.875rem; color: #0f172a;
+        white-space: nowrap;
+      }
+      .tpi-topbar-spacer { flex: 1; }
+
+      .tpi-body {
+        display: flex; flex: 1; overflow: hidden;
+      }
+
+      .tpi-sidebar {
+        width: 210px; flex-shrink: 0;
+        background: #fff; border-right: 1px solid #e2e8f0;
+        overflow-y: auto; padding: 0.5rem 0;
+      }
+      .tpi-sidebar-section {
+        font-size: 0.7rem; font-weight: 600; color: #94a3b8;
+        text-transform: uppercase; letter-spacing: 0.05em;
+        padding: 0.75rem 1rem 0.25rem;
+      }
+      .tpi-sidebar-link {
+        display: block; padding: 0.5rem 1rem;
+        font-size: 0.8125rem; color: #475569; text-decoration: none;
+        border-left: 3px solid transparent;
+        transition: background 0.15s, color 0.15s, border-color 0.15s;
+        cursor: pointer;
+      }
+      .tpi-sidebar-link:hover { background: #f8fafc; color: #1e293b; }
+      .tpi-sidebar-link.active {
+        background: #f0fdf4; color: #16a34a;
+        border-left-color: #16a34a; font-weight: 600;
+      }
+
+      .tpi-content { flex: 1; overflow: hidden; }
+      .tpi-content iframe {
+        width: 100%; height: 100%; border: none; display: block;
+      }
+
+      @media (max-width: 639px) {
+        .tpi-sidebar { width: 48px; overflow: hidden; }
+        .tpi-sidebar-link { font-size: 0; padding: 0.75rem 0; text-align: center; }
+        .tpi-sidebar-link::before { font-size: 1rem; content: attr(data-short); }
+        .tpi-sidebar-section { display: none; }
       }
 
       /* ===== Footer ===== */
@@ -409,14 +464,31 @@
           </div>
         </section>
 
-        <!-- VIEW: TPI -->
-        <section id="view-tpi" class="view">
-          <a href="#/" class="back-link">&larr; Volver al inicio</a>
-          <div class="subject-header" id="tpi-header"></div>
-          <div class="tpi-iframe-wrap">
-            <iframe class="tpi-iframe" src="tpi/index.html" title="Gu&iacute;a de defensa TPI"></iframe>
+        <!-- VIEW: TPI (fullscreen) -->
+        <div id="view-tpi" class="view-tpi-fullscreen">
+          <div class="tpi-topbar">
+            <a href="#/" class="tpi-topbar-back">&larr; Volver al inicio</a>
+            <span class="tpi-topbar-title">TPI &mdash; Gu&iacute;a de defensa</span>
+            <span class="tpi-topbar-spacer"></span>
           </div>
-        </section>
+          <div class="tpi-body">
+            <nav class="tpi-sidebar" id="tpi-sidebar">
+              <div class="tpi-sidebar-section">Gu&iacute;as</div>
+              <a class="tpi-sidebar-link active" data-guide="index" data-short="&#x1F4CB;">&nbsp;&#x1F4CB; &Iacute;ndice</a>
+              <a class="tpi-sidebar-link" data-guide="01" data-short="01">01 &middot; Resumen general</a>
+              <a class="tpi-sidebar-link" data-guide="02" data-short="02">02 &middot; Patrones GoF</a>
+              <a class="tpi-sidebar-link" data-guide="03" data-short="03">03 &middot; Login / Autenticaci&oacute;n</a>
+              <a class="tpi-sidebar-link" data-guide="04" data-short="04">04 &middot; Engine del juego</a>
+              <a class="tpi-sidebar-link" data-guide="05" data-short="05">05 &middot; Frontend</a>
+              <a class="tpi-sidebar-link" data-guide="06" data-short="06">06 &middot; Backend</a>
+              <a class="tpi-sidebar-link" data-guide="07" data-short="07">07 &middot; Comunicaci&oacute;n FE &harr; BE</a>
+              <a class="tpi-sidebar-link" data-guide="08" data-short="08">08 &middot; Preguntas posibles</a>
+            </nav>
+            <div class="tpi-content">
+              <iframe id="tpi-iframe" src="tpi/index.html" title="Gu&iacute;a de defensa TPI"></iframe>
+            </div>
+          </div>
+        </div>
 
         <!-- Version Selector (shared) -->
         <div class="card version-selector" id="version-selector" style="display:none">
@@ -704,6 +776,7 @@
         document.querySelectorAll('.view').forEach(function(v) {
           v.classList.remove('active');
         });
+        document.getElementById('view-tpi').classList.remove('active');
         document.getElementById('version-selector').style.display = 'none';
         document.getElementById('diagram-card').style.display = 'none';
 
@@ -799,16 +872,59 @@
       }
 
       // ===== TPI =====
+      var TPI_GUIDES = {
+        index: 'index.html',
+        '01': '01-resumen-general.html',
+        '02': '02-patrones-gof.html',
+        '03': '03-login.html',
+        '04': '04-engine.html',
+        '05': '05-frontend.html',
+        '06': '06-backend.html',
+        '07': '07-comunicacion-front-back.html',
+        '08': '08-preguntas-posibles.html'
+      };
+
       function showTpi() {
         document.getElementById('view-tpi').classList.add('active');
-        headerSubtitle.textContent = 'TPI — Defensa del proyecto integrador';
-
-        var info = SUBJECTS.tpi;
-        var headerEl = document.getElementById('tpi-header');
-        headerEl.innerHTML = '<span class="subject-header-icon">' + info.icon + '</span>' +
-          '<span class="subject-header-title">' + info.title + '</span>' +
-          '<p class="subject-header-desc">' + info.desc + '</p>';
+        var iframe = document.getElementById('tpi-iframe');
+        if (iframe.src.indexOf('tpi/index.html') === -1 || !iframe.src) {
+          iframe.src = 'tpi/index.html';
+        }
+        setActiveTpiLink('index');
       }
+
+      function setActiveTpiLink(guide) {
+        document.querySelectorAll('.tpi-sidebar-link').forEach(function(l) {
+          l.classList.toggle('active', l.getAttribute('data-guide') === guide);
+        });
+      }
+
+      // Sidebar click navigation
+      document.getElementById('tpi-sidebar').addEventListener('click', function(e) {
+        var link = e.target.closest('.tpi-sidebar-link');
+        if (!link) return;
+        e.preventDefault();
+
+        var guide = link.getAttribute('data-guide');
+        var iframe = document.getElementById('tpi-iframe');
+        iframe.src = 'tpi/' + (TPI_GUIDES[guide] || 'index.html');
+        setActiveTpiLink(guide);
+      });
+
+      // Track iframe navigation (e.g. clicking cards inside the guide)
+      document.getElementById('tpi-iframe').addEventListener('load', function() {
+        try {
+          var path = this.contentWindow.location.pathname;
+          var filename = path.split('/').pop();
+          for (var key in TPI_GUIDES) {
+            if (TPI_GUIDES[key] === filename) {
+              setActiveTpiLink(key);
+              return;
+            }
+          }
+          setActiveTpiLink('index');
+        } catch(e) { /* same-origin only, ignore */ }
+      });
 
       // ===== Diagram Version Management =====
       async function loadVersionsForSubject(subject) {
