@@ -166,6 +166,10 @@
       .info-title-tpi { color: #16a34a; }
       .info-bullet-tpi { color: #22c55e; }
 
+      .info-card-msi { background: #eef2ff; border-color: #c7d2fe; }
+      .info-title-msi { color: #4338ca; }
+      .info-bullet-msi { color: #6366f1; }
+
       /* ===== TPI Fullscreen ===== */
       .view-tpi-fullscreen {
         position: fixed; inset: 0; z-index: 40;
@@ -395,6 +399,25 @@
         padding: 0.75rem 1rem; border-radius: 0.5rem; overflow-x: auto;
         margin-bottom: 0.75rem;
       }
+      .topic-body table {
+        width: 100%; border-collapse: collapse; margin-bottom: 0.75rem;
+        font-size: 0.8rem;
+      }
+      .topic-body th, .topic-body td {
+        border: 1px solid #e2e8f0; padding: 0.4rem 0.6rem;
+        text-align: left; vertical-align: top;
+      }
+      .topic-body th {
+        background: #f8fafc; font-weight: 600; color: #1e293b;
+      }
+      .topic-body h4 {
+        font-size: 0.9rem; font-weight: 700; color: #0f172a;
+        margin: 1rem 0 0.5rem;
+      }
+      .topic-body ol, .topic-body ul {
+        margin: 0 0 0.75rem 1.25rem;
+      }
+      .topic-body li { margin-bottom: 0.25rem; }
     </style>
   </head>
 
@@ -449,6 +472,19 @@
                 <li class="info-item"><span class="info-bullet info-bullet-tpi">&bull;</span> <span>GameEngine puro + Eventos</span></li>
                 <li class="info-item"><span class="info-bullet info-bullet-tpi">&bull;</span> <span>Patrones GoF: Facade, Command, State, Strategy</span></li>
                 <li class="info-item"><span class="info-bullet info-bullet-tpi">&bull;</span> <span>WebSocket + REST</span></li>
+              </ul>
+            </div>
+
+            <div class="info-card info-card-msi">
+              <h3 class="info-title info-title-msi">
+                <span class="info-icon">&#128214;</span> MSI
+              </h3>
+              <ul class="info-list">
+                <li class="info-item"><span class="info-bullet info-bullet-msi">&bull;</span> <span>Sistemas de Informaci&oacute;n &mdash; Conceptos, componentes y niveles</span></li>
+                <li class="info-item"><span class="info-bullet info-bullet-msi">&bull;</span> <span>Ingenier&iacute;a de Software &mdash; Procesos, modelos y roles</span></li>
+                <li class="info-item"><span class="info-bullet info-bullet-msi">&bull;</span> <span>Requerimientos &mdash; RF, RNF, SRS y validaci&oacute;n</span></li>
+                <li class="info-item"><span class="info-bullet info-bullet-msi">&bull;</span> <span>UML &mdash; Clases, secuencia, estados y 4+1</span></li>
+                <li class="info-item"><span class="info-bullet info-bullet-msi">&bull;</span> <span>PUD &mdash; Proceso Unificado de Desarrollo</span></li>
               </ul>
             </div>
           </div>
@@ -671,6 +707,13 @@
           desc: 'Pok\u00E9mon TCG — Defensa oral del proyecto integrador. Spring Boot + Angular + PostgreSQL.',
           topics: ['Pok\u00E9mon TCG Full-stack', 'GameEngine puro + Eventos', 'Patrones GoF', 'Spring Boot + JPA', 'Angular + Signals'],
           color: 'green'
+        },
+        msi: {
+          title: 'MSI',
+          icon: '\uD83D\uDCD0',
+          desc: 'Modelado de Sistemas de Informaci\u00F3n — SI, Ingenier\u00EDa de Software, Requerimientos y UML.',
+          topics: ['Sistema de Informaci\u00F3n', 'Ingenier\u00EDa de Software', 'Requerimientos', 'UML — Lenguaje Unificado de Modelado'],
+          color: 'indigo'
         }
       };
 
@@ -753,6 +796,231 @@
             topic: 'Diagramas de secuencia',
             text: '<p>Los <strong>diagramas de secuencia UML</strong> muestran la interacci\u00F3n entre objetos a trav\u00E9s del tiempo. Son ideales para visualizar el flujo de una request REST completa.</p><p>Elementos clave: <strong>lifelines</strong> (participantes), <strong>mensajes</strong> (flechas entre lifelines), <strong>activation boxes</strong> (cu\u00E1ndo un participante est\u00E1 activo), y <strong>alt/opt/loop</strong> (fragmentos condicionales o repetitivos).</p><p>Flujo t\u00EDpico: Browser &#8594; Controller &#8594; Service &#8594; Repository &#8594; DB. Cada flecha representa un llamado de m\u00E9todo o una response. Los diagramas se crean con <strong>PlantUML</strong>, una herramienta de texto-a-diagrama que usamos en este mismo proyecto.</p>'
           }
+        ],
+        msi: [
+          {
+            topic: 'Unidad 1 — Sistema de Informaci\u00F3n',
+            text: '<p><strong>Hilo conductor:</strong> Como programador/a, constru\u00EDs soluciones para organizaciones. Esas organizaciones tienen problemas de informaci\u00F3n. Esta unidad explica ese contexto: para qui\u00E9n program\u00E1s, qu\u00E9 necesita y por qu\u00E9.</p>' +
+              '<h4>1. Definiciones clave: dato, informaci\u00F3n, conocimiento y sistema</h4>' +
+              '<p><strong>Definici\u00F3n central:</strong> Un <em>sistema de informaci\u00F3n (SI)</em> es un conjunto de componentes interrelacionados que re\u00FAnen, procesan, almacenan y distribuyen datos e informaci\u00F3n y proporcionan un mecanismo de retroalimentaci\u00F3n para cumplir un objetivo. — Laudon &amp; Laudon</p>' +
+              '<table><thead><tr><th>Concepto</th><th>Descripci\u00F3n</th><th>Ejemplo</th></tr></thead><tbody>' +
+              '<tr><td>Dato</td><td>Hecho crudo sin contexto</td><td>38500</td></tr>' +
+              '<tr><td>Informaci\u00F3n</td><td>Dato con contexto y significado</td><td>Ventas de marzo: $38.500</td></tr>' +
+              '<tr><td>Conocimiento</td><td>Informaci\u00F3n interpretada para decidir</td><td>Marzo es el mejor mes; aumentar stock</td></tr>' +
+              '<tr><td>SI</td><td>Personas + procesos + tecnolog\u00EDa</td><td>SAP, sistema de turnos, cuaderno de pedidos</td></tr>' +
+              '<tr><td>Sist. inform\u00E1tico</td><td>Subconjunto del SI: solo tecnolog\u00EDa</td><td>La app, la base de datos, el servidor</td></tr>' +
+              '<tr><td>Sist. de negocio</td><td>El proceso en s\u00ED, sin tecnolog\u00EDa</td><td>Proceso de ventas, de contrataci\u00f3n</td></tr></tbody></table>' +
+              '<p><strong>Puntos clave:</strong> Dato \u2260 informaci\u00F3n \u2260 conocimiento. SI \u2260 sistema inform\u00E1tico. Un SI puede existir sin computadoras. El sistema inform\u00E1tico es subconjunto del SI.</p>' +
+              '<h4>2. Componentes: entrada, procesamiento, salida y retroalimentaci\u00F3n</h4>' +
+              '<table><thead><tr><th>Componente</th><th>Descripci\u00F3n</th></tr></thead><tbody>' +
+              '<tr><td>Entrada</td><td>Datos que ingresan al sistema (formularios, sensores, archivos, API)</td></tr>' +
+              '<tr><td>Procesamiento</td><td>Transformaci\u00F3n de datos en informaci\u00F3n \u00FAtil (c\u00E1lculos, validaciones, reglas de negocio)</td></tr>' +
+              '<tr><td>Salida</td><td>Resultado del procesamiento (reportes, notificaciones, actualizaci\u00F3n de BD)</td></tr>' +
+              '<tr><td>Retroalimentaci\u00F3n</td><td>La salida vuelve al sistema para corregir o ajustar el proceso</td></tr></tbody></table>' +
+              '<p><strong>Puntos clave:</strong> Todo SI tiene los 4 componentes. La retroalimentaci\u00F3n hace que sea un sistema. Cada capa puede ser autom\u00E1tica o manual. Un CRUD es la implementaci\u00F3n b\u00E1sica del ciclo entrada-proceso-salida.</p>' +
+              '<h4>3. Niveles organizacionales y toma de decisiones</h4>' +
+              '<table><thead><tr><th>Nivel</th><th>Qui\u00E9nes</th><th>Tipo de decisi\u00F3n</th><th>Horizonte</th></tr></thead><tbody>' +
+              '<tr><td>Operativo</td><td>Empleados, operadores</td><td>Estructurada / rutinaria</td><td>Horas / d\u00EDas</td></tr>' +
+              '<tr><td>T\u00E1ctico</td><td>Jefes, gerentes medios</td><td>Semiestructurada</td><td>Semanas / meses</td></tr>' +
+              '<tr><td>Estrat\u00E9gico</td><td>Direcci\u00F3n, C-level</td><td>No estructurada</td><td>Meses / a\u00F1os</td></tr></tbody></table>' +
+              '<p><strong>Puntos clave:</strong> Cada nivel necesita distinto tipo de informaci\u00F3n. Decisi\u00F3n estructurada = se puede automatizar. Decisi\u00F3n no estructurada = el SI asiste, no decide.</p>' +
+              '<h4>4. Tipos de SI: TPS, MIS, DSS, EIS</h4>' +
+              '<table><thead><tr><th>Tipo</th><th>Nombre</th><th>Nivel</th><th>Ejemplo</th></tr></thead><tbody>' +
+              '<tr><td>TPS</td><td>Transaction Processing System</td><td>Operativo</td><td>Caja de supermercado, registro de ventas</td></tr>' +
+              '<tr><td>MIS</td><td>Management Information System</td><td>T\u00E1ctico</td><td>Dashboard de ventas semanal</td></tr>' +
+              '<tr><td>DSS</td><td>Decision Support System</td><td>T\u00E1ctico / Estrat\u00E9gico</td><td>Herramienta de pricing din\u00E1mico</td></tr>' +
+              '<tr><td>EIS / ESS</td><td>Executive Information System</td><td>Estrat\u00E9gico</td><td>Panel de KPIs globales</td></tr></tbody></table>' +
+              '<p><strong>Conexi\u00F3n directa con programaci\u00F3n:</strong> Un CRUD b\u00E1sico en Java, Angular o PL/SQL es el n\u00FAcleo de un TPS. El TPS alimenta al MIS, que alimenta al DSS/EIS.</p>' +
+              '<h4>5. ERP y CRM: los SI integrados en la pr\u00E1ctica</h4>' +
+              '<table><thead><tr><th>Aspecto</th><th>ERP</th><th>CRM</th></tr></thead><tbody>' +
+              '<tr><td>Foco</td><td>Procesos internos</td><td>Relaci\u00F3n con clientes</td></tr>' +
+              '<tr><td>Pregunta</td><td>\u00BFC\u00F3mo funciona el negocio por dentro?</td><td>\u00BFC\u00F3mo estamos con nuestros clientes?</td></tr>' +
+              '<tr><td>Usuarios</td><td>Contabilidad, log\u00EDstica, RRHH</td><td>Ventas, marketing, soporte</td></tr>' +
+              '<tr><td>Ejemplos</td><td>SAP, Oracle, Odoo, Dynamics 365</td><td>Salesforce, HubSpot, Zoho CRM</td></tr></tbody></table>' +
+              '<p><strong>Puntos clave:</strong> ERP = back-office integrado. CRM = front-office orientado al cliente. Eliminan los silos de informaci\u00F3n. Odoo es open source, muy usado en Argentina.</p>' +
+              '<h4>6. M\u00E9tricas y medici\u00F3n: KPI y OKR vinculados a SI</h4>' +
+              '<table><thead><tr><th>Aspecto</th><th>KPI</th><th>OKR</th></tr></thead><tbody>' +
+              '<tr><td>\u00BFQu\u00E9 es?</td><td>Indicador de rendimiento de un proceso existente</td><td>Marco para fijar objetivos con resultados medibles</td></tr>' +
+              '<tr><td>Pregunta</td><td>\u00BFC\u00F3mo estamos funcionando?</td><td>\u00BFA d\u00F3nde queremos ir y c\u00F3mo lo sabemos?</td></tr>' +
+              '<tr><td>Origen</td><td>Gesti\u00F3n cl\u00E1sica, a\u00F1os 80-90</td><td>Intel (Andy Grove) / Google (John Doerr)</td></tr></tbody></table>' +
+              '<p><strong>Puntos clave:</strong> KPI mide el estado actual. OKR define hacia d\u00F3nde ir con m\u00E9tricas de logro. Ambos dependen de un SI que provea datos confiables. Sin SI \u2192 sin m\u00E9tricas \u2192 sin decisiones informadas.</p>'
+          },
+          {
+            topic: 'Unidad 2 — Ingenier\u00EDa de Software',
+            text: '<p><strong>Hilo conductor:</strong> En la Unidad 1 aprendiste para qui\u00E9n program\u00E1s. Esta unidad explica c\u00F3mo se organiza profesionalmente el trabajo de construir software: qu\u00E9 es la ingenier\u00EDa de software, c\u00F3mo se estructura el proceso y qu\u00E9 modelos existen para gestionarlo.</p>' +
+              '<h4>1. La crisis del software: por qu\u00E9 existe la IS</h4>' +
+              '<p><strong>Definici\u00F3n central:</strong> "Software development projects are in chaos. We can no longer imitate the three monkeys \u2014 hear no failures, see no failures, speak no failures." — The Standish Group, CHAOS Report, 1994</p>' +
+              '<table><thead><tr><th>Resultado</th><th>1994</th><th>2015</th><th>Qu\u00E9 significa</th></tr></thead><tbody>' +
+              '<tr><td>Cancelados</td><td>31%</td><td>19%</td><td>Nunca llegaron a producci\u00F3n</td></tr>' +
+              '<tr><td>Cuestionados</td><td>53%</td><td>52%</td><td>Entregados tarde, sobre presupuesto o con menos funciones</td></tr>' +
+              '<tr><td>Exitosos</td><td>16%</td><td>29%</td><td>En tiempo, presupuesto y con resultados satisfactorios</td></tr></tbody></table>' +
+              '<p><strong>Puntos clave:</strong> En 2015 solo el 29% de proyectos fue exitoso. Las causas de fracaso son de proceso, no t\u00E9cnicas. Codificar sin proceso = deuda t\u00E9cnica.</p>' +
+              '<h4>2. Definici\u00F3n de Ingenier\u00EDa de Software</h4>' +
+              '<p><strong>Definici\u00F3n central:</strong> La ingenier\u00EDa de software es el establecimiento y uso de principios fundamentales de la ingenier\u00EDa con objeto de desarrollar en forma econ\u00F3mica software que sea confiable y que trabaje con eficiencia en m\u00E1quinas reales. — Fritz Bauer (1969)</p>' +
+              '<table><thead><tr><th>Dimensi\u00F3n</th><th>Solo programar</th><th>Hacer IS</th></tr></thead><tbody>' +
+              '<tr><td>Foco</td><td>Que el c\u00F3digo funcione</td><td>Que el sistema resuelva el problema del negocio</td></tr>' +
+              '<tr><td>Proceso</td><td>Sin planificaci\u00F3n definida</td><td>Sistem\u00E1tico, con etapas definidas</td></tr>' +
+              '<tr><td>Calidad</td><td>Evaluada al final</td><td>Incorporada desde el inicio</td></tr>' +
+              '<tr><td>Equipo</td><td>Sin roles claros</td><td>Roles definidos: analista, dise\u00F1ador, dev, tester</td></tr></tbody></table>' +
+              '<p><strong>Puntos clave:</strong> IS = principios de ingenier\u00EDa aplicados al software. IS \u2260 programaci\u00F3n \u2014 es programaci\u00F3n + proceso + calidad. Naci\u00F3 formalmente en la conferencia NATO de 1968.</p>' +
+              '<h4>3. Capas de la Ingenier\u00EDa de Software</h4>' +
+              '<p>Las 4 capas seg\u00FAn Pressman \u2014 de base a cima:</p>' +
+              '<table><thead><tr><th>N\u00B0</th><th>Capa</th><th>Qu\u00E9 abarca</th><th>Ejemplo concreto</th></tr></thead><tbody>' +
+              '<tr><td>4</td><td>Herramientas</td><td>Automatizaci\u00F3n de m\u00E9todos y procesos</td><td>IDEs, JIRA, Git, SonarQube</td></tr>' +
+              '<tr><td>3</td><td>M\u00E9todos</td><td>T\u00E9cnicas para construir software</td><td>UML, casos de uso, diagramas de clases</td></tr>' +
+              '<tr><td>2</td><td>Proceso</td><td>Marco que ordena las etapas del trabajo</td><td>Cascada, Scrum, RUP</td></tr>' +
+              '<tr><td>1</td><td>Enfoque de calidad</td><td>Base de todo \u2014 la calidad impregna todo</td><td>Revisiones, pruebas, m\u00E9tricas desde el inicio</td></tr></tbody></table>' +
+              '<p><strong>Puntos clave:</strong> La calidad es la base, no un paso final. Las 4 capas son interdependientes.</p>' +
+              '<h4>4. El proceso de software \u2014 5 actividades (Pressman)</h4>' +
+              '<table><thead><tr><th>Actividad</th><th>Qu\u00E9 se hace</th><th>Qu\u00E9 produce</th></tr></thead><tbody>' +
+              '<tr><td>Comunicaci\u00F3n</td><td>Relevamiento con el cliente, entender problema</td><td>Requerimientos iniciales</td></tr>' +
+              '<tr><td>Planeaci\u00F3n</td><td>Estimaci\u00F3n de esfuerzo, cronograma, riesgos</td><td>Plan del proyecto</td></tr>' +
+              '<tr><td>Modelado</td><td>An\u00E1lisis y dise\u00F1o del sistema</td><td>Diagramas, modelos conceptuales</td></tr>' +
+              '<tr><td>Construcci\u00F3n</td><td>Codificaci\u00F3n y pruebas</td><td>C\u00F3digo + software probado</td></tr>' +
+              '<tr><td>Despliegue</td><td>Entrega, instalaci\u00F3n y feedback del cliente</td><td>Software en producci\u00F3n + retroalimentaci\u00F3n</td></tr></tbody></table>' +
+              '<p><strong>Puntos clave:</strong> El proceso es el marco que contiene a los modelos. Comunicaci\u00F3n: entender antes de construir. Modelado: dise\u00F1ar antes de codificar.</p>' +
+              '<h4>5. Roles en el proceso</h4>' +
+              '<table><thead><tr><th>Rol</th><th>Actividad principal</th><th>Fase</th></tr></thead><tbody>' +
+              '<tr><td>Analista</td><td>Relevamiento y especificaci\u00F3n de req.</td><td>Comunicaci\u00F3n \u00B7 Modelado</td></tr>' +
+              '<tr><td>Dise\u00F1ador</td><td>Arquitectura y dise\u00F1o del sistema</td><td>Modelado</td></tr>' +
+              '<tr><td>Desarrollador</td><td>Codificaci\u00F3n de los m\u00F3dulos</td><td>Construcci\u00F3n</td></tr>' +
+              '<tr><td>Tester / QA</td><td>Verificaci\u00F3n y validaci\u00F3n</td><td>Construcci\u00F3n \u00B7 Despliegue</td></tr>' +
+              '<tr><td>L\u00EDder t\u00E9cnico</td><td>Coordinaci\u00F3n t\u00E9cnica del equipo</td><td>Todas las fases</td></tr></tbody></table>' +
+              '<p><strong>Puntos clave:</strong> El TUP entra al mercado como desarrollador. Entender otros roles mejora la colaboraci\u00F3n. En equipos \u00E1giles los roles son m\u00E1s flexibles.</p>' +
+              '<h4>6. Modelos de proceso: cascada, iterativos y \u00E1giles</h4>' +
+              '<table><thead><tr><th>Modelo</th><th>Usar cuando\u2026</th><th>Ejemplo</th></tr></thead><tbody>' +
+              '<tr><td>Cascada</td><td>Requerimientos estables y bien definidos</td><td>Sistema de liquidaci\u00F3n de sueldos</td></tr>' +
+              '<tr><td>Iterativo / Inc.</td><td>Los requerimientos pueden evolucionar</td><td>MVP de una app por m\u00F3dulos</td></tr>' +
+              '<tr><td>Espiral</td><td>Proyectos grandes con incertidumbre t\u00E9cnica</td><td>Sistema de control de planta industrial</td></tr>' +
+              '<tr><td>\u00C1giles</td><td>Requerimientos cambiantes; equipos peque\u00F1os</td><td>App web/mobile con ciclos de 2 semanas</td></tr></tbody></table>' +
+              '<p><strong>Metodolog\u00EDas \u00E1giles:</strong> Scrum (sprints, backlog, roles), Kanban (tablero visual), XP (TDD, pair programming, CI).</p>' +
+              '<p><strong>Puntos clave:</strong> No existe un modelo universalmente superior. \u00C1giles tienen mayor tasa de \u00E9xito seg\u00FAn CHAOS 2015 (casi 4x m\u00E1s que cascada).</p>' +
+              '<h4>7. Modelado extendido: patrones en el modelo conceptual de SI</h4>' +
+              '<p>Un <strong>modelo</strong> es una representaci\u00F3n simplificada de la realidad que ayuda a comunicar, analizar y verificar antes de construir. Un <strong>patr\u00F3n</strong> es una soluci\u00F3n reutilizable a un problema recurrente en un contexto determinado.</p>' +
+              '<p><strong>Tipos de patrones:</strong> Problema-objetivo, Proceso, Recursos y reglas, An\u00E1lisis, Escenario.</p>' +
+              '<p><strong>Puntos clave:</strong> Modelar antes de construir reduce errores costosos. Los patrones reutilizan conocimiento probado.</p>'
+          },
+          {
+            topic: 'Unidad 3 — Requerimientos',
+            text: '<p><strong>Hilo conductor:</strong> En la Unidad 1 aprendiste para qui\u00E9n program\u00E1s. En la Unidad 2, c\u00F3mo se organiza el proceso. Esta unidad responde: \u00BFC\u00F3mo sabemos qu\u00E9 construir? Los requerimientos son el puente entre el problema del cliente y el c\u00F3digo que escrib\u00EDs.</p>' +
+              '<h4>1. \u00BFQu\u00E9 es un requerimiento?</h4>' +
+              '<p><strong>Definici\u00F3n central:</strong> "Los requerimientos para un sistema son las descripciones de lo que el sistema debe hacer: los servicios que ofrece y las restricciones de su operaci\u00F3n." — Pressman</p>' +
+              '<table><thead><tr><th>Concepto</th><th>Descripci\u00F3n</th><th>Ejemplo</th></tr></thead><tbody>' +
+              '<tr><td>Necesidad</td><td>Lo que el cliente quiere resolver</td><td>"Quiero saber qu\u00E9 vuelos hay disponibles"</td></tr>' +
+              '<tr><td>Requerimiento</td><td>La necesidad documentada y acordada</td><td>"El sistema debe permitir buscar vuelos entre dos ciudades"</td></tr>' +
+              '<tr><td>Soluci\u00F3n t\u00E9cnica</td><td>Decisi\u00F3n de dise\u00F1o/c\u00F3digo</td><td>API REST con filtros por origen, destino y fecha</td></tr></tbody></table>' +
+              '<p><strong>Puntos clave:</strong> Un requerimiento describe qu\u00E9 hace el sistema, no c\u00F3mo. Necesidad \u2260 requerimiento \u2260 soluci\u00F3n t\u00E9cnica. Sin requerimientos claros no hay dise\u00F1o posible.</p>' +
+              '<h4>2. \u00BFPor qu\u00E9 fallan los proyectos por malos requerimientos?</h4>' +
+              '<p>Causas principales de fracaso (CHAOS 2015, 50.000 proyectos):</p>' +
+              '<ol><li>Falta de involucramiento del usuario</li><li>Requerimientos incompletos o cambiantes</li><li>Falta de apoyo ejecutivo</li></ol>' +
+              '<p><strong>Tipos de requerimientos problem\u00E1ticos:</strong> Ambiguo ("El sistema debe ser r\u00E1pido"), Incompleto, Contradictorio, Inestable.</p>' +
+              '<p><strong>Costo de corregir tarde:</strong> Un error de requerimientos detectado en construcci\u00F3n cuesta 10x m\u00E1s que en captura. En producci\u00F3n, puede costar 100x m\u00E1s.</p>' +
+              '<p>\u2714 Correcto: "La b\u00FAsqueda de vuelos debe responder en menos de 2 segundos en el 95% de los casos"</p>' +
+              '<h4>3. Requerimientos funcionales (RF)</h4>' +
+              '<p>Los RF describen <strong>qu\u00E9</strong> debe hacer el sistema. Estructura recomendada: "El sistema debe [verbo] [objeto] [condici\u00F3n]".</p>' +
+              '<p><strong>Ejemplos:</strong></p>' +
+              '<ul><li><strong>RF-001:</strong> El sistema debe permitir registrar un nuevo usuario solicitando correo y contrase\u00F1a v\u00E1lidos.</li>' +
+              '<li><strong>RF-003:</strong> El sistema debe permitir buscar vuelos disponibles entre dos ciudades dentro de un rango de fechas.</li>' +
+              '<li><strong>RF-011:</strong> El sistema debe generar y enviar un billete electr\u00F3nico al pasajero una vez confirmada la compra.</li></ul>' +
+              '<p><strong>Puntos clave:</strong> RF describe qu\u00E9 hace, no c\u00F3mo. Cada RF es testeable. Derivan del alcance del SI (U1). El CRUD es la forma m\u00E1s b\u00E1sica de RF.</p>' +
+              '<h4>4. Requerimientos no funcionales (RNF)</h4>' +
+              '<p>Los RNF definen <strong>c\u00F3mo</strong> debe comportarse el sistema: con qu\u00E9 calidad, bajo qu\u00E9 restricciones y en qu\u00E9 condiciones opera.</p>' +
+              '<table><thead><tr><th>Categor\u00EDa</th><th>Pregunta</th><th>Ejemplo concreto</th></tr></thead><tbody>' +
+              '<tr><td>Rendimiento</td><td>\u00BFQu\u00E9 tan r\u00E1pido?</td><td>B\u00FAsqueda responde en &lt;2s en el 95% de los casos</td></tr>' +
+              '<tr><td>Disponibilidad</td><td>\u00BFCu\u00E1ndo est\u00E1 activo?</td><td>Opera 24/7 con 99,5% de uptime mensual</td></tr>' +
+              '<tr><td>Seguridad</td><td>\u00BFC\u00F3mo protege los datos?</td><td>Datos cifrados con AES-256; transmisi\u00F3n por TLS 1.2+</td></tr>' +
+              '<tr><td>Usabilidad</td><td>\u00BEEs f\u00E1cil de usar?</td><td>Completar una reserva requiere no m\u00E1s de 3 clics</td></tr>' +
+              '<tr><td>Escalabilidad</td><td>\u00BFCrece sin degradarse?</td><td>Soporta el doble de usuarios concurrentes</td></tr>' +
+              '<tr><td>Mantenibilidad</td><td>\u00BFSe puede modificar?</td><td>Arquitectura en capas con \u226580% cobertura de tests</td></tr></tbody></table>' +
+              '<p><strong>Puntos clave:</strong> RNF define c\u00F3mo, no qu\u00E9. Si no tiene m\u00E9trica, no es un RNF v\u00E1lido. Un RNF puede invalidar toda una arquitectura.</p>' +
+              '<h4>5. Proceso de ingenier\u00EDa de requerimientos</h4>' +
+              '<table><thead><tr><th>#</th><th>Etapa</th><th>Qu\u00E9 produce</th></tr></thead><tbody>' +
+              '<tr><td>1</td><td>Captura / Elicitaci\u00F3n</td><td>Lista de necesidades y requerimientos preliminares</td></tr>' +
+              '<tr><td>2</td><td>An\u00E1lisis</td><td>Requerimientos refinados y priorizados</td></tr>' +
+              '<tr><td>3</td><td>Especificaci\u00F3n</td><td>Documento SRS</td></tr>' +
+              '<tr><td>4</td><td>Validaci\u00F3n</td><td>SRS aprobado y firmado</td></tr></tbody></table>' +
+              '<p><strong>Flujo:</strong> CAPTURA \u2192 AN\u00C1LISIS \u2192 ESPECIFICACI\u00D3N \u2192 VALIDACI\u00D3N (proceso iterativo).</p>' +
+              '<p>La Captura corresponde a la actividad de Comunicaci\u00F3n de Pressman (U2).</p>' +
+              '<h4>6. T\u00E9cnicas de elicitaci\u00F3n</h4>' +
+              '<table><thead><tr><th>T\u00E9cnica</th><th>Usar cuando\u2026</th><th>Limitaci\u00F3n</th></tr></thead><tbody>' +
+              '<tr><td>Entrevista</td><td>Pocos usuarios clave, se requiere profundidad</td><td>Tiempo; puede omitir detalles</td></tr>' +
+              '<tr><td>Observaci\u00F3n</td><td>El usuario no puede describir su proceso</td><td>Puede cambiar su comportamiento</td></tr>' +
+              '<tr><td>JAD (taller)</td><td>Conflictos de visi\u00F3n entre \u00E1reas</td><td>Dif\u00EDcil coordinar agendas</td></tr>' +
+              '<tr><td>Prototipo</td><td>El cliente no puede describir sin verlo</td><td>Puede confundir prototipo con producto final</td></tr>' +
+              '<tr><td>Encuesta</td><td>Muchos usuarios distribuidos</td><td>Baja tasa de respuesta</td></tr></tbody></table>' +
+              '<p><strong>Puntos clave:</strong> Los clientes no siempre saben expresar sus necesidades. Combinar t\u00E9cnicas da mejores resultados.</p>' +
+              '<h4>7. Especificaci\u00F3n de requerimientos \u2014 SRS</h4>' +
+              '<p>El <strong>SRS (Software Requirements Specification)</strong> es el documento que re\u00FAne todos los requerimientos del sistema de manera organizada, precisa y verificable. Es el acuerdo formal entre cliente y equipo.</p>' +
+              '<p><strong>Niveles:</strong> Informal (lenguaje natural), Semiformal (plantillas con ID), Formal (notaci\u00F3n matem\u00E1tica).</p>' +
+              '<p><strong>Estructura m\u00EDnima (IEEE 830):</strong> Introducci\u00F3n, Descripci\u00F3n general, RF, RNF, Restricciones, Ap\u00E9ndices.</p>' +
+              '<p><strong>Puntos clave:</strong> Lo que no est\u00E1 en el SRS no existe como requerimiento. El SRS se valida con el cliente antes de construir.</p>' +
+              '<h4>8. Validaci\u00F3n y trazabilidad de requerimientos</h4>' +
+              '<p><strong>Verificaci\u00F3n:</strong> \u00BFEstamos construyendo el sistema correctamente?<br/><strong>Validaci\u00F3n:</strong> \u00BFEstamos construyendo el sistema correcto?</p>' +
+              '<p><strong>Criterios:</strong> Necesidad, Consistencia, Completitud, Verificabilidad.</p>' +
+              '<p><strong>Trazabilidad:</strong> Conecta cada requerimiento con su origen y con los artefactos que lo implementan. Ej: RF-007 \u2192 M\u00F3dulo: Gesti\u00F3n Reserva \u2192 Test: TC-007.</p>' +
+              '<p><strong>Puntos clave:</strong> Los requerimientos siempre cambian: hay que gestionarlos. El cambio informal genera deuda t\u00E9cnica. El SRS debe versionarse.</p>'
+          },
+          {
+            topic: 'Unidad 4 — UML: Lenguaje Unificado de Modelado',
+            text: '<p><strong>Hilo conductor:</strong> En las unidades anteriores aprendiste qu\u00E9 construir (requerimientos) y c\u00F3mo organizar el proceso. Esta unidad te da el lenguaje para comunicar, documentar y modelar el dise\u00F1o. UML es el idioma universal del desarrollo de software orientado a objetos.</p>' +
+              '<h4>1. Historia y Definici\u00F3n de UML</h4>' +
+              '<p><strong>Definici\u00F3n central:</strong> "UML es un lenguaje est\u00E1ndar para escribir planos de software que permiten visualizar, especificar, construir y documentar los artefactos de un sistema." — Rumbaugh, Jacobson, Booch</p>' +
+              '<p><strong>Origen \u2014 Los tres amigos:</strong> Booch y Rumbaugh (1994) unifican el M\u00E9todo Booch y la OMT. Jacobson se une (1995), publican UML 0.9. El OMG adopta UML 1.1 como est\u00E1ndar (1997). Versi\u00F3n vigente: UML 2.5.1 (2017).</p>' +
+              '<p><strong>Distinci\u00F3n clave:</strong> UML es un <em>lenguaje</em>, no una metodolog\u00EDa. Describe c\u00F3mo representar el software, no c\u00F3mo desarrollarlo. Se usa junto con un proceso como el PUD.</p>' +
+              '<h4>2. Objetivo de UML \u2014 \u00BFPara qu\u00E9 modelamos?</h4>' +
+              '<p><strong>4 usos fundamentales:</strong></p>' +
+              '<table><thead><tr><th>Uso</th><th>Descripci\u00F3n</th></tr></thead><tbody>' +
+              '<tr><td>Visualizar</td><td>Comunicaci\u00F3n expl\u00EDcita entre analista, desarrollador y cliente</td></tr>' +
+              '<tr><td>Especificar</td><td>Modelos precisos, completos y sin ambig\u00FCedad</td></tr>' +
+              '<tr><td>Construir</td><td>Los modelos UML pueden traducirse directamente a c\u00F3digo</td></tr>' +
+              '<tr><td>Documentar</td><td>Todo el conocimiento del sistema queda registrado</td></tr></tbody></table>' +
+              '<p><strong>Conexi\u00F3n con U3:</strong> Los RF y RNF son la entrada para los modelos UML. Los casos de uso capturan los RF; los diagramas de clases modelan las entidades del dominio.</p>' +
+              '<h4>3. \u00C1reas conceptuales de UML</h4>' +
+              '<table><thead><tr><th>\u00C1rea</th><th>Qu\u00E9 modela</th><th>Diagramas principales</th></tr></thead><tbody>' +
+              '<tr><td>Estructura est\u00E1tica</td><td>Clases, objetos, interfaces y sus relaciones</td><td>Clases, Objetos, Componentes, Despliegue</td></tr>' +
+              '<tr><td>Comportamiento din\u00E1mico</td><td>C\u00F3mo evolucionan el estado y las interacciones</td><td>Secuencia, Colaboraci\u00F3n, Estado, Actividad</td></tr>' +
+              '<tr><td>Gesti\u00F3n del modelo</td><td>Organizaci\u00F3n en unidades manejables</td><td>Paquetes, Subsistemas</td></tr>' +
+              '<tr><td>Mecanismos de extensi\u00F3n</td><td>Adaptar UML a dominios espec\u00EDficos</td><td>Perfiles UML, OCL</td></tr></tbody></table>' +
+              '<p><strong>Puntos clave:</strong> Est\u00E1tica = qu\u00E9 existe. Din\u00E1mica = c\u00F3mo se comporta. Necesit\u00E1s ambos para una visi\u00F3n completa.</p>' +
+              '<h4>4. Bloques de construcci\u00F3n: elementos y clasificadores</h4>' +
+              '<p><strong>Elementos estructurales (clasificadores):</strong> Clase, Interfaz, Caso de uso, Componente, Nodo.</p>' +
+              '<p><strong>Elementos de comportamiento:</strong> Interacci\u00F3n (base del diagrama de secuencia), M\u00E1quina de estados.</p>' +
+              '<p><strong>Elementos de agrupaci\u00F3n y anotaci\u00F3n:</strong> Paquete (organizar en grupos manejables), Nota (comentarios del modelo).</p>' +
+              '<p><strong>Puntos clave:</strong> 3 bloques: Elementos, Relaciones, Diagramas. 4 tipos de elementos. La Clase es el clasificador fundamental.</p>' +
+              '<h4>5. Relaciones en UML</h4>' +
+              '<table><thead><tr><th>Relaci\u00F3n</th><th>Notaci\u00F3n</th><th>Descripci\u00F3n</th></tr></thead><tbody>' +
+              '<tr><td>Asociaci\u00F3n</td><td>L\u00EDnea continua (\u2192)</td><td>Relaci\u00F3n donde una clase usa servicios de otra</td></tr>' +
+              '<tr><td>Agregaci\u00F3n</td><td>Rombo vac\u00EDo \u25C7</td><td>"Todo\u2013parte" d\u00E9bil: la parte existe sin el todo</td></tr>' +
+              '<tr><td>Composici\u00F3n</td><td>Rombo relleno \u25C6</td><td>"Todo\u2013parte" fuerte: la parte no existe sin el todo</td></tr>' +
+              '<tr><td>Dependencia</td><td>L\u00EDnea discontinua - - \u2192</td><td>Un cambio en una clase puede afectar a otra</td></tr>' +
+              '<tr><td>Realizaci\u00F3n</td><td>L\u00EDnea discontinua + tri\u00E1ngulo</td><td>Una clase implementa una interfaz</td></tr>' +
+              '<tr><td>Generalizaci\u00F3n</td><td>L\u00EDnea continua + tri\u00E1ngulo</td><td>Herencia: subclase hereda de superclase</td></tr></tbody></table>' +
+              '<p><strong>Multiplicidad:</strong> 1 (exactamente uno), 0..1 (cero o uno), * (cero o m\u00E1s), 1..* (uno o m\u00E1s).</p>' +
+              '<p><strong>Agregaci\u00F3n vs Composici\u00F3n:</strong> La diferencia clave es el ciclo de vida. En agregaci\u00F3n las partes sobreviven al todo; en composici\u00F3n las partes mueren con el todo.</p>' +
+              '<h4>6. Modelo 4+1 de Kruchten</h4>' +
+              '<p>La arquitectura de un sistema debe describirse desde 5 perspectivas complementarias:</p>' +
+              '<table><thead><tr><th>Vista</th><th>Audiencia</th><th>Diagramas</th></tr></thead><tbody>' +
+              '<tr><td>L\u00F3gica</td><td>Usuarios y analistas</td><td>Clases, Secuencia, Estado</td></tr>' +
+              '<tr><td>Proceso</td><td>Integradores</td><td>Comunicaci\u00F3n, Actividad</td></tr>' +
+              '<tr><td>Desarrollo</td><td>Programadores</td><td>Paquetes, Componentes</td></tr>' +
+              '<tr><td>F\u00EDsica</td><td>Ingenieros de sistemas</td><td>Despliegue</td></tr>' +
+              '<tr><td>+1: Escenarios</td><td>Arquitectos</td><td>Casos de Uso (n\u00FAcleo articulador)</td></tr></tbody></table>' +
+              '<p><strong>Puntos clave:</strong> Ninguna vista sola captura toda la arquitectura. La vista "+1" (Casos de Uso) unifica todo. Encaja con IEEE 1471-2000.</p>' +
+              '<h4>7. Diagramas principales: Clases, Secuencia y M\u00E1quina de Estados</h4>' +
+              '<p><strong>Diagrama de Clases:</strong> Muestra la estructura est\u00E1tica: clases, atributos (visibilidad nombre : tipo), operaciones, relaciones. Es el m\u00E1s utilizado en UML.</p>' +
+              '<p><strong>Diagrama de Secuencia:</strong> Muestra la colaboraci\u00F3n entre objetos a lo largo del tiempo. Dimensi\u00F3n horizontal: objetos con l\u00EDneas de vida. Dimensi\u00F3n vertical: tiempo (mensajes de arriba abajo).</p>' +
+              '<p><strong>M\u00E1quina de Estados:</strong> Muestra los estados por los que pasa un objeto en respuesta a eventos. Elementos: Estado (rect\u00E1ngulo redondeado), Estado inicial (\u25CF), Estado final (\u2299), Transici\u00F3n: evento [condici\u00F3n] / acci\u00F3n.</p>' +
+              '<p><strong>Puntos clave:</strong> UML 2.5 tiene 14 tipos de diagramas. Clases = estructura est\u00E1tica. Secuencia = colaboraci\u00F3n en el tiempo. Estados = ciclo de vida de un objeto.</p>' +
+              '<h4>8. UML y el Proceso Unificado de Desarrollo (PUD)</h4>' +
+              '<p><strong>Caracter\u00EDsticas del PUD:</strong> Dirigido por Casos de Uso, Centrado en arquitectura, Iterativo e incremental.</p>' +
+              '<table><thead><tr><th>Flujo de trabajo</th><th>Diagramas UML</th></tr></thead><tbody>' +
+              '<tr><td>Requisitos</td><td>Casos de Uso, Modelo de Dominio (Clases)</td></tr>' +
+              '<tr><td>An\u00E1lisis</td><td>Diagrama de Colaboraci\u00F3n (Comunicaci\u00F3n)</td></tr>' +
+              '<tr><td>Dise\u00F1o</td><td>Secuencia, Estado, Actividad, Clases (detalle)</td></tr>' +
+              '<tr><td>Implementaci\u00F3n</td><td>Componentes, Paquetes</td></tr>' +
+              '<tr><td>Prueba</td><td>Casos de prueba derivados de los CU</td></tr></tbody></table>' +
+              '<p><strong>Conexi\u00F3n con U2:</strong> Las 4 fases del PUD (Inicio \u2192 Elaboraci\u00F3n \u2192 Construcci\u00F3n \u2192 Transici\u00F3n) corresponden a las actividades de Pressman. Los flujos de trabajo son iterativos: en cada fase, todos los flujos est\u00E1n activos en distinto grado.</p>'
+          }
         ]
       };
 
@@ -784,7 +1052,7 @@
           showLanding();
         } else if (route === 'tpi') {
           showTpi();
-        } else if (route === 'be' || route === 'fe' || route === 'befe') {
+        } else if (route === 'be' || route === 'fe' || route === 'befe' || route === 'msi') {
           showSubject(route);
         } else {
           window.location.hash = '#/';
