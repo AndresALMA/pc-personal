@@ -1,0 +1,85 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FEFEFE
+skinparam dpi 96
+skinparam defaultFontSize 11
+
+title "Árbol de Integración Full-Stack — PROG 3 2026"
+
+' =========================================================
+'  Árbol completo: 6 niveles de integración
+'  Desde las raíces (Backend) hasta el fruto (UX/IA)
+' =========================================================
+
+package "N6: Fruto — UX / IA / SDD" #FFE0E0 {
+  class "SSR / SSG / Edge" as SSR
+  class "IA Agencial + MCP" as IA
+  class "Spec-Driven Dev" as SDD
+}
+
+package "N5: Hojas — Interfaz de Usuario" #FFFFD0 {
+  class "HTML5 Semántico\n+ WCAG 2.2" as HTML
+  class "CSS Box Model\nFlexbox / Grid" as CSS
+  class "Data Binding\n{{ }} [ ] ( ) [(ngModel)]" as DB
+  class "Accesibilidad\nA11y / ARIA" as A11Y
+}
+
+package "N4: Ramas — Angular / Frontend" #D0FFD0 {
+  class "Standalone\nComponents" as SC
+  class "RxJS\nObservables" as RXJS
+  class "HttpClient\nAPI calls" as HTTPCLI
+  class "Router\nLazy Loading" as ROUTER
+  class "Servicios\nDI / Singleton" as DI
+}
+
+package "N3: Tronco — Red / Transporte" #D0FFFF {
+  class "HTTP/2\nMultiplexación" as H2
+  class "HTTP/3\nQUIC / UDP" as H3
+  class "JSON\nFormato de datos" as JSON
+  class "JWT / OAuth 2.1\nSeguridad" as JWT
+}
+
+package "N2: Comunicación — API RESTful" #E0D0FF {
+  class "Spring Boot\n@RestController" as SB
+  class "REST\nGET POST PUT DELETE" as REST
+  class "OpenAPI / Swagger\nDocumentación" as OAPI
+  class "Códigos HTTP\n200 201 400 401 404 500" as HTTP
+}
+
+package "N1: Raíces — Backend / Java" #D0D0FF {
+  class "Java 21\nJVM / Bytecode" as JAVA
+  class "Maven\npom.xml" as MAVEN
+  class "SOLID + GoF\nPatrones" as SOLID
+  class "JUnit / Mockito\nTesting" as TEST
+  class "Microservicios\nGateway" as MS
+}
+
+' ===== Conexiones entre niveles =====
+N1 --> N2 : "Expone servicios vía REST"
+N2 --> N3 : "Serializa en JSON + JWT"
+N3 --> N4 : "Transporta al navegador"
+N4 --> N5 : "Renderiza componentes"
+N5 --> N6 : "Entrega experiencia al usuario"
+
+' Conexiones internas clave
+JAVA --> MAVEN : "gestiona"
+JAVA --> SOLID : "diseña con"
+JAVA --> TEST : "prueba con"
+JAVA --> MS : "escala a"
+SB --> REST : "implementa"
+REST --> OAPI : "documenta"
+REST --> HTTP : "responde con"
+H2 --> H3 : "evoluciona a"
+JSON --> H3 : "viaja por"
+JWT --> H3 : "protege"
+SC --> RXJS : "usa"
+HTTPCLI --> RXJS : "devuelve"
+ROUTER --> SC : "navega entre"
+DI --> SC : "inyecta"
+HTML --> CSS : "estiliza"
+HTML --> A11Y : "hace accesible"
+DB --> HTML : "actualiza"
+SSR --> IA : "potencia"
+IA --> SDD : "guía"
+
+@enduml

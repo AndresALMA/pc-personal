@@ -54,5 +54,29 @@
     "date": "2026-06-18",
     "description": "Observable + Operadores + HttpClient + FormControl/FormGroup/FormArray con flujo del formulario reactivo",
     "subject": "fe"
+  },
+  {
+    "id": "int-arbol",
+    "label": "INT — Árbol de Integración Full-Stack",
+    "file": "diagrama-integrador-arbol.puml",
+    "date": "2026-07-03",
+    "description": "Los 6 niveles del árbol: desde las raíces (Java/Backend) hasta el fruto (UX/IA). Conexiones entre cada capa.",
+    "subject": "integrador"
+  },
+  {
+    "id": "int-flujo",
+    "label": "INT — Flujo de Datos FE ↔ BE",
+    "file": "diagrama-integrador-flujo.puml",
+    "date": "2026-07-03",
+    "description": "Diagrama de secuencia: cómo viaja un request desde el navegador hasta la base de datos y vuelta, con JWT, REST y Angular.",
+    "subject": "integrador"
+  },
+  {
+    "id": "int-stack",
+    "label": "INT — Stack Tecnológico Completo",
+    "file": "diagrama-integrador-stack.puml",
+    "date": "2026-07-03",
+    "description": "Stack completo de la materia organizado por capas: Java, Spring Boot, HTTP/3, Angular, HTML/CSS e IA.",
+    "subject": "integrador"
   }
 ]

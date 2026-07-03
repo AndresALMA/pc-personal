@@ -1,0 +1,68 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FEFEFE
+skinparam dpi 96
+skinparam defaultFontSize 11
+
+title "Stack Tecnológico — Programación III 2026"
+
+' =========================================================
+'  Stack tecnológico completo de la materia
+'  Organizado por capas del árbol de integración
+' =========================================================
+
+package "N6: UX / IA" as UX #FFE0E0 {
+  card "IA Agencial" as IA
+  card "MCP Protocol" as MCP
+  card "SSR / SSG / Edge" as REND
+}
+
+package "N5: UI" as UI #FFFFD0 {
+  card "HTML5 Semántico" as H5
+  card "CSS3 + Flexbox/Grid" as C3
+  card "Accesibilidad WCAG" as A11Y
+}
+
+package "N4: Angular" as NG #D0FFD0 {
+  card "Standalone Components" as SA
+  card "RxJS + Observables" as RX
+  card "HttpClient" as HC
+  card "Router + Lazy Loading" as RT
+}
+
+package "N3: Transporte" as TR #D0FFFF {
+  card "HTTP/2 y HTTP/3" as H3
+  card "QUIC / TLS 1.3" as TLS
+  card "JSON / JWT" as JWT
+}
+
+package "N2: API REST" as API #E0D0FF {
+  card "Spring Boot" as SB
+  card "RESTful Endpoints" as REST
+  card "OpenAPI / Swagger" as SW
+}
+
+package "N1: Backend" as BE #D0D0FF {
+  card "Java 21 (JVM)" as J21
+  card "Maven (pom.xml)" as MVN
+  card "SOLID + GoF" as SOLID
+  card "JUnit 5 + Mockito" as TEST
+}
+
+' Flechas de comunicación
+J21 --> MVN : "orquesta"
+J21 --> SOLID : "diseña"
+J21 --> TEST : "prueba"
+SB --> REST : "expone"
+REST --> SW : "documenta"
+H3 --> TLS : "cifra"
+H3 --> JWT : "autentica"
+SA --> RX : "reactivo"
+SA --> HC : "consume API"
+SA --> RT : "navega"
+H5 --> C3 : "estiliza"
+H5 --> A11Y : "incluye"
+IA --> MCP : "conecta"
+REND --> IA : "distribuye"
+
+@enduml
