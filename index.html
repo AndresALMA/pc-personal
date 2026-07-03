@@ -714,6 +714,13 @@
           desc: 'Modelado de Sistemas de Informaci\u00F3n — SI, Ingenier\u00EDa de Software, Requerimientos y UML.',
           topics: ['Sistema de Informaci\u00F3n', 'Ingenier\u00EDa de Software', 'Requerimientos', 'UML — Lenguaje Unificado de Modelado'],
           color: 'indigo'
+        },
+        integrador: {
+          title: 'Integrador',
+          icon: '\uD83C\uDF33',
+          desc: '\u00C1rbol de Integraci\u00F3n Full-Stack 2026 — desde las ra\u00EDces del backend hasta el fruto de la IA.',
+          topics: ['Las Ra\u00EDces (Backend)', 'API RESTful', 'Protocolos y Transporte', 'N\u00FAcleo de Angular', 'Interfaz de Usuario', 'UX e IA'],
+          color: 'emerald'
         }
       };
 
@@ -1021,6 +1028,74 @@
               '<tr><td>Prueba</td><td>Casos de prueba derivados de los CU</td></tr></tbody></table>' +
               '<p><strong>Conexi\u00F3n con U2:</strong> Las 4 fases del PUD (Inicio \u2192 Elaboraci\u00F3n \u2192 Construcci\u00F3n \u2192 Transici\u00F3n) corresponden a las actividades de Pressman. Los flujos de trabajo son iterativos: en cada fase, todos los flujos est\u00E1n activos en distinto grado.</p>'
           }
+        ],
+        integrador: [
+          {
+            topic: 'Nivel 1: Las Ra\u00EDces (Backend)',
+            text: '<p><strong>Hilo conductor:</strong> Este nivel representa la base del sistema, donde todo se sostiene. Ac\u00E1 vive la l\u00F3gica de negocio, las reglas de dominio y la gesti\u00F3n de datos.</p>' +
+              '<h4>Lenguaje y plataforma</h4>' +
+              '<p>El lenguaje es <strong>Java</strong>, ejecutado en la <strong>JVM</strong> (Java Virtual Machine). El c\u00F3digo fuente se compila a <strong>bytecode</strong> que la JVM interpreta, garantizando portabilidad entre sistemas operativos (Write Once, Run Anywhere).</p>' +
+              '<h4>Gesti\u00F3n de dependencias</h4>' +
+              '<p>Se utiliza <strong>Maven</strong> como herramienta de gesti\u00F3n y construcci\u00F3n. El archivo <strong>pom.xml</strong> orquesta las dependencias, plugins y perfiles del proyecto. Alternativa moderna: Gradle.</p>' +
+              '<h4>Calidad y principios de dise\u00F1o</h4>' +
+              '<p>Se aplican los principios <strong>SOLID</strong>: <strong>S</strong> (Responsabilidad \u00DAnica), <strong>O</strong> (Abierto/Cerrado), <strong>L</strong> (Sustituci\u00F3n de Liskov), <strong>I</strong> (Segregaci\u00F3n de Interfaces), <strong>D</strong> (Inversi\u00F3n de Dependencias).</p>' +
+              '<p>Tambi\u00E9n se emplean <strong>Patrones GoF</strong> como <strong>Singleton</strong> (una \u00FAnica instancia global, ej. configuraci\u00F3n) y <strong>Strategy</strong> (algoritmos intercambiables, ej. distintos m\u00E9todos de pago).</p>' +
+              '<h4>Robustez mediante tests</h4>' +
+              '<p>Las pruebas unitarias se escriben con <strong>JUnit 5</strong> y se a\u00edslan dependencias con <strong>Mockito</strong>. Toda clase debe tener su test asociado.</p>'
+          },
+          {
+            topic: 'Nivel 2: El Punto de Comunicaci\u00F3n (API RESTful)',
+            text: '<p><strong>Hilo conductor:</strong> Este nivel es la frontera entre el backend (ra\u00EDces) y el frontend (ramas). Define el contrato de comunicaci\u00F3n que ambas partes deben respetar.</p>' +
+              '<h4>Framework</h4>' +
+              '<p>Se usa <strong>Spring Boot</strong> con anotaciones como <strong>@RestController</strong> para exponer endpoints HTTP. Spring Boot simplifica la configuraci\u00F3n con auto-configuration y starter dependencies.</p>' +
+              '<h4>Estilo arquitect\u00F3nico</h4>' +
+              '<p>Se sigue el estilo <strong>REST</strong> (Representational State Transfer): los endpoints se dise\u00F1an como <strong>recursos</strong> (sustantivos en plural, ej. <code>/api/usuarios</code>) y las acciones se expresan con los <strong>verbos HTTP</strong> est\u00E1ndar: GET (obtener), POST (crear), PUT (reemplazar), PATCH (modificar parcialmente), DELETE (eliminar).</p>' +
+              '<h4>Documentaci\u00F3n del contrato</h4>' +
+              '<p>Se utiliza <strong>OpenAPI / Swagger</strong> para generar documentaci\u00F3n interactiva del API. Esto permite que el frontend conozca los endpoints, formatos y tipos de respuesta sin necesidad de leer c\u00F3digo del backend.</p>' +
+              '<p><strong>Conexi\u00F3n con Nivel 1:</strong> Los servicios Spring Boot implementan la l\u00F3gica de negocio (N1) y la exponen v\u00EDa REST (N2).</p>'
+          },
+          {
+            topic: 'Nivel 3: El Tronco (Protocolos y Transporte)',
+            text: '<p><strong>Hilo conductor:</strong> Los datos viajan desde el servidor hasta el navegador. Este nivel describe el formato, los protocolos y la seguridad del transporte.</p>' +
+              '<h4>Formato de datos</h4>' +
+              '<p>El formato est\u00E1ndar es <strong>JSON</strong> (JavaScript Object Notation): liviano, legible por humanos y f\u00E1cil de procesar desde cualquier lenguaje. Alternativas: XML (menos usado hoy), Protocol Buffers (alto rendimiento).</p>' +
+              '<h4>Evoluci\u00F3n de protocolos</h4>' +
+              '<p>La comunicaci\u00F3n evolucion\u00F3 desde <strong>HTTP/1.1</strong> (conexiones secuenciales) hasta <strong>HTTP/2</strong> (multiplexaci\u00F3n de streams) y <strong>HTTP/3</strong> basado en <strong>QUIC</strong> sobre <strong>UDP</strong>, que reduce la latencia de conexi\u00F3n dr\u00E1sticamente.</p>' +
+              '<h4>Seguridad</h4>' +
+              '<p>La autenticaci\u00F3n se maneja con <strong>OAuth 2.1</strong> (protocolo de autorizaci\u00F3n) y los tokens <strong>JWT</strong> (JSON Web Tokens) firmados en Base64. El JWT viaja en el header <code>Authorization: Bearer &lt;token&gt;</code> en cada request.</p>' +
+              '<p><strong>Conexi\u00F3n con Nivel 2:</strong> Los endpoints REST (N2) se sirven sobre HTTP/3 (N3) y requieren autenticaci\u00F3n JWT (N3) para operaciones seguras.</p>'
+          },
+          {
+            topic: 'Nivel 4: Las Ramas (N\u00FAcleo de Angular)',
+            text: '<p><strong>Hilo conductor:</strong> Angular es el framework del lado del cliente. Toma los datos que llegan del backend y los transforma en una experiencia interactiva.</p>' +
+              '<h4>Arquitectura SPA</h4>' +
+              '<p>Angular construye <strong>SPAs (Single Page Applications)</strong> que cargan una \u00FAnica p\u00E1gina HTML y actualizan din\u00E1micamente su contenido sin recargar la p\u00E1gina completa. Esto mejora la fluidez y la experiencia de usuario.</p>' +
+              '<h4>Componentes Standalone</h4>' +
+              '<p>Desde Angular 14+ se recomiendan los <strong>Standalone Components</strong>: componentes aut\u00F3nomos que no requieren declaraci\u00F3n en m\u00F3dulos (<code>NgModule</code>). Cada componente importa directamente sus dependencias y puede cargarse con lazy loading de forma nativa.</p>' +
+              '<h4>Manejo de asincron\u00EDa</h4>' +
+              '<p>Angular maneja datos as\u00EDncronos mediante <strong>Observables (RxJS)</strong>. El servicio <strong>HttpClient</strong> devuelve Observables que requieren <code>.subscribe()</code> para ejecutarse. Los operadores como <code>map</code>, <code>filter</code>, <code>switchMap</code> transforman los flujos de datos.</p>' +
+              '<p><strong>Conexi\u00F3n con Nivel 3:</strong> HttpClient (N4) consume los endpoints REST (N2) que viajan por HTTP/3 (N3) con JWT (N3).</p>'
+          },
+          {
+            topic: 'Nivel 5: Las Hojas (Interfaz de Usuario - UI)',
+            text: '<p><strong>Hilo conductor:</strong> La UI es lo que el usuario ve y toca. Este nivel cubre el marcado, el dise\u00F1o visual y la reactividad de la interfaz.</p>' +
+              '<h4>Estructura HTML5 sem\u00E1ntica</h4>' +
+              '<p>Se usa <strong>HTML5 Sem\u00E1ntico</strong> con etiquetas como <code>&lt;header&gt;</code>, <code>&lt;main&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;section&gt;</code>, <code>&lt;article&gt;</code> y <code>&lt;footer&gt;</code>. Esto mejora el <strong>SEO</strong> y la <strong>accesibilidad (A11y)</strong> bajo el est\u00E1ndar <strong>WCAG 2.2</strong>.</p>' +
+              '<h4>Modelo de caja y layouts</h4>' +
+              '<p>El dise\u00F1o se basa en el <strong>CSS Box Model</strong> (<code>box-sizing: border-box</code> recomendado). Los layouts modernos usan <strong>Flexbox</strong> (distribuci\u00F3n unidimensional) y <strong>CSS Grid</strong> (distribuci\u00F3n bidimensional).</p>' +
+              '<h4>Reactividad vista-modelo</h4>' +
+              '<p>Angular sincroniza la vista con el modelo mediante <strong>Data Binding</strong>: <strong>Interpolaci\u00F3n</strong> <code>{{ valor }}</code>, <strong>Property Binding</strong> <code>[propiedad]="valor"</code>, <strong>Event Binding</strong> <code>(evento)="handler()"</code> y <strong>Two-Way Binding</strong> <code>[(ngModel)]="propiedad"</code>.</p>' +
+              '<p><strong>Conexi\u00F3n con Nivel 4:</strong> Los componentes Angular (N4) renderizan templates HTML (N5) que se actualizan reactivamente cuando los Observables (N4) emiten nuevos datos.</p>'
+          },
+          {
+            topic: 'Nivel 6: El Fruto (UX e IA)',
+            text: '<p><strong>Hilo conductor:</strong> El nivel m\u00E1s alto del \u00E1rbol: la experiencia del usuario final y la integraci\u00F3n de inteligencia artificial para potenciar la aplicaci\u00F3n.</p>' +
+              '<h4>Estrategias de renderizado</h4>' +
+              '<p>Las aplicaciones modernas combinan <strong>SSR (Server-Side Rendering)</strong> para mejorar el SEO y la primera carga, y <strong>SSG (Static Site Generation)</strong> para velocidad en contenido est\u00E1tico. El proceso de <strong>hidrataci\u00F3n</strong> convierte HTML est\u00E1tico en una SPA interactiva en el cliente.</p>' +
+              '<h4>IA Agencial y MCP</h4>' +
+              '<p>La <strong>IA Agencial (Agentic AI)</strong> integra modelos de lenguaje directamente en la aplicaci\u00F3n para tareas como res\u00FAmenes, recomendaciones o asistentes virtuales. El protocolo <strong>MCP (Model Context Protocol)</strong> conecta los modelos con herramientas y recursos del sistema de forma segura y estandarizada.</p>' +
+              '<p><strong>Conexi\u00F3n con niveles anteriores:</strong> El \u00e1rbol completo converge ac\u00E1 — los datos del backend (N1), servidos por la API (N2), transportados con seguridad (N3), procesados por Angular (N4), renderizados en la UI (N5), y potenciados por IA (N6).</p>'
+          }
         ]
       };
 
@@ -1052,7 +1127,7 @@
           showLanding();
         } else if (route === 'tpi') {
           showTpi();
-        } else if (route === 'be' || route === 'fe' || route === 'befe' || route === 'msi') {
+        } else if (route === 'be' || route === 'fe' || route === 'befe' || route === 'msi' || route === 'integrador') {
           showSubject(route);
         } else {
           window.location.hash = '#/';
