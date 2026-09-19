@@ -170,6 +170,10 @@
       .info-title-msi { color: #4338ca; }
       .info-bullet-msi { color: #6366f1; }
 
+      .info-card-gds { background: #fff1f2; border-color: #fecdd3; }
+      .info-title-gds { color: #be123c; }
+      .info-bullet-gds { color: #f43f5e; }
+
       /* ===== TPI Fullscreen ===== */
       .view-tpi-fullscreen {
         position: fixed; inset: 0; z-index: 40;
@@ -487,6 +491,19 @@
                 <li class="info-item"><span class="info-bullet info-bullet-msi">&bull;</span> <span>PUD &mdash; Proceso Unificado de Desarrollo</span></li>
               </ul>
             </div>
+
+            <div class="info-card info-card-gds">
+              <h3 class="info-title info-title-gds">
+                <span class="info-icon">&#128202;</span> GDS
+              </h3>
+              <ul class="info-list">
+                <li class="info-item"><span class="info-bullet info-bullet-gds">&bull;</span> <span>Proyectos &mdash; Definici&oacute;n, caracter&iacute;sticas y ciclo de vida</span></li>
+                <li class="info-item"><span class="info-bullet info-bullet-gds">&bull;</span> <span>PMBOK&reg; &mdash; Grupos de procesos y &aacute;reas de conocimiento</span></li>
+                <li class="info-item"><span class="info-bullet info-bullet-gds">&bull;</span> <span>Alcance, roles, matriz RACI y requisitos</span></li>
+                <li class="info-item"><span class="info-bullet info-bullet-gds">&bull;</span> <span>Estimaci&oacute;n de recursos y costos &mdash; EVM</span></li>
+                <li class="info-item"><span class="info-bullet info-bullet-gds">&bull;</span> <span>Tiempos &mdash; PERT, CPM y triple restricci&oacute;n</span></li>
+              </ul>
+            </div>
           </div>
         </section>
 
@@ -738,6 +755,13 @@
           desc: 'Modelado de Sistemas de Informaci\u00F3n — SI, Ingenier\u00EDa de Software, Requerimientos y UML.',
           topics: ['Sistema de Informaci\u00F3n', 'Ingenier\u00EDa de Software', 'Requerimientos', 'UML — Lenguaje Unificado de Modelado'],
           color: 'indigo'
+        },
+        gds: {
+          title: 'Gesti\u00F3n y desarrollo de software',
+          icon: '\uD83D\uDCCA',
+          desc: 'Gesti\u00F3n de proyectos de software: proyecto, PMBOK\u00AE, alcance, tiempos, recursos, costos y valor ganado.',
+          topics: ['Proyecto y gesti\u00F3n de proyectos', 'Gu\u00EDa PMBOK\u00AE', 'Alcance, roles y requisitos', 'Estimaci\u00F3n de recursos y costos', 'Tiempos: PERT, CPM y EVM'],
+          color: 'rose'
         },
         integrador: {
           title: 'Integrador',
@@ -1053,6 +1077,326 @@
               '<p><strong>Conexi\u00F3n con U2:</strong> Las 4 fases del PUD (Inicio \u2192 Elaboraci\u00F3n \u2192 Construcci\u00F3n \u2192 Transici\u00F3n) corresponden a las actividades de Pressman. Los flujos de trabajo son iterativos: en cada fase, todos los flujos est\u00E1n activos en distinto grado.</p>'
           }
         ],
+        gds: [
+          {
+            topic: 'Unidad 1 — Introducci\u00F3n a la gesti\u00F3n de proyectos de software',
+            text: '<p><strong>Hilo conductor:</strong> En esta unidad se brindan las nociones fundamentales para comprender qu\u00E9 es un proyecto, cu\u00E1les son sus caracter\u00EDsticas, qu\u00E9 implica gestionarlo y c\u00F3mo se aplica al desarrollo de software. Tambi\u00E9n se introduce el enfoque del <strong>PMBOK\u00AE (Project Management Body of Knowledge)</strong>, uno de los marcos m\u00E1s utilizados a nivel internacional para la gesti\u00F3n de proyectos.</p>' +
+              '<h4>1. \u00BFPor qu\u00E9 es importante la gesti\u00F3n?</h4>' +
+              '<p>El desarrollo de software no se limita a la programaci\u00F3n: las organizaciones demandan profesionales capaces de comprender el ciclo completo de vida de un proyecto, desde la concepci\u00F3n y la planificaci\u00F3n hasta la entrega y el mantenimiento, integrando aspectos t\u00E9cnicos y econ\u00F3micos. La formaci\u00F3n en gesti\u00F3n permite:</p>' +
+              '<ol><li><strong>Comprender la factibilidad econ\u00F3mica:</strong> evaluar si una soluci\u00F3n es viable no solo desde lo t\u00E9cnico, sino tambi\u00E9n desde lo financiero (costos, recursos y plazos).</li>' +
+              '<li><strong>Planificar y organizar el trabajo:</strong> aplicar herramientas y metodolog\u00EDas reconocidas, como las del PMBOK\u00AE, para estructurar tareas, gestionar tiempos y optimizar recursos.</li>' +
+              '<li><strong>Coordinar equipos multidisciplinarios:</strong> identificar y gestionar las expectativas de los distintos actores (stakeholders) con una comunicaci\u00F3n clara y efectiva.</li>' +
+              '<li><strong>Anticipar riesgos y tomar decisiones informadas:</strong> aplicar t\u00E9cnicas de an\u00E1lisis y control para reducir la probabilidad de problemas cr\u00EDticos.</li>' +
+              '<li><strong>Integrar visi\u00F3n de negocio y tecnolog\u00EDa:</strong> entender el software como una inversi\u00F3n estrat\u00E9gica que debe equilibrar calidad, costo y tiempo.</li></ol>' +
+              '<p>En el mercado laboral, un programador que domina la gesti\u00F3n de proyectos adquiere una ventaja competitiva: puede participar en decisiones estrat\u00E9gicas, estimaci\u00F3n de costos y evaluaci\u00F3n del retorno de inversi\u00F3n (ROI).</p>' +
+              '<h4>2. \u00BFQu\u00E9 es un proyecto?</h4>' +
+              '<p>Un <strong>proyecto</strong> es un esfuerzo <strong>temporal</strong> que se lleva a cabo para crear un <strong>producto, servicio o resultado \u00FAnico</strong>. La temporalidad implica que tiene un principio y un final definidos: se alcanza el final cuando se logran los objetivos, cuando estos no se cumplir\u00E1n o ya no se pueden cumplir, o cuando desaparece la necesidad que dio origen al proyecto. Que sea temporal no significa que la duraci\u00F3n deba ser corta: la mayor\u00EDa de los proyectos se emprenden para crear un resultado duradero.</p>' +
+              '<p><strong>Caracter\u00EDsticas que todo proyecto tiene:</strong></p>' +
+              '<table><thead><tr><th>Caracter\u00EDstica</th><th>Descripci\u00F3n</th></tr></thead><tbody>' +
+              '<tr><td>Temporalidad</td><td>Tiene fecha de inicio y de fin definidas</td></tr>' +
+              '<tr><td>Unicidad</td><td>El resultado es \u00FAnico, aunque pueda haber proyectos similares</td></tr>' +
+              '<tr><td>Objetivos claros</td><td>Se establecen metas medibles y alcanzables</td></tr>' +
+              '<tr><td>Recursos limitados</td><td>Humanos, financieros y tecnol\u00F3gicos</td></tr>' +
+              '<tr><td>Riesgo e incertidumbre</td><td>Siempre hay factores internos o externos que pueden afectar el proyecto</td></tr></tbody></table>' +
+              '<p>Un proyecto puede generar un <strong>producto</strong> (componente de otro elemento, mejora o elemento final), un <strong>servicio</strong> o la capacidad de realizar un servicio, una <strong>mejora de l\u00EDneas de productos o servicios</strong> existentes o un <strong>resultado</strong> como una conclusi\u00F3n o documento. Ejemplos: desarrollar un nuevo producto, implementar un cambio organizacional, desarrollar o adquirir un sistema de informaci\u00F3n (hardware o software) o construir una edificaci\u00F3n o infraestructura.</p>' +
+              '<h4>3. \u00BFQu\u00E9 es la gesti\u00F3n de proyectos?</h4>' +
+              '<p>La <strong>gesti\u00F3n de proyectos</strong> es la aplicaci\u00F3n de conocimientos, habilidades, herramientas y t\u00E9cnicas a las actividades del proyecto para cumplir con sus requisitos. Dirigir un proyecto incluye, entre otros aspectos:</p>' +
+              '<ul><li>Identificar requisitos.</li>' +
+              '<li>Abordar las necesidades, inquietudes y expectativas de los interesados en la planificaci\u00F3n y la ejecuci\u00F3n.</li>' +
+              '<li>Establecer, mantener y realizar comunicaciones activas, eficaces y de naturaleza colaborativa entre los interesados.</li>' +
+              '<li>Gestionar a los interesados para cumplir los requisitos y generar los entregables del proyecto.</li>' +
+              '<li><strong>Equilibrar las restricciones contrapuestas del proyecto.</strong></li></ul>' +
+              '<p><strong>Las restricciones del proyecto:</strong> alcance, calidad, cronograma, presupuesto, recursos y riesgos. La relaci\u00F3n entre estos factores es tal que, si uno cambia, es probable que al menos otro se vea afectado: si se acorta el cronograma, normalmente debe aumentar el presupuesto para a\u00F1adir recursos y completar el mismo trabajo en menos tiempo; si no se puede aumentar el presupuesto, se puede reducir el alcance o los objetivos de calidad. El equipo debe ser capaz de evaluar la situaci\u00F3n, equilibrar las demandas y mantener una comunicaci\u00F3n proactiva con los interesados.</p>' +
+              '<h4>4. Interesados del proyecto (stakeholders)</h4>' +
+              '<p>Un <strong>interesado</strong> es un individuo, grupo u organizaci\u00F3n que puede afectar, verse afectado o percibirse a s\u00ED mismo como afectado por una decisi\u00F3n, actividad o resultado del proyecto. Los interesados pueden tener expectativas contrapuestas, por lo que la <strong>gobernabilidad del proyecto</strong> (la alineaci\u00F3n del proyecto con las necesidades u objetivos de los interesados) resulta fundamental para el \u00E9xito. Algunos interesados t\u00EDpicos:</p>' +
+              '<ul><li>Cliente / usuario.</li><li>Patrocinador.</li><li>Director / comisi\u00F3n de revisi\u00F3n de la cartera de proyectos.</li><li>Director del programa de proyectos.</li><li>Oficina de gesti\u00F3n de proyectos.</li><li>Equipo del proyecto.</li><li>Gerentes funcionales.</li><li>Gerentes de operaciones.</li><li>Vendedores / socios de negocio.</li></ul>' +
+              '<p>El <strong>director del proyecto</strong> es la persona asignada por la organizaci\u00F3n ejecutora para liderar al equipo responsable de alcanzar los objetivos del proyecto.</p>' +
+              '<h4>5. Ciclo de vida del proyecto</h4>' +
+              '<p>El <strong>ciclo de vida</strong> es la serie de fases por las que atraviesa un proyecto desde su inicio hasta su cierre. Las fases son generalmente secuenciales, acotadas en el tiempo y con un inicio y un final o punto de control, y proporcionan el marco de referencia b\u00E1sico para dirigir el proyecto. Todos los proyectos pueden configurarse dentro de esta estructura gen\u00E9rica:</p>' +
+              '<table><thead><tr><th>Fase</th><th>Qu\u00E9 se hace</th></tr></thead><tbody>' +
+              '<tr><td>1. Inicio</td><td>Definici\u00F3n del proyecto, identificaci\u00F3n de interesados, objetivos y viabilidad inicial</td></tr>' +
+              '<tr><td>2. Planificaci\u00F3n</td><td>Desarrollo del plan de proyecto, definici\u00F3n de alcance, cronograma, presupuesto y recursos</td></tr>' +
+              '<tr><td>3. Ejecuci\u00F3n</td><td>Realizaci\u00F3n del trabajo planificado, coordinaci\u00F3n de equipos y recursos</td></tr>' +
+              '<tr><td>4. Monitoreo y control</td><td>Seguimiento del progreso, control de cambios, medici\u00F3n de desempe\u00F1o, gesti\u00F3n de riesgos y costos</td></tr>' +
+              '<tr><td>5. Cierre</td><td>Entrega del producto final, liberaci\u00F3n de recursos, evaluaci\u00F3n de resultados y lecciones aprendidas</td></tr></tbody></table>' +
+              '<p>Los enfoques var\u00EDan desde <strong>predictivos</strong> (el producto y los entregables se definen al comienzo del proyecto y los cambios de alcance se gestionan con cuidado) hasta <strong>adaptativos</strong> (el producto se desarrolla tras m\u00FAltiples iteraciones y el alcance detallado de cada iteraci\u00F3n se define al inicio de la misma). En proyectos de software, los ciclos pueden adaptarse a metodolog\u00EDas \u00E1giles (sprints, iteraciones) manteniendo los principios de planificaci\u00F3n, ejecuci\u00F3n y control.</p>' +
+              '<h4>6. Herramientas para la gesti\u00F3n</h4>' +
+              '<p>Las herramientas para la gesti\u00F3n del desarrollo de software son aplicaciones, plataformas o metodolog\u00EDas que facilitan la planificaci\u00F3n, organizaci\u00F3n, seguimiento y control de las actividades, recursos y costos involucrados en un proyecto de software. Su objetivo es mejorar la eficiencia, la colaboraci\u00F3n y la trazabilidad en todas las fases del ciclo de vida.</p>' +
+              '<table><thead><tr><th>Categor\u00EDa</th><th>Para qu\u00E9 sirve</th><th>Ejemplos</th></tr></thead><tbody>' +
+              '<tr><td>Gesti\u00F3n de proyectos</td><td>Planificar tareas, asignar recursos, definir cronogramas y hacer seguimiento del progreso</td><td>Jira, Trello, Asana, Microsoft Project, Redmine</td></tr>' +
+              '<tr><td>Control de versiones</td><td>Facilitar la colaboraci\u00F3n en c\u00F3digo fuente y el manejo de cambios</td><td>Git, GitHub, GitLab, Bitbucket</td></tr>' +
+              '<tr><td>Integraci\u00F3n y entrega continua (CI/CD)</td><td>Automatizar pruebas, compilaciones y despliegues</td><td>Jenkins, GitHub Actions, GitLab CI/CD, CircleCI</td></tr>' +
+              '<tr><td>Documentaci\u00F3n y comunicaci\u00F3n</td><td>Favorecer la coordinaci\u00F3n y la documentaci\u00F3n centralizada</td><td>Confluence, Notion, Google Workspace, Slack</td></tr>' +
+              '<tr><td>Estimaci\u00F3n y seguimiento de costos</td><td>Calcular costos, controlar el presupuesto y analizar el valor ganado</td><td>MS Project, Planview, Smartsheet, Cost Tracker for Jira</td></tr>' +
+              '<tr><td>Gesti\u00F3n \u00E1gil</td><td>Soportar metodolog\u00EDas como Scrum y Kanban con tableros, sprints y m\u00E9tricas</td><td>Jira Software, ClickUp</td></tr></tbody></table>' +
+              '<p><strong>Caracter\u00EDsticas clave:</strong> colaboraci\u00F3n en tiempo real entre miembros del equipo; integraci\u00F3n con otras herramientas de desarrollo; seguimiento de m\u00E9tricas de rendimiento y productividad; escalabilidad para proyectos peque\u00F1os o grandes; accesibilidad desde m\u00FAltiples dispositivos y ubicaciones.</p>' +
+              '<h4>7. \u00BFQu\u00E9 es la Gu\u00EDa PMBOK\u00AE?</h4>' +
+              '<p>La <strong>Gu\u00EDa del PMBOK\u00AE (Project Management Body of Knowledge)</strong> es una publicaci\u00F3n del <strong>Project Management Institute (PMI)</strong> que recopila las buenas pr\u00E1cticas generalmente aceptadas para la gesti\u00F3n de proyectos. Su objetivo es proporcionar un marco estandarizado para planificar, ejecutar, controlar y cerrar proyectos de forma eficaz. La 5.\u00AA edici\u00F3n organiza el contenido en tres grandes partes:</p>' +
+              '<ul><li><strong>Primera parte \u2014 Introducci\u00F3n y fundamentos:</strong> prop\u00F3sito de la gu\u00EDa, qu\u00E9 es un proyecto y qu\u00E9 es la direcci\u00F3n de proyectos; el entorno en el que operan los proyectos (factores ambientales de la empresa, activos de los procesos de la organizaci\u00F3n, influencia de la estructura organizacional); el rol del director de proyecto (competencias t\u00E9cnicas, de liderazgo y estrat\u00E9gicas).</li>' +
+              '<li><strong>Segunda parte \u2014 Normas para la direcci\u00F3n de proyectos:</strong> la parte central de la gu\u00EDa: <strong>5 grupos de procesos, 10 \u00E1reas de conocimiento y 47 procesos</strong>.</li>' +
+              '<li><strong>Tercera parte \u2014 Anexos y material de referencia:</strong> mapeo de los procesos entre grupos y \u00E1reas, cambios respecto de la edici\u00F3n anterior, habilidades interpersonales para el director de proyecto y glosario.</li></ul>' +
+              '<p><strong>Los 5 grupos de procesos:</strong> Inicio, Planificaci\u00F3n, Ejecuci\u00F3n, Monitoreo y Control, Cierre.</p>' +
+              '<p><strong>Las 10 \u00E1reas de conocimiento:</strong></p>' +
+              '<ol><li>Gesti\u00F3n de la Integraci\u00F3n del Proyecto</li><li>Gesti\u00F3n del Alcance del Proyecto</li><li>Gesti\u00F3n del Tiempo del Proyecto</li><li>Gesti\u00F3n de los Costos del Proyecto</li><li>Gesti\u00F3n de la Calidad del Proyecto</li><li>Gesti\u00F3n de los Recursos Humanos del Proyecto</li><li>Gesti\u00F3n de las Comunicaciones del Proyecto</li><li>Gesti\u00F3n de los Riesgos del Proyecto</li><li>Gesti\u00F3n de las Adquisiciones del Proyecto</li><li>Gesti\u00F3n de los Interesados del Proyecto</li></ol>' +
+              '<p>Cada \u00E1rea de conocimiento describe su prop\u00F3sito y alcance, los procesos asociados (con entradas, herramientas/t\u00E9cnicas y salidas) y sus interacciones con otras \u00E1reas.</p>' +
+              '<h4>8. Ejemplo aplicado: Sistema de Gesti\u00F3n de Inventario para PyMES</h4>' +
+              '<p><strong>Objetivo:</strong> desarrollar e implementar un sistema de gesti\u00F3n de inventario en la nube para peque\u00F1as y medianas empresas, que permita controlar el stock en tiempo real, generar reportes autom\u00E1ticos y optimizar la reposici\u00F3n de productos.</p>' +
+              '<p><strong>Alcances:</strong> registrar entradas y salidas de productos; controlar el stock en tiempo real; alertas autom\u00E1ticas por bajo inventario; reportes de ventas y rotaci\u00F3n de productos; acceso multiusuario con diferentes niveles de permisos.</p>' +
+              '<p><strong>Caracter\u00EDsticas:</strong> temporalidad (inicio el 1 de marzo, finalizaci\u00F3n estimada el 30 de junio); objetivo definido (entregar un sistema funcional y probado); restricciones (presupuesto m\u00E1ximo de USD 18.000, plazo de 4 meses, equipo de 4 personas); resultados \u00FAnicos (soluci\u00F3n personalizada y adaptada al cliente). Tipo de proyecto: por objetivo, desarrollo de software; por alcance, proyecto llave en mano (desde el an\u00E1lisis hasta la puesta en producci\u00F3n).</p>' +
+              '<p><strong>Ciclo de vida aplicado:</strong> Inicio (reuni\u00F3n inicial para relevar requerimientos y definici\u00F3n de alcance, presupuesto y cronograma) \u2192 Planificaci\u00F3n (plan de trabajo con tareas, responsables y fechas; selecci\u00F3n de herramientas; estimaci\u00F3n detallada de costos) \u2192 Ejecuci\u00F3n (desarrollo en m\u00F3dulos: inventario, reportes, usuarios, alertas; integraci\u00F3n con sistemas de facturaci\u00F3n) \u2192 Monitoreo y control (revisi\u00F3n semanal de avances, control de calidad y pruebas unitarias, ajuste de plazos) \u2192 Cierre (entrega final y capacitaci\u00F3n a usuarios, documentaci\u00F3n t\u00E9cnica y manual de uso, firma del acta de aceptaci\u00F3n).</p>' +
+              '<p><strong>Stakeholders:</strong> cliente (due\u00F1o de la PyME, solicitante y usuario final), equipo de desarrollo (programadores, dise\u00F1ador UX/UI, tester), proveedor de hosting (encargado del servidor en la nube) y usuarios internos (empleados que operar\u00E1n el sistema).</p>'
+          },
+          {
+            topic: 'Unidad 2 — Gesti\u00F3n de la integraci\u00F3n y roles del equipo',
+            text: '<p><strong>Hilo conductor:</strong> La gesti\u00F3n de la integraci\u00F3n coordina todos los elementos del proyecto (alcance, tiempo, costo, calidad, recursos, riesgos, adquisiciones y comunicaciones) para que funcionen como un sistema \u00FAnico y coherente. Esta secci\u00F3n recorre los procesos de integraci\u00F3n y los roles t\u00EDpicos de un equipo de software, junto con la matriz RACI para asignar responsabilidades.</p>' +
+              '<h4>1. Gesti\u00F3n de la integraci\u00F3n del proyecto</h4>' +
+              '<p>Incluye los procesos y actividades necesarios para identificar, definir, combinar, unificar y coordinar los diversos procesos y actividades de direcci\u00F3n del proyecto. Implica tomar decisiones sobre la asignaci\u00F3n de recursos, equilibrar objetivos y alternativas contrapuestas y manejar las interdependencias entre las \u00E1reas de conocimiento. Sus procesos principales son:</p>' +
+              '<table><thead><tr><th>Proceso</th><th>Qu\u00E9 hace</th></tr></thead><tbody>' +
+              '<tr><td>1. Desarrollar el acta de constituci\u00F3n del proyecto</td><td>Desarrollar un documento que autoriza formalmente la existencia del proyecto y confiere al director la autoridad para asignar los recursos de la organizaci\u00F3n</td></tr>' +
+              '<tr><td>2. Desarrollar el plan para la direcci\u00F3n del proyecto</td><td>Definir, preparar y coordinar todos los planes secundarios e incorporarlos en un plan integral para la direcci\u00F3n del proyecto</td></tr>' +
+              '<tr><td>3. Dirigir y gestionar el trabajo del proyecto</td><td>Liderar y llevar a cabo el trabajo definido en el plan, e implementar los cambios aprobados para alcanzar los objetivos</td></tr>' +
+              '<tr><td>4. Monitorear y controlar el trabajo del proyecto</td><td>Dar seguimiento, revisar e informar del avance del proyecto respecto de los objetivos de desempe\u00F1o definidos en el plan</td></tr>' +
+              '<tr><td>5. Realizar el control integrado de cambios</td><td>Analizar todas las solicitudes de cambio; aprobar y gestionar cambios a entregables, documentos y planes; y comunicar las decisiones; evita desviaciones y mantiene el proyecto bajo control</td></tr>' +
+              '<tr><td>6. Cerrar el proyecto o fase</td><td>Finalizar todas las actividades de todos los grupos de procesos para completar formalmente el proyecto o una fase</td></tr></tbody></table>' +
+              '<h4>2. Roles en proyectos de software</h4>' +
+              '<p>El desarrollo de software es un esfuerzo de equipo que abarca m\u00FAltiples disciplinas (an\u00E1lisis de requerimientos, dise\u00F1o, programaci\u00F3n, pruebas, infraestructura, documentaci\u00F3n) y requiere una coordinaci\u00F3n eficiente entre especialistas con habilidades complementarias. Definir bien los roles desde el inicio del proyecto:</p>' +
+              '<ul><li><strong>Establece la responsabilidad:</strong> cada miembro sabe qu\u00E9 se espera de \u00E9l, qu\u00E9 tareas tiene asignadas y cu\u00E1les son sus l\u00EDmites de acci\u00F3n.</li>' +
+              '<li><strong>Mejora la comunicaci\u00F3n:</strong> una estructura clara evita ambig\u00FCedades y facilita el intercambio de informaci\u00F3n entre \u00E1reas (desarrollo, QA, dise\u00F1o, gesti\u00F3n).</li>' +
+              '<li><strong>Asegura la cobertura de todos los aspectos del desarrollo:</strong> desde la experiencia del usuario hasta la arquitectura, pasando por pruebas, documentaci\u00F3n y despliegue, cada \u00E1rea tiene referentes asignados.</li>' +
+              '<li><strong>Reduce la superposici\u00F3n y la confusi\u00F3n:</strong> disminuye la duplicaci\u00F3n de esfuerzos y evita que se omitan tareas importantes.</li>' +
+              '<li><strong>Favorece la eficiencia del equipo:</strong> organiza el flujo de trabajo y optimiza los recursos humanos y t\u00E9cnicos del proyecto.</li>' +
+              '<li><strong>Facilita la gesti\u00F3n de conflictos y cambios:</strong> saber qui\u00E9n se encarga de qu\u00E9 agiliza la toma de decisiones y la reasignaci\u00F3n de tareas.</li></ul>' +
+              '<p><strong>Principales roles:</strong></p>' +
+              '<table><thead><tr><th>Rol</th><th>Responsabilidad principal</th><th>Funciones t\u00EDpicas</th></tr></thead><tbody>' +
+              '<tr><td>Desarrollador / Programador</td><td>Implementa t\u00E9cnicamente la soluci\u00F3n: toma los requisitos y los convierte en c\u00F3digo funcional</td><td>Escribir y mantener el c\u00F3digo fuente; implementar funcionalidades seg\u00FAn requisitos; corregir errores; participar en revisiones de c\u00F3digo; usar control de versiones e integraci\u00F3n continua</td></tr>' +
+              '<tr><td>Tester / QA (control de calidad)</td><td>Verifica que el producto cumpla los requisitos funcionales y no funcionales y est\u00E9 libre de errores</td><td>Dise\u00F1ar y ejecutar casos de prueba (manuales o automatizados); reportar errores; pruebas de regresi\u00F3n y performance; documentar resultados y criterios de aceptaci\u00F3n</td></tr>' +
+              '<tr><td>Analista funcional</td><td>Act\u00FAa como puente entre el negocio y el equipo t\u00E9cnico: transforma necesidades en especificaciones claras</td><td>Relevar requisitos funcionales y no funcionales; documentar historias de usuario y casos de uso; validar requerimientos con los stakeholders; acompa\u00F1ar al cliente en la validaci\u00F3n</td></tr>' +
+              '<tr><td>Project Manager (PM)</td><td>Responsable general del proyecto: coordina personas, recursos, tiempos y alcance</td><td>Planificar (alcance, tiempo, costos, calidad); asignar tareas y gestionar el cronograma; coordinar al equipo; comunicar avances y riesgos; controlar entregables; adaptar el plan ante cambios</td></tr>' +
+              '<tr><td>Cliente / Usuario final</td><td>Solicita el producto o lo utiliza directamente; su satisfacci\u00F3n es el objetivo final del proyecto</td><td>Plantear necesidades, expectativas y problemas; validar requisitos; probar desde el punto de vista del negocio; dar feedback; aprobar entregables; reportar mejoras o errores post-lanzamiento</td></tr></tbody></table>' +
+              '<h4>3. Matriz RACI</h4>' +
+              '<p>La <strong>matriz RACI</strong> es una herramienta de gesti\u00F3n de proyectos que define la asignaci\u00F3n de roles y responsabilidades de los miembros del equipo en cada tarea o entregable del proyecto:</p>' +
+              '<table><thead><tr><th>Sigla</th><th>Rol</th><th>Significado</th></tr></thead><tbody>' +
+              '<tr><td><strong>R</strong></td><td>Responsable (Responsible)</td><td>La persona o equipo que realiza el trabajo</td></tr>' +
+              '<tr><td><strong>A</strong></td><td>Aprobador (Accountable)</td><td>La persona responsable del resultado final; quien valida y responde por \u00E9l</td></tr>' +
+              '<tr><td><strong>C</strong></td><td>Consultado (Consulted)</td><td>Quien debe proporcionar informaci\u00F3n, experiencia o validaci\u00F3n durante la tarea</td></tr>' +
+              '<tr><td><strong>I</strong></td><td>Informado (Informed)</td><td>Quien necesita estar al tanto del progreso y los resultados</td></tr></tbody></table>' +
+              '<p><strong>\u00BFPor qu\u00E9 usarla?</strong> Aporta claridad (evita la confusi\u00F3n sobre qui\u00E9n hace qu\u00E9), mejora la eficiencia del proyecto asegurando que cada tarea se complete de la manera correcta, y establece una comunicaci\u00F3n clara y bidireccional entre los participantes. \u201CCuando todos son responsables, nadie es responsable\u201D.</p>' +
+              '<p><strong>C\u00F3mo funciona:</strong> 1) identificar las tareas clave del proyecto (pueden provenir de la EDT/WBS, del cronograma o de la lista de entregables); 2) asignar un rol RACI (R, A, C, I) a cada miembro o grupo; 3) visualizar la matriz cruzando tareas con roles; 4) comunicarla y documentarla a todas las partes interesadas, asegurando que est\u00E9 accesible durante todo el proyecto; 5) revisarla y actualizarla si el proyecto cambia (personas nuevas, tareas agregadas, reestructuraci\u00F3n).</p>' +
+              '<p><strong>Ejemplo pr\u00E1ctico:</strong></p>' +
+              '<table><thead><tr><th>Tarea</th><th>PM</th><th>DEV</th><th>QA</th><th>AF (Analista funcional)</th></tr></thead><tbody>' +
+              '<tr><td>1. Armar cronograma del proyecto</td><td>R</td><td>C</td><td>I</td><td>A</td></tr>' +
+              '<tr><td>2. Documentar requerimientos funcionales</td><td>C</td><td>I</td><td>I</td><td>R/A</td></tr>' +
+              '<tr><td>3. Programar m\u00F3dulo de inscripci\u00F3n</td><td>C</td><td>R</td><td>I</td><td>A</td></tr>' +
+              '<tr><td>4. Realizar pruebas funcionales</td><td>I</td><td>C</td><td>R</td><td>A</td></tr></tbody></table>'
+          },
+          {
+            topic: 'Unidad 2 — Alcance del proyecto e ingenier\u00EDa de requisitos',
+            text: '<p><strong>Hilo conductor:</strong> El alcance define qu\u00E9 se va a hacer y qu\u00E9 no en un proyecto. Los requisitos \u2014su base\u2014 son la herramienta para precisar ese qu\u00E9: describen lo que el sistema debe hacer y con qu\u00E9 calidad, y su calidad determina el \u00E9xito o el fracaso del proyecto.</p>' +
+              '<h4>1. Alcance del proyecto</h4>' +
+              '<p>La <strong>gesti\u00F3n del alcance</strong> incluye los procesos necesarios para garantizar que el proyecto incluya \u00FAnicamente el trabajo requerido para completarlo con \u00E9xito: se enfoca en definir y controlar qu\u00E9 se incluye y qu\u00E9 no. All\u00ED se define qu\u00E9 funcionalidades y entregables se compromete a desarrollar el equipo, as\u00ED como las condiciones y limitaciones bajo las cuales se desarrollar\u00E1. Incluye:</p>' +
+              '<ul><li>Objetivos del software.</li><li>Funcionalidades m\u00EDnimas y opcionales.</li><li>L\u00EDmites de integraci\u00F3n con otros sistemas.</li><li>Criterios de aceptaci\u00F3n.</li></ul>' +
+              '<p><strong>La importancia de un alcance bien definido:</strong></p>' +
+              '<table><thead><tr><th>Beneficio</th><th>Qu\u00E9 aporta</th></tr></thead><tbody>' +
+              '<tr><td>Previene malentendidos</td><td>Los l\u00EDmites claros establecen expectativas compartidas entre desarrolladores y partes interesadas, reduciendo conflictos, suposiciones err\u00F3neas y decepciones</td></tr>' +
+              '<tr><td>Permite una planificaci\u00F3n precisa</td><td>Facilita la estimaci\u00F3n exacta de tiempo, recursos y esfuerzo: cronogramas realistas y menos desv\u00EDos durante la ejecuci\u00F3n</td></tr>' +
+              '<tr><td>Establece criterios de \u00E9xito</td><td>Define cu\u00E1ndo se considera completo el proyecto y evita la expansi\u00F3n no controlada del alcance (scope creep) y los ciclos interminables</td></tr>' +
+              '<tr><td>Facilita la negociaci\u00F3n de funciones</td><td>Proporciona un marco objetivo para decidir ante cambios o nuevas solicitudes, renegociar plazos o recursos y balancear necesidades y restricciones</td></tr></tbody></table>' +
+              '<h4>2. Herramientas de gesti\u00F3n del alcance</h4>' +
+              '<p><strong>1) Acta de constituci\u00F3n del proyecto:</strong> documento inicial que autoriza formalmente el proyecto y define de manera preliminar objetivos, entregables, restricciones y supuestos. Incluye: prop\u00F3sito del proyecto; objetivos medibles, l\u00EDmites y entregables clave; riesgo general; resumen del cronograma de hitos; recursos financieros preaprobados; lista de interesados clave; requisitos y criterios de aprobaci\u00F3n y de salida; director del proyecto asignado (con su responsabilidad y nivel de autoridad); nombre y nivel de autoridad del patrocinador o de quienes autorizan el acta. Es el primer documento que formaliza la existencia del proyecto: se desarrolla una sola vez, al inicio, y se firma.</p>' +
+              '<p><strong>2) Recolecci\u00F3n de requisitos.</strong></p>' +
+              '<p><strong>3) Estructura de Desglose del Trabajo (EDT o WBS):</strong> descomposici\u00F3n jer\u00E1rquica del proyecto en entregables y tareas cada vez m\u00E1s peque\u00F1as y manejables, hasta llegar a paquetes de trabajo estimables en costo, tiempo y esfuerzo.</p>' +
+              '<p><strong>Inclusiones y exclusiones:</strong> las <strong>inclusiones</strong> definen las funcionalidades, caracter\u00EDsticas y entregables espec\u00EDficos que el equipo se compromete a proporcionar: las promesas centrales hechas a las partes interesadas, espec\u00EDficas y medibles. Las <strong>exclusiones</strong> declaran expl\u00EDcitamente lo que NO se entregar\u00E1: son tan importantes como las inclusiones, protegen al equipo del <strong>scope creep</strong> y gestionan las expectativas (sin ellas, los interesados asumen que ciertas funciones est\u00E1n incluidas por defecto). En el acta de constituci\u00F3n o en el documento de alcance siempre debe haber un apartado espec\u00EDfico con inclusiones y exclusiones.</p>' +
+              '<h4>3. Ingenier\u00EDa de requisitos</h4>' +
+              '<p>Un <strong>requisito</strong> es una condici\u00F3n o capacidad espec\u00EDfica que debe cumplir un sistema para satisfacer un contrato, est\u00E1ndar, especificaci\u00F3n u otro documento impuesto formalmente. Los requisitos son la base del alcance del proyecto y se derivan de las necesidades de los stakeholders: \u201CLos requisitos son la base sobre la que se construye el software. Si la base es d\u00E9bil, el software fallar\u00E1, independientemente de lo bien que est\u00E9 dise\u00F1ado o construido\u201D.</p>' +
+              '<table><thead><tr><th>Tipo</th><th>Describe\u2026</th><th>Ejemplos</th></tr></thead><tbody>' +
+              '<tr><td><strong>Funcionales</strong></td><td>Qu\u00E9 debe hacer el sistema: funcionalidades o comportamientos espec\u00EDficos</td><td>El sistema debe permitir registrar nuevos usuarios; el usuario podr\u00E1 recuperar su contrase\u00F1a por correo electr\u00F3nico; al hacer clic en \u201CConfirmar\u201D se debe generar una factura PDF</td></tr>' +
+              '<tr><td><strong>No funcionales</strong></td><td>C\u00F3mo debe comportarse el sistema: calidad, rendimiento, seguridad, usabilidad</td><td>La app debe cargar en menos de 2 segundos; el sistema debe estar disponible el 99,9% del tiempo; la base de datos debe encriptar la informaci\u00F3n sensible; la interfaz debe ser accesible para personas con discapacidad visual</td></tr></tbody></table>' +
+              '<p><strong>\u00BFPor qu\u00E9 son cruciales?</strong> El <strong>50%</strong> de los proyectos de software fallan debido a la mala recopilaci\u00F3n y gesti\u00F3n de requisitos; el <strong>80%</strong> de los defectos se originan durante las fases de requisitos y dise\u00F1o (no en la codificaci\u00F3n); corregir un error encontrado despu\u00E9s del lanzamiento cuesta <strong>100x</strong> m\u00E1s que durante la recopilaci\u00F3n de requisitos. Un buen requisito debe ser verificable: \u201Cinscribir a un alumno en menos de 60 segundos, con validaci\u00F3n autom\u00E1tica de campos obligatorios\u201D en lugar de \u201Cinscripci\u00F3n eficiente\u201D; \u201Ccumplir con la Ley de Protecci\u00F3n de Datos Personales N.\u00B0 25.326 (Argentina)\u201D en lugar de \u201Ccumplir todos los requisitos legales\u201D.</p>' +
+              '<h4>4. Fuentes comunes de errores de requisitos</h4>' +
+              '<table><thead><tr><th>Error</th><th>Descripci\u00F3n</th><th>Ejemplo</th></tr></thead><tbody>' +
+              '<tr><td>Ambig\u00FCedad</td><td>Requisitos con m\u00FAltiples interpretaciones posibles</td><td>\u201CEl sistema debe responder r\u00E1pidamente\u201D: \u00BF1 segundo? \u00BF5 segundos?</td></tr>' +
+              '<tr><td>Suposiciones no validadas</td><td>Se da por sentada informaci\u00F3n que no fue confirmada</td><td>Asumir que todos los usuarios tienen Internet de alta velocidad</td></tr>' +
+              '<tr><td>Cambios no documentados</td><td>Los requisitos evolucionan sin rastreo adecuado</td><td>Acuerdos verbales para agregar funciones sin actualizar la documentaci\u00F3n</td></tr>' +
+              '<tr><td>Requisitos incompletos</td><td>Se omiten aspectos importantes por falta de an\u00E1lisis, tiempo o comunicaci\u00F3n</td><td>No detallar c\u00F3mo comportarse si una acci\u00F3n falla (qu\u00E9 mensaje de error mostrar)</td></tr>' +
+              '<tr><td>Conflictos entre requisitos</td><td>Requisitos que se contradicen entre s\u00ED o entre diferentes \u00E1reas o usuarios</td><td>Reportes en PDF vs. exportaci\u00F3n solo en Excel</td></tr>' +
+              '<tr><td>Lenguaje t\u00E9cnico inadecuado para el usuario</td><td>Requisitos muy t\u00E9cnicos que el usuario no comprende</td><td>El analista escribe \u201Csincronizaci\u00F3n as\u00EDncrona v\u00EDa WebSocket\u201D sin explicar qu\u00E9 implica para el usuario</td></tr>' +
+              '<tr><td>Falta de priorizaci\u00F3n</td><td>Todos los requisitos se tratan con la misma urgencia, dificultando la planificaci\u00F3n</td><td>Implementar funciones secundarias antes que las esenciales porque no se definieron prioridades</td></tr></tbody></table>' +
+              '<h4>5. T\u00E9cnicas para la recopilaci\u00F3n de requisitos</h4>' +
+              '<table><thead><tr><th>T\u00E9cnica</th><th>En qu\u00E9 consiste</th><th>Cu\u00E1ndo conviene</th></tr></thead><tbody>' +
+              '<tr><td>Entrevistas con las partes interesadas</td><td>Conversaciones individuales con usuarios y tomadores de decisiones para comprender necesidades, expectativas, frustraciones y deseos</td><td>Hay disponibilidad de los usuarios y se necesita exploraci\u00F3n cualitativa</td></tr>' +
+              '<tr><td>Cuestionarios</td><td>Formularios estructurados para recopilar informaci\u00F3n coherente de m\u00FAltiples partes interesadas</td><td>Equipos distribuidos o muchos usuarios; datos estandarizados de muchas personas</td></tr>' +
+              '<tr><td>An\u00E1lisis del sistema actual</td><td>Examinar soluciones ya implementadas para detectar fortalezas, debilidades y oportunidades de mejora</td><td>Se reemplaza o mejora un sistema existente</td></tr>' +
+              '<tr><td>Prototipos y maquetas</td><td>Representaciones visuales de la soluci\u00F3n (mockups, wireframes, bocetos) para validar la comprensi\u00F3n y recibir feedback temprano</td><td>Validar con usuarios sin conocimientos t\u00E9cnicos antes de programar</td></tr>' +
+              '<tr><td>Observaci\u00F3n directa (shadowing)</td><td>Observar c\u00F3mo los usuarios reales interact\u00FAan con un sistema para descubrir necesidades impl\u00EDcitas o no expresadas</td><td>El usuario no puede describir bien lo que necesita o usa sistemas informales</td></tr></tbody></table>' +
+              '<p>La combinaci\u00F3n de estas t\u00E9cnicas permite obtener una visi\u00F3n completa de las necesidades del proyecto y minimizar los errores en la definici\u00F3n de requisitos.</p>' +
+              '<h4>6. Estructura de Desglose del Trabajo (EDT / WBS)</h4>' +
+              '<p>Crear la <strong>EDT/WBS</strong> es el proceso de subdividir los entregables del proyecto y el trabajo en componentes m\u00E1s peque\u00F1os y f\u00E1ciles de manejar. Representa todo el trabajo necesario para realizar el proyecto, incluido el trabajo de direcci\u00F3n, y cumple la <strong>regla del 100%</strong>: el total del trabajo de los niveles inferiores debe corresponder al acumulado de los niveles superiores, de modo que no se omita nada ni se efect\u00FAe trabajo extra.</p>' +
+              '<p><strong>\u00BFPor qu\u00E9 crearla?</strong> 1) ayuda a definir y organizar con precisi\u00F3n el alcance del proyecto mediante una estructura de \u00E1rbol jer\u00E1rquico; 2) es la base del cronograma y del presupuesto (con los entregables y sus relaciones resulta m\u00E1s sencillo asignar recursos y estimar duraci\u00F3n y costo); 3) es una excelente herramienta de comunicaci\u00F3n: la representaci\u00F3n gr\u00E1fica permite comprender el proyecto en su totalidad; 4) ayuda a evitar que el trabajo se omita o se superponga; 5) facilita el control de cambios al establecer una numeraci\u00F3n secuencial que permite trazar requisitos, entregables y partes afectadas.</p>'
+          },
+          {
+            topic: 'Unidad 2 — Estimaci\u00F3n de recursos y costos',
+            text: '<p><strong>Hilo conductor:</strong> Para planificar un proyecto de software hay que dimensionar el trabajo: cu\u00E1ntas personas, qu\u00E9 tecnolog\u00EDas, cu\u00E1nto tiempo y cu\u00E1nto dinero. Esta secci\u00F3n recorre la estimaci\u00F3n de recursos y costos, y el control de costos mediante la gesti\u00F3n del valor ganado (EVM).</p>' +
+              '<h4>1. Estimaci\u00F3n de los recursos</h4>' +
+              '<p>La estimaci\u00F3n de recursos determina qu\u00E9 recursos humanos, materiales, tecnol\u00F3gicos y financieros ser\u00E1n necesarios para completar las actividades planificadas. En software tiene especial relevancia por la intensidad en capital humano (programadores, testers, analistas, dise\u00F1adores, jefes de proyecto) y por la necesidad de recursos tecnol\u00F3gicos (servidores, entornos de desarrollo, licencias, frameworks, bases de datos, infraestructura en la nube). El PMBOK\u00AE la define como el proceso de <strong>identificar el tipo y la cantidad de recursos necesarios para realizar cada actividad del cronograma del proyecto</strong>. El proceso incluye: determinar recursos humanos (roles, habilidades, cantidad de horas); identificar recursos materiales (equipamiento, licencias, hardware, insumos); considerar recursos financieros (presupuesto disponible, costos asociados); y analizar las restricciones del proyecto (tecnol\u00F3gicas, presupuestarias, normativas).</p>' +
+              '<p><strong>Insumos del proceso:</strong></p>' +
+              '<ul><li><strong>Plan para la direcci\u00F3n del proyecto:</strong> planes de gesti\u00F3n del cronograma, de costos y de recursos; define c\u00F3mo se identificar\u00E1n, asignar\u00E1n y controlar\u00E1n los recursos.</li>' +
+              '<li><strong>Factores ambientales de la empresa (FAE):</strong> cultura organizacional, disponibilidad de personal especializado, pol\u00EDticas de contrataci\u00F3n y presupuestos.</li>' +
+              '<li><strong>Activos de los procesos de la organizaci\u00F3n (APO):</strong> pol\u00EDticas y procedimientos previos, bases de datos hist\u00F3ricas, lecciones aprendidas de estimaciones anteriores.</li>' +
+              '<li><strong>Documentos del proyecto:</strong> registro de requisitos, EDT/WBS, calendarios de recursos (disponibilidad de personal, equipos o software).</li></ul>' +
+              '<p><strong>Beneficios de estimar:</strong> anticipar el esfuerzo y la duraci\u00F3n; crear horarios realistas con hitos intermedios; establecer expectativas del cliente con compromisos claros; estimar duraci\u00F3n y costos con mayor precisi\u00F3n; detectar restricciones de capacidad o disponibilidad (cuellos de botella); construir cronogramas viables y sostenibles; evitar la improvisaci\u00F3n (ejecutar de forma controlada, no reactiva).</p>' +
+              '<h4>2. Herramientas y t\u00E9cnicas de estimaci\u00F3n de recursos</h4>' +
+              '<table><thead><tr><th>T\u00E9cnica</th><th>C\u00F3mo funciona</th><th>Observaciones</th></tr></thead><tbody>' +
+              '<tr><td>Juicio de expertos</td><td>Recurre a la experiencia de l\u00EDderes t\u00E9cnicos o gerentes de proyectos (arquitectos que indican si se requiere una infraestructura en la nube m\u00E1s potente, programadores con dominio de un framework espec\u00EDfico, etc.)</td><td>Valiosa cuando no hay datos hist\u00F3ricos</td></tr>' +
+              '<tr><td>Estimaci\u00F3n an\u00E1loga</td><td>Compara con proyectos anteriores (ej.: si una app m\u00F3vil previa requiri\u00F3 5 programadores durante 4 meses, se proyecta un esfuerzo similar)</td><td>R\u00E1pida y econ\u00F3mica, pero menos precisa</td></tr>' +
+              '<tr><td>Estimaci\u00F3n param\u00E9trica</td><td>Usa relaciones estad\u00EDsticas o f\u00F3rmulas (ej.: \u201Ccada 1.000 l\u00EDneas de c\u00F3digo requieren 10 horas de programaci\u00F3n y 4 de pruebas\u201D); en \u00E1gil se usan story points o puntos de funci\u00F3n</td><td>Mayor exactitud seg\u00FAn la calidad del modelo</td></tr>' +
+              '<tr><td>Estimaci\u00F3n ascendente (bottom-up)</td><td>Descompone el trabajo en tareas peque\u00F1as (a nivel de WBS), estima los recursos de cada una y luego suma</td><td>M\u00E1s precisa, aunque consume m\u00E1s tiempo</td></tr>' +
+              '<tr><td>An\u00E1lisis de alternativas</td><td>Compara opciones de recursos: contratar programadores internos vs. subcontratar freelancers, servidores propios vs. servicios en la nube</td><td>Ayuda a decidir entre escenarios</td></tr></tbody></table>' +
+              '<p><strong>Recursos t\u00EDpicos en un proyecto de software:</strong></p>' +
+              '<table><thead><tr><th>Tipo</th><th>Ejemplos</th></tr></thead><tbody>' +
+              '<tr><td>Humanos</td><td>Analistas funcionales; desarrolladores (frontend, backend, mobile); arquitectos de software; testers/QA; l\u00EDder t\u00E9cnico y Project Manager</td></tr>' +
+              '<tr><td>Tecnol\u00F3gicos</td><td>Entornos de desarrollo (IDEs, frameworks, repositorios); servidores (desarrollo, pruebas, producci\u00F3n); herramientas de integraci\u00F3n continua (Jenkins, GitHub Actions); licencias de software (bases de datos, librer\u00EDas, IDEs pagos)</td></tr>' +
+              '<tr><td>Materiales y financieros</td><td>Presupuesto para sueldos, contrataciones externas y consultor\u00EDa; equipamiento (PCs, notebooks, dispositivos m\u00F3viles para pruebas); costos de servicios cloud (AWS, Azure, GCP)</td></tr></tbody></table>' +
+              '<p><strong>Checklist para estimar los recursos de un proyecto:</strong></p>' +
+              '<ol><li>Fijar alcance y supuestos: \u00E9picas, exclusiones, NFR (SLA, seguridad, rendimiento).</li>' +
+              '<li>Elegir el sizing: por ejemplo SP calibrados con hist\u00F3rico (o UCP/FP).</li>' +
+              '<li>Definir factores organizacionales: horas por SP, %QA, %UX, %PM, %DevOps.</li>' +
+              '<li>Armar el mix de roles: seniorities, FTE por sprint, disponibilidad real (focus factor).</li>' +
+              '<li>Asignar tarifas: en USD o ARS (documentar fuente y fecha).</li>' +
+              '<li>Considerar costos no laborales: nube, herramientas, licencias.</li>' +
+              '<li>Prever reservas: contingencia por riesgo (seg\u00FAn matriz de probabilidad/impacto) y reserva de gesti\u00F3n.</li>' +
+              '<li>Plantear escenarios: mejor, esperado y peor (con porcentaje de ocurrencia de \u00B110\u201330%).</li>' +
+              '<li>Verificaci\u00F3n cruzada: comparar con proyectos an\u00E1logos o hist\u00F3rico.</li>' +
+              '<li>Plan de seguimiento: baseline de horas/costos, valor ganado, burn-up, reporte quincenal.</li></ol>' +
+              '<p>Una vez identificados los recursos, lo recomendable es ajustarlos seg\u00FAn restricciones econ\u00F3micas o t\u00E9cnicas, documentarlos en el plan de gesti\u00F3n de recursos y revisarlos con los stakeholders para validar.</p>' +
+              '<h4>3. Estimaci\u00F3n de costos</h4>' +
+              '<p>Es el proceso de desarrollar una estimaci\u00F3n aproximada de los recursos monetarios necesarios para completar las actividades del proyecto. Las estimaciones son predicciones basadas en la informaci\u00F3n disponible en un momento dado y se expresan normalmente en unidades de moneda (d\u00F3lares, euros), aunque a veces en horas o d\u00EDas de trabajo para eliminar el efecto de las fluctuaciones cambiarias. La exactitud aumenta conforme el proyecto avanza por su ciclo de vida: en fase de inicio puede ser una estimaci\u00F3n por orden de magnitud (ROM) de <strong>\u221225% a +75%</strong>; con m\u00E1s informaci\u00F3n, el rango se reduce a <strong>\u22125% a +10%</strong>.</p>' +
+              '<p><strong>Los 4 procesos del PMBOK\u00AE:</strong></p>' +
+              '<ol><li><strong>Planificar la gesti\u00F3n de costos:</strong> crear el plan que define c\u00F3mo se estimar\u00E1n, presupuestar\u00E1n y controlar\u00E1n los costos.</li>' +
+              '<li><strong>Estimar los costos:</strong> desarrollar una aproximaci\u00F3n de los recursos financieros necesarios para cada actividad.</li>' +
+              '<li><strong>Determinar el presupuesto:</strong> sumar todos los costos estimados en un presupuesto base (baseline) aprobado.</li>' +
+              '<li><strong>Controlar los costos:</strong> monitorear la ejecuci\u00F3n para mantener el gasto dentro del presupuesto (EVM, burndown charts en \u00E1gil, dashboards financieros).</li></ol>' +
+              '<p><strong>El presupuesto (baseline)</strong> consta del enunciado del alcance del proyecto (descripci\u00F3n del producto, criterios de aceptaci\u00F3n, entregables clave, l\u00EDmites, supuestos y restricciones; define si se estiman solo <strong>costos directos</strong> \u2014salario de los programadores, infraestructura cloud, licencias de software\u2014 o tambi\u00E9n <strong>costos indirectos</strong> \u2014alquiler de oficina o coworking, servicios de Internet y energ\u00EDa\u2014, que no se asignan a un \u00FAnico proyecto y se distribuyen entre varios) y de la EDT/WBS, que proporciona las relaciones entre todos los componentes y entregables.</p>' +
+              '<p><strong>Reservas para contingencias:</strong> presupuesto, dentro de la l\u00EDnea base de costos, destinado a los riesgos identificados y asumidos por la organizaci\u00F3n, para los que se desarrollan respuestas de contingencia o mitigaci\u00F3n (por ejemplo, anticipar la reelaboraci\u00F3n de entregables sin conocer su impacto). Pueden cubrir una actividad, todo el proyecto o ambos, y definirse como porcentaje del costo estimado, monto fijo o mediante m\u00E9todos cuantitativos.</p>' +
+              '<h4>4. Control de costos: gesti\u00F3n del valor ganado (EVM)</h4>' +
+              '<p>La <strong>gesti\u00F3n del valor ganado (EVM)</strong> es una metodolog\u00EDa que combina medidas de alcance, cronograma y recursos para evaluar el desempe\u00F1o y el avance del proyecto, comparando lo que planificamos gastar, lo que realmente gastamos y lo que realmente avanzamos: no solo mide si se gast\u00F3 mucho o poco, sino si lo gastado se corresponde con el avance del proyecto. Establece tres dimensiones clave para cada paquete de trabajo y cuenta de control:</p>' +
+              '<table><thead><tr><th>Dimensi\u00F3n</th><th>Definici\u00F3n</th></tr></thead><tbody>' +
+              '<tr><td>PV \u2014 Valor planificado</td><td>Presupuesto autorizado asignado al trabajo que debe ejecutarse, sin contar la reserva de gesti\u00F3n: cu\u00E1nto deber\u00EDamos haber gastado hasta hoy seg\u00FAn el plan</td></tr>' +
+              '<tr><td>EV \u2014 Valor ganado</td><td>Medida del trabajo realmente realizado, expresada en t\u00E9rminos del presupuesto autorizado; no puede ser mayor que el PV aprobado y se usa para calcular el porcentaje completado</td></tr>' +
+              '<tr><td>AC \u2014 Costo real</td><td>Costo total incurrido por el trabajo llevado a cabo en un per\u00EDodo espec\u00EDfico; no tiene l\u00EDmite superior</td></tr></tbody></table>' +
+              '<p><strong>Indicadores derivados:</strong></p>' +
+              '<table><thead><tr><th>Indicador</th><th>F\u00F3rmula</th><th>Interpretaci\u00F3n</th></tr></thead><tbody>' +
+              '<tr><td>CV (variaci\u00F3n de costo)</td><td>CV = EV \u2212 AC</td><td>Positivo: se gast\u00F3 menos de lo previsto. Negativo: se gast\u00F3 m\u00E1s de lo planificado</td></tr>' +
+              '<tr><td>SV (variaci\u00F3n de cronograma)</td><td>SV = EV \u2212 PV</td><td>Positivo: el proyecto est\u00E1 adelantado. Negativo: est\u00E1 retrasado (se mide en un momento determinado)</td></tr>' +
+              '<tr><td>CPI (\u00EDndice de desempe\u00F1o de costos)</td><td>CPI = EV / AC</td><td>Mayor a 1: costo inferior respecto del desempe\u00F1o hasta la fecha (eficiencia)</td></tr>' +
+              '<tr><td>SPI (\u00EDndice de desempe\u00F1o de cronograma)</td><td>SPI = EV / PV</td><td>Mayor a 1: la cantidad de trabajo efectuado es mayor a la prevista</td></tr></tbody></table>' +
+              '<h4>5. Caso de referencia: software en la nube de turnos de salud</h4>' +
+              '<p><strong>Proyecto:</strong> plataforma de turnos de salud [web + app m\u00F3vil]: el paciente entra a la web/app, el m\u00E9dico gestiona su agenda desde la misma plataforma y todo corre en servidores en la nube. <strong>Alcance:</strong> registro y login, perfiles y roles, gesti\u00F3n de agenda, b\u00FAsqueda y reserva, pagos, notificaciones (email/SMS/push), panel administrativo/reportes y controles de seguridad b\u00E1sicos. <strong>Horizonte:</strong> 5 meses efectivos (9 sprints de 2 semanas).</p>' +
+              '<p><strong>Dimensionado funcional:</strong> 8 \u00E9picas y <strong>340 story points</strong> en total (E1 autenticaci\u00F3n y cuentas 20; E2 gesti\u00F3n de agenda y disponibilidad 70; E3 b\u00FAsqueda y reserva de turnos 60; E4 pagos y facturaci\u00F3n 45; E5 notificaciones 25; E6 panel administrativo/reportes 40; E7 app m\u00F3vil 60; E8 observabilidad y seguridad b\u00E1sica 20). <strong>Supuestos de calibraci\u00F3n:</strong> 1 SP \u2248 6 h de desarrollo (promedio equipo); QA \u2248 35% de horas de dev; UX \u2248 10% de horas de dev; PM \u2248 12% sobre (dev+QA+UX); DevOps \u2248 5% de horas de dev.</p>' +
+              '<p><strong>Mix de roles y horas:</strong> Tech Lead 306 h; Backend Dev 714; Frontend Dev 612; Mobile Dev 408; QA Engineer 714; UX/UI Designer 204; Project Manager 355; DevOps Engineer 102 (total 3.415 h). <strong>Tarifas LATAM 2025 (USD/h):</strong> Tech Lead 60; Backend Dev 40; Frontend Dev 38; Mobile Dev 40; QA 28; UX/UI 32; PM 45; DevOps 55. <strong>Total personal: USD 134.599.</strong></p>' +
+              '<p><strong>Nube y herramientas (precios p\u00FAblicos 2025):</strong> servidor EC2 t3.medium USD 30,37/mes; base de datos RDS db.t3.micro PostgreSQL USD 13,14; almacenamiento EBS + backups (100 GB) USD 10; S3 Standard (100 GB) USD 2,30; ancho de banda saliente (300 GB) USD 27; SES/SMS/emails/push USD 10; CloudWatch/logs USD 15; GitHub Team (8 usuarios) USD 32; GitHub Actions (10k min Linux) USD 80; Jira Software (8 usuarios) USD 68,80; Figma (2 editores) USD 24. Total mensual \u2248 USD 312,61; 5 meses \u2248 USD 1.563,05.</p>' +
+              '<p><strong>Resultado del dimensionado:</strong></p>' +
+              '<table><thead><tr><th>Concepto</th><th>Monto USD</th></tr></thead><tbody>' +
+              '<tr><td>Base (personal + infra 5m)</td><td>136.553</td></tr>' +
+              '<tr><td>Contingencia 15% sobre (personal + infra ajustada)</td><td>20.483</td></tr>' +
+              '<tr><td>Reserva de gesti\u00F3n 5% sobre (base + contingencia)</td><td>7.852</td></tr>' +
+              '<tr><td><strong>TOTAL ESTIMADO PROYECTO</strong></td><td><strong>164.888</strong></td></tr></tbody></table>' +
+              '<p><strong>Punto de control al final del Sprint 5:</strong> se gastaron <strong>USD 90.000</strong> y el proyecto lleva un <strong>44% de avance</strong>.</p>' +
+              '<ul><li>PV = 16.488,8 \u00D7 5 = <strong>USD 91.604,44</strong></li>' +
+              '<li>AC = <strong>USD 90.000</strong></li>' +
+              '<li>EV = 0,44 \u00D7 164.888 = <strong>USD 72.550,72</strong></li></ul>' +
+              '<table><thead><tr><th>Indicador</th><th>Resultado</th><th>Lectura</th></tr></thead><tbody>' +
+              '<tr><td>CV</td><td>72.550,72 \u2212 90.000 = \u221217.449,28</td><td>Desviaci\u00F3n negativa: sobrecosto de USD 17.449</td></tr>' +
+              '<tr><td>SV</td><td>72.550,72 \u2212 91.604,44 = \u221219.053,72</td><td>Desviaci\u00F3n negativa: atraso en valor de USD 19.054</td></tr>' +
+              '<tr><td>CPI</td><td>72.550,72 / 90.000 \u2248 0,8061</td><td>Cada USD gastado genera \u2248 USD 0,81 de valor ganado (ineficiencia)</td></tr>' +
+              '<tr><td>SPI</td><td>72.550,72 / 91.604,44 \u2248 0,792</td><td>Se avanza al 79,2% de la velocidad planificada (se va m\u00E1s lento)</td></tr></tbody></table>' +
+              '<p><strong>Acciones recomendadas (plan de recuperaci\u00F3n):</strong> 1) diagn\u00F3stico inmediato de d\u00F3nde se consumen tiempo y costos (cuellos de botella: QA, integraciones, rework, bloqueos de dependencias); 2) reducir alcance priorizando funcionalidades cr\u00EDticas (MVP) y postergando features secundarios; 3) reasignar recursos reforzando temporalmente las \u00E1reas que causan retraso; 4) mejorar productividad automatizando tests que generan retrabajo; 5) negociar con stakeholders: proponer re-baseline o extender plazo; 6) monitoreo semanal EVM recalculando PV/EV/AC por sprint y siguiendo CV, SV, CPI y SPI para verificar si las medidas funcionan.</p>'
+          },
+          {
+            topic: 'Unidad 2 — Gesti\u00F3n de tiempos: PERT, CPM y triple restricci\u00F3n',
+            text: '<p><strong>Hilo conductor:</strong> Estimar cu\u00E1nto dura cada actividad y ordenar las dependencias permite construir el cronograma y conocer la duraci\u00F3n m\u00EDnima del proyecto. PERT y CPM son las herramientas centrales de esta secci\u00F3n, que cierra con la triple restricci\u00F3n.</p>' +
+              '<p><strong>Estimaci\u00F3n vs. adivinaci\u00F3n:</strong> las estimaciones son aproximaciones fundamentadas, no predicciones precisas; proporcionan un marco de planificaci\u00F3n razonable en lugar de plazos exactos; todas contienen inherentemente elementos de incertidumbre. El objetivo es reducir el rango de incertidumbre a niveles manejables, y las estimaciones mejoran con la experiencia y los datos hist\u00F3ricos.</p>' +
+              '<h4>1. Gesti\u00F3n del tiempo del proyecto: 6 pasos</h4>' +
+              '<ol><li><strong>Definir las actividades:</strong> descomponer el trabajo en tareas espec\u00EDficas que se puedan programar, medir y controlar.</li>' +
+              '<li><strong>Secuenciar las actividades:</strong> determinar el orden l\u00F3gico de ejecuci\u00F3n considerando dependencias (tareas predecesoras y sucesoras).</li>' +
+              '<li><strong>Estimar los recursos de las actividades:</strong> determinar qu\u00E9 recursos humanos, t\u00E9cnicos y materiales se necesitan (\u00BFCu\u00E1ntos programadores? \u00BFQu\u00E9 tecnolog\u00EDas? \u00BFDisponibilidad?).</li>' +
+              '<li><strong>Estimar la duraci\u00F3n de las actividades:</strong> calcular cu\u00E1ntos d\u00EDas u horas llevar\u00E1 completar cada tarea considerando los recursos disponibles (t\u00E9cnicas: an\u00E1loga, param\u00E9trica, juicio de expertos, PERT).</li>' +
+              '<li><strong>Desarrollar el cronograma:</strong> construir el cronograma completo del proyecto (fechas, duraciones, ruta cr\u00EDtica).</li>' +
+              '<li><strong>Controlar el cronograma:</strong> monitorear el progreso para asegurar que el proyecto se mantenga dentro de los plazos y proponer acciones correctivas ante desv\u00EDos.</li></ol>' +
+              '<p>Los recursos asignados influyen sobre la duraci\u00F3n: asignar recursos adicionales o con menos habilidades puede disminuir el desempe\u00F1o por mayores necesidades de comunicaci\u00F3n, formaci\u00F3n y coordinaci\u00F3n, lo que redunda en una duraci\u00F3n estimada mayor.</p>' +
+              '<h4>2. T\u00E9cnicas de estimaci\u00F3n de tiempos</h4>' +
+              '<table><thead><tr><th>T\u00E9cnica</th><th>Descripci\u00F3n</th></tr></thead><tbody>' +
+              '<tr><td>Juicio de expertos</td><td>Opini\u00F3n calificada de personas con experiencia, guiada por informaci\u00F3n hist\u00F3rica de proyectos similares; permite determinar si conviene combinar m\u00E9todos de estimaci\u00F3n y c\u00F3mo conciliar las diferencias entre ellos</td></tr>' +
+              '<tr><td>Estimaci\u00F3n an\u00E1loga</td><td>Usa la duraci\u00F3n real de proyectos similares anteriores como base; menos costosa y r\u00E1pida, pero menos exacta</td></tr>' +
+              '<tr><td>Estimaci\u00F3n param\u00E9trica</td><td>Multiplica la cantidad de trabajo a realizar por las horas de trabajo por unidad; niveles superiores de exactitud seg\u00FAn la sofisticaci\u00F3n y los datos del modelo</td></tr></tbody></table>' +
+              '<h4>3. T\u00E9cnica PERT (estimaci\u00F3n por tres valores)</h4>' +
+              '<p><strong>PERT (Program Evaluation and Review Technique)</strong> fue desarrollada por la Marina de EE.UU. en los a\u00F1os 50 y se usa para estimar la duraci\u00F3n de actividades cuando existe incertidumbre o variabilidad en los tiempos. El PMBOK\u00AE la incluye como t\u00E9cnica de estimaci\u00F3n de duraciones dentro de la gesti\u00F3n del cronograma. <strong>Conviene usarla cuando</strong> hay incertidumbre en las duraciones (proyectos nuevos, tareas sin precedentes), el equipo no tiene datos hist\u00F3ricos precisos o se trata de tareas cr\u00EDticas donde los errores de estimaci\u00F3n tienen alto impacto.</p>' +
+              '<p><strong>Las tres estimaciones:</strong></p>' +
+              '<table><thead><tr><th>Estimaci\u00F3n</th><th>Significado</th></tr></thead><tbody>' +
+              '<tr><td>Optimista (O)</td><td>Tiempo m\u00EDnimo posible si todo sale perfectamente bien (mejor escenario)</td></tr>' +
+              '<tr><td>M\u00E1s probable (M)</td><td>Tiempo en condiciones normales, seg\u00FAn recursos asignados, productividad y expectativas realistas</td></tr>' +
+              '<tr><td>Pesimista (P)</td><td>Tiempo m\u00E1ximo posible si hay complicaciones (peor escenario)</td></tr></tbody></table>' +
+              '<p><strong>F\u00F3rmula:</strong> PERT = (O + 4M + P) / 6</p>' +
+              '<p><strong>Ejemplo pr\u00E1ctico</strong> \u2014 m\u00F3dulo de login en una plataforma de turnos m\u00E9dicos: O = 2 d\u00EDas (todo fluye sin errores), M = 4 d\u00EDas (escenario habitual con ajustes m\u00EDnimos), P = 6 d\u00EDas (aparecen errores de seguridad o problemas con la base de datos). PERT = (2 + 4\u00D74 + 6) / 6 = 24 / 6 = <strong>4 d\u00EDas</strong>.</p>' +
+              '<h4>4. M\u00E9todo de la ruta cr\u00EDtica (CPM)</h4>' +
+              '<p>El <strong>CPM (Critical Path Method)</strong> se utiliza para estimar la duraci\u00F3n m\u00EDnima del proyecto y determinar el nivel de flexibilidad en la programaci\u00F3n de los caminos de red l\u00F3gicos del cronograma. Calcula las fechas de inicio y finalizaci\u00F3n tempranas y tard\u00EDas de todas las actividades, sin considerar limitaciones de recursos. La <strong>ruta cr\u00EDtica</strong> es la secuencia de actividades que representa el camino m\u00E1s largo a trav\u00E9s del proyecto y determina la menor duraci\u00F3n posible del mismo.</p>' +
+              '<p><strong>C\u00F3mo se aplica:</strong></p>' +
+              '<ol><li>Listar todas las actividades.</li><li>Establecer las dependencias (cu\u00E1les dependen de otras para iniciarse).</li><li>Asignar duraciones estimadas (por ejemplo con PERT).</li><li>Dibujar un diagrama de red (diagrama de nodos o de precedencia).</li><li>Calcular la ruta cr\u00EDtica sumando duraciones y analizando caminos.</li><li>Identificar holguras y actividades cr\u00EDticas (m\u00E1rgenes de tiempo disponibles).</li></ol>' +
+              '<p><strong>Ejemplo:</strong> en un software en la nube de turnos de salud, la ruta cr\u00EDtica pasa por relevar requisitos y dise\u00F1ar wireframes \u2192 desarrollar la interfaz del paciente \u2192 programar el m\u00F3dulo de turnos \u2192 pruebas funcionales y despliegue en la nube.</p>' +
+              '<h4>5. Teor\u00EDa de la triple restricci\u00F3n</h4>' +
+              '<p>El tri\u00E1ngulo de la gesti\u00F3n de proyectos muestra la relaci\u00F3n entre los tres factores fundamentales que todo proyecto debe equilibrar: <strong>alcance</strong>, <strong>tiempo</strong> (cronograma) y <strong>costo</strong> (presupuesto). En el centro se encuentra un factor cr\u00EDtico que depende de los tres: la <strong>calidad final</strong> del proyecto.</p>' +
+              '<p><strong>Si un factor cambia, los otros deben ajustarse:</strong></p>' +
+              '<table><thead><tr><th>Cambio</th><th>Ajuste necesario</th></tr></thead><tbody>' +
+              '<tr><td>Se reduce el tiempo</td><td>Reducir el alcance o aumentar el costo</td></tr>' +
+              '<tr><td>Baja el costo</td><td>Reducir el alcance o extender el tiempo</td></tr>' +
+              '<tr><td>Aumenta el alcance</td><td>Probablemente se necesite m\u00E1s tiempo o m\u00E1s presupuesto</td></tr></tbody></table>' +
+              '<p>\u201CNo se puede cambiar un lado del tri\u00E1ngulo sin afectar los otros.\u201D</p>'
+          },
+          {
+            topic: 'Actividades — Gu\u00EDa de estudio Unidad 2 (caso SaludPlus S.A.)',
+            text: '<p><strong>Hilo conductor:</strong> La gu\u00EDa de estudio de la Unidad 2 propone aplicar los conceptos de alcance, ciclo de vida, stakeholders y valor ganado sobre el caso \u201CSaludPlus S.A.\u201D: una aplicaci\u00F3n m\u00F3vil de turnos m\u00E9dicos para cl\u00EDnicas privadas de C\u00F3rdoba.</p>' +
+              '<h4>1. Consigna de la actividad</h4>' +
+              '<p><strong>1)</strong> Identificar en el caso: objetivo del proyecto, funcionalidades principales (alcances), etapas del ciclo de vida del proyecto y restricciones. <strong>2)</strong> Reconocer las etapas del ciclo de vida. <strong>3)</strong> Determinar qui\u00E9nes son los stakeholders. <strong>4)</strong> En base a los recursos necesarios del proyecto y a la tabla de datos, calcular CV, SV, CPI y SPI. <strong>5)</strong> Brindar recomendaciones en base al an\u00E1lisis realizado del caso.</p>' +
+              '<h4>2. El caso: SaludPlus S.A.</h4>' +
+              '<p>En marzo de 2025, <strong>SaludPlus S.A.</strong>, dedicada a soluciones tecnol\u00F3gicas para instituciones m\u00E9dicas, firm\u00F3 un acuerdo con un consorcio de cl\u00EDnicas privadas de la ciudad de C\u00F3rdoba para desarrollar una <strong>aplicaci\u00F3n m\u00F3vil</strong> que permita a los pacientes solicitar, cancelar y reprogramar turnos m\u00E9dicos y recibir recordatorios autom\u00E1ticos. Las cl\u00EDnicas buscaban reducir la tasa de inasistencias en al menos un <strong>30%</strong> durante el primer a\u00F1o de uso.</p>' +
+              '<ul><li><strong>Horizonte:</strong> 4 meses (marzo a fines de junio), con lanzamiento antes de la temporada de mayor demanda en julio: la variable m\u00E1s cr\u00EDtica del proyecto.</li>' +
+              '<li><strong>Presupuesto:</strong> limitado a <strong>USD 120.000</strong>.</li>' +
+              '<li><strong>Metodolog\u00EDa:</strong> \u00E1gil con sprints de 2 semanas: 7 iteraciones en 4 meses, con revisiones y pruebas peri\u00F3dicas.</li>' +
+              '<li><strong>Equipo:</strong> 1 Project Manager (coordinaci\u00F3n y contacto con las cl\u00EDnicas), 1 dise\u00F1ador UX/UI (primera parte), 3 desarrolladores m\u00F3viles (Android e iOS), 2 programadores backend (integraci\u00F3n con sistemas existentes), 2 testers (pruebas funcionales y de seguridad) y 1 ingeniero DevOps (servidores y despliegue en la nube).</li>' +
+              '<li><strong>Infraestructura:</strong> AWS (instancias para la aplicaci\u00F3n, PostgreSQL, almacenamiento y respaldos); licencias Jira, GitHub y Figma; 2 talleres de capacitaci\u00F3n al personal administrativo de las cl\u00EDnicas.</li>' +
+              '<li><strong>Regulaci\u00F3n:</strong> al tratarse de datos sensibles de salud, se debe cumplir con la normativa vigente con supervisi\u00F3n del <strong>Ministerio de Salud</strong>, organismo regulador.</li>' +
+              '<li><strong>Restricciones:</strong> nunca podr\u00EDan asignarse m\u00E1s de 6 desarrolladores de forma simult\u00E1nea; la app deb\u00EDa ser nativa para Android e iOS; comunicaci\u00F3n segura y eficiente con las bases de datos existentes.</li></ul>' +
+              '<p><strong>Punto de control:</strong> al cumplirse los dos primeros meses de ejecuci\u00F3n se invirtieron <strong>USD 55.000</strong> y el avance real alcanzaba el <strong>55%</strong> del proyecto.</p>' +
+              '<h4>3. Tabla de recursos (para el c\u00E1lculo EVM)</h4>' +
+              '<table><thead><tr><th>Recurso</th><th>Cantidad</th><th>Costo unitario (USD/mes)</th><th>Duraci\u00F3n (meses)</th></tr></thead><tbody>' +
+              '<tr><td>Project Manager</td><td>1</td><td>7.000</td><td>4</td></tr>' +
+              '<tr><td>UX/UI Designer</td><td>1</td><td>4.000</td><td>2</td></tr>' +
+              '<tr><td>Desarrolladores Mobile</td><td>2</td><td>5.000</td><td>4</td></tr>' +
+              '<tr><td>Desarrolladores Backend</td><td>2</td><td>5.000</td><td>2</td></tr>' +
+              '<tr><td>QA Testers</td><td>2</td><td>3.000</td><td>1</td></tr>' +
+              '<tr><td>DevOps Engineer</td><td>1</td><td>4.000</td><td>2</td></tr>' +
+              '<tr><td>Infraestructura AWS</td><td>\u2014</td><td>1.000</td><td>4</td></tr>' +
+              '<tr><td>Licencias (Jira, Figma, GitHub)</td><td>\u2014</td><td>1.000</td><td>4</td></tr>' +
+              '<tr><td>Talleres de capacitaci\u00F3n</td><td>2</td><td>1.000</td><td>\u2014</td></tr></tbody></table>' +
+              '<h4>4. Claves de resoluci\u00F3n</h4>' +
+              '<p><strong>Objetivo:</strong> dise\u00F1ar e implementar la app m\u00F3vil (multiplataforma) para la gesti\u00F3n de turnos y recordatorios, con la meta cuantificada de reducir la inasistencia en \u226530% en el primer a\u00F1o. <strong>Etapas del ciclo de vida:</strong> inicio (reuniones con representantes de las cl\u00EDnicas y definici\u00F3n de requerimientos), planificaci\u00F3n (cronograma, sprints, presupuesto y plan de comunicaci\u00F3n), ejecuci\u00F3n (desarrollo \u00E1gil en 7 sprints de 2 semanas: app y panel web), monitoreo y control (seguimiento quincenal con m\u00E9tricas de avance) y cierre (entrega oficial y capacitaci\u00F3n).</p>' +
+              '<p><strong>Stakeholders:</strong> internos (equipo de desarrollo); externos: cl\u00EDnicas privadas (aportan capital), usuarios finales (pacientes), proveedores (AWS como infraestructura en la nube, licencias de software) y el Ministerio de Salud (controla normativa y cumplimiento).</p>' +
+              '<p><strong>Restricciones:</strong> tiempo (4 meses, entrega antes de la temporada de mayor demanda); presupuesto (USD 120.000); recursos humanos (m\u00E1ximo 6 desarrolladores simult\u00E1neos); t\u00E9cnicas (app nativa Android e iOS, integraci\u00F3n segura con bases de datos y cumplimiento normativo de datos de salud).</p>' +
+              '<p><strong>Datos para el EVM:</strong> presupuesto total = USD 120.000; AC = USD 55.000 (gasto hasta el checkpoint de 2 meses); % de avance real = 55% (para calcular EV); % planificado a la fecha = 50% (PV, seg\u00FAn cronograma base).</p>' +
+              '<table><thead><tr><th>Indicador</th><th>C\u00E1lculo</th><th>Resultado e interpretaci\u00F3n</th></tr></thead><tbody>' +
+              '<tr><td>PV</td><td>50% \u00D7 120.000</td><td>USD 60.000</td></tr>' +
+              '<tr><td>EV</td><td>55% \u00D7 120.000</td><td>USD 66.000</td></tr>' +
+              '<tr><td>CV</td><td>EV \u2212 AC = 66.000 \u2212 55.000</td><td>+USD 11.000: por debajo del presupuesto para el trabajo realizado (ahorro)</td></tr>' +
+              '<tr><td>SV</td><td>EV \u2212 PV = 66.000 \u2212 60.000</td><td>+USD 6.000: por delante del cronograma planificado</td></tr>' +
+              '<tr><td>CPI</td><td>EV / AC = 66.000 / 55.000</td><td>1,20: por cada USD gastado se generan USD 1,20 de valor: eficiencia de costos muy buena</td></tr>' +
+              '<tr><td>SPI</td><td>EV / PV = 66.000 / 60.000</td><td>1,10: el proyecto progresa al 110% de la velocidad planificada (adelanto)</td></tr></tbody></table>' +
+              '<p><strong>Recomendaciones (acciones concretas):</strong></p>' +
+              '<ol><li>Confirmar las causas del buen desempe\u00F1o con un diagn\u00F3stico: \u00BFse debe a productividad real, subestimaci\u00F3n inicial, menor alcance implementado o calidad del trabajo?</li>' +
+              '<li>Decidir la estrategia con el ahorro proyectado: reinvertir en mejoras de calidad (m\u00E1s QA, automatizaci\u00F3n, tests de seguridad), a\u00F1adir funcionalidades de alto valor si los stakeholders aceptan ampliar el alcance, o reducir el presupuesto solicitado a los clientes / aumentar el margen de beneficio.</li>' +
+              '<li>Reforzar el monitoreo: mantener EVM por sprint para confirmar que CPI y SPI se sostienen; ante desviaciones positivas, preparar un plan para reasignar recursos.</li>' +
+              '<li>Comunicar a los stakeholders: preparar un reporte EVM favorable y proponer alternativas (ampliar alcance, rebajar costos, acelerar el roll-out).</li>' +
+              '<li>Si el buen desempe\u00F1o se debiera a subestimaci\u00F3n del trabajo restante: re-evaluar las tareas pendientes y recalcular EV/PV.</li></ol>'
+          }
+        ],
         integrador: [
           {
             topic: 'Resumen General',
@@ -1181,7 +1525,7 @@
           showLanding();
         } else if (route === 'tpi') {
           showTpi();
-        } else if (route === 'be' || route === 'fe' || route === 'befe' || route === 'msi' || route === 'integrador') {
+        } else if (route === 'be' || route === 'fe' || route === 'befe' || route === 'msi' || route === 'gds' || route === 'integrador') {
           showSubject(route);
         } else {
           window.location.hash = '#/';
@@ -1336,6 +1680,11 @@
         }
         if (versions.length === 0) {
           versions = FALLBACK_VERSIONS.filter(function(v) { return v.subject === subject; });
+        }
+        if (versions.length === 0) {
+          document.getElementById('version-selector').style.display = 'none';
+          document.getElementById('diagram-card').style.display = 'none';
+          return;
         }
         populateSelect();
         selectVersion(versions[0].id);
