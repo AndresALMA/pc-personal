@@ -392,6 +392,16 @@
         color: #334155;
       }
       .topic-accordion.open .topic-body { display: block; }
+      .memory-box {
+        display: block; background: #fff1f2; border-left: 4px solid #f43f5e;
+        border-radius: 0.375rem; padding: 0.625rem 0.75rem; margin-bottom: 0.75rem;
+        font-size: 0.8125rem; line-height: 1.6; color: #881337;
+      }
+      .study-note {
+        display: block; background: #fffbeb; border-left: 4px solid #f59e0b;
+        border-radius: 0.375rem; padding: 0.625rem 0.75rem; margin-bottom: 0.75rem;
+        font-size: 0.8125rem; line-height: 1.6; color: #78350f;
+      }
       .topic-body p { margin-bottom: 0.75rem; }
       .topic-body p:last-child { margin-bottom: 0; }
       .topic-body code {
@@ -1080,6 +1090,7 @@
         gds: [
           {
             topic: 'Unidad 1 — Introducci\u00F3n a la gesti\u00F3n de proyectos de software',
+            memory: '<strong>Proyecto</strong> = esfuerzo temporal con resultado <strong>\u00FAnico</strong>. Gestionar = equilibrar las 6 restricciones: alcance, calidad, cronograma, presupuesto, recursos y riesgos. PMBOK&reg;: 5 grupos de procesos &times; 10 \u00E1reas = 47 procesos.',
             text: '<p><strong>Hilo conductor:</strong> En esta unidad se brindan las nociones fundamentales para comprender qu\u00E9 es un proyecto, cu\u00E1les son sus caracter\u00EDsticas, qu\u00E9 implica gestionarlo y c\u00F3mo se aplica al desarrollo de software. Tambi\u00E9n se introduce el enfoque del <strong>PMBOK\u00AE (Project Management Body of Knowledge)</strong>, uno de los marcos m\u00E1s utilizados a nivel internacional para la gesti\u00F3n de proyectos.</p>' +
               '<h4>1. \u00BFPor qu\u00E9 es importante la gesti\u00F3n?</h4>' +
               '<p>El desarrollo de software no se limita a la programaci\u00F3n: las organizaciones demandan profesionales capaces de comprender el ciclo completo de vida de un proyecto, desde la concepci\u00F3n y la planificaci\u00F3n hasta la entrega y el mantenimiento, integrando aspectos t\u00E9cnicos y econ\u00F3micos. La formaci\u00F3n en gesti\u00F3n permite:</p>' +
@@ -1148,6 +1159,7 @@
           },
           {
             topic: 'Unidad 2 — Gesti\u00F3n de la integraci\u00F3n y roles del equipo',
+            memory: '<strong>Integraci\u00F3n</strong> = unificar y coordinar todo el proyecto, del acta de constituci\u00F3n al cierre. <strong>RACI</strong>: R hace, A responde (uno solo), C aconseja, I se entera. \u201CCuando todos son responsables, nadie es responsable.\u201D',
             text: '<p><strong>Hilo conductor:</strong> La gesti\u00F3n de la integraci\u00F3n coordina todos los elementos del proyecto (alcance, tiempo, costo, calidad, recursos, riesgos, adquisiciones y comunicaciones) para que funcionen como un sistema \u00FAnico y coherente. Esta secci\u00F3n recorre los procesos de integraci\u00F3n y los roles t\u00EDpicos de un equipo de software, junto con la matriz RACI para asignar responsabilidades.</p>' +
               '<h4>1. Gesti\u00F3n de la integraci\u00F3n del proyecto</h4>' +
               '<p>Incluye los procesos y actividades necesarios para identificar, definir, combinar, unificar y coordinar los diversos procesos y actividades de direcci\u00F3n del proyecto. Implica tomar decisiones sobre la asignaci\u00F3n de recursos, equilibrar objetivos y alternativas contrapuestas y manejar las interdependencias entre las \u00E1reas de conocimiento. Sus procesos principales son:</p>' +
@@ -1191,6 +1203,7 @@
           },
           {
             topic: 'Unidad 2 — Alcance del proyecto e ingenier\u00EDa de requisitos',
+            memory: 'El <strong>alcance</strong> define qu\u00E9 entra y qu\u00E9 NO: las exclusiones frenan el <strong>scope creep</strong>. Requisitos <strong>funcionales</strong> = qu\u00E9 hace el sistema; <strong>no funcionales</strong> = c\u00F3mo (calidad, rendimiento, seguridad). 50% de los proyectos fallan por requisitos; corregir tarde cuesta 100&times;.',
             text: '<p><strong>Hilo conductor:</strong> El alcance define qu\u00E9 se va a hacer y qu\u00E9 no en un proyecto. Los requisitos \u2014su base\u2014 son la herramienta para precisar ese qu\u00E9: describen lo que el sistema debe hacer y con qu\u00E9 calidad, y su calidad determina el \u00E9xito o el fracaso del proyecto.</p>' +
               '<h4>1. Alcance del proyecto</h4>' +
               '<p>La <strong>gesti\u00F3n del alcance</strong> incluye los procesos necesarios para garantizar que el proyecto incluya \u00FAnicamente el trabajo requerido para completarlo con \u00E9xito: se enfoca en definir y controlar qu\u00E9 se incluye y qu\u00E9 no. All\u00ED se define qu\u00E9 funcionalidades y entregables se compromete a desarrollar el equipo, as\u00ED como las condiciones y limitaciones bajo las cuales se desarrollar\u00E1. Incluye:</p>' +
@@ -1235,6 +1248,7 @@
           },
           {
             topic: 'Unidad 2 — Estimaci\u00F3n de recursos y costos',
+            memory: 'EVM: <strong>PV</strong> (planificado) vs <strong>EV</strong> (ganado) vs <strong>AC</strong> (real). CV = EV \u2212 AC y SV = EV \u2212 PV, en $; CPI = EV/AC y SPI = EV/PV (&gt;1 = eficiente/adelantado). Estimaci\u00F3n: bottom-up (precisa), an\u00E1loga (barata), param\u00E9trica, juicio experto + contingencia y reserva de gesti\u00F3n.',
             text: '<p><strong>Hilo conductor:</strong> Para planificar un proyecto de software hay que dimensionar el trabajo: cu\u00E1ntas personas, qu\u00E9 tecnolog\u00EDas, cu\u00E1nto tiempo y cu\u00E1nto dinero. Esta secci\u00F3n recorre la estimaci\u00F3n de recursos y costos, y el control de costos mediante la gesti\u00F3n del valor ganado (EVM).</p>' +
               '<h4>1. Estimaci\u00F3n de los recursos</h4>' +
               '<p>La estimaci\u00F3n de recursos determina qu\u00E9 recursos humanos, materiales, tecnol\u00F3gicos y financieros ser\u00E1n necesarios para completar las actividades planificadas. En software tiene especial relevancia por la intensidad en capital humano (programadores, testers, analistas, dise\u00F1adores, jefes de proyecto) y por la necesidad de recursos tecnol\u00F3gicos (servidores, entornos de desarrollo, licencias, frameworks, bases de datos, infraestructura en la nube). El PMBOK\u00AE la define como el proceso de <strong>identificar el tipo y la cantidad de recursos necesarios para realizar cada actividad del cronograma del proyecto</strong>. El proceso incluye: determinar recursos humanos (roles, habilidades, cantidad de horas); identificar recursos materiales (equipamiento, licencias, hardware, insumos); considerar recursos financieros (presupuesto disponible, costos asociados); y analizar las restricciones del proyecto (tecnol\u00F3gicas, presupuestarias, normativas).</p>' +
@@ -1304,6 +1318,7 @@
               '<ul><li>PV = 16.488,8 \u00D7 5 = <strong>USD 91.604,44</strong></li>' +
               '<li>AC = <strong>USD 90.000</strong></li>' +
               '<li>EV = 0,44 \u00D7 164.888 = <strong>USD 72.550,72</strong></li></ul>' +
+               '<p class="study-note"><strong>Ojo al estudiar:</strong> el apunte escribe <em>PV = 16.488,8 \u00D7 5</em>, pero 16.488,8 \u00D7 5 = 82.444. El valor correcto de <strong>USD 91.604,44</strong> sale de <em>164.888 \u00D7 5/9</em> (5 de 9 sprints): el costo por sprint es 18.320,88.</p>' +
               '<table><thead><tr><th>Indicador</th><th>Resultado</th><th>Lectura</th></tr></thead><tbody>' +
               '<tr><td>CV</td><td>72.550,72 \u2212 90.000 = \u221217.449,28</td><td>Desviaci\u00F3n negativa: sobrecosto de USD 17.449</td></tr>' +
               '<tr><td>SV</td><td>72.550,72 \u2212 91.604,44 = \u221219.053,72</td><td>Desviaci\u00F3n negativa: atraso en valor de USD 19.054</td></tr>' +
@@ -1313,6 +1328,7 @@
           },
           {
             topic: 'Unidad 2 — Gesti\u00F3n de tiempos: PERT, CPM y triple restricci\u00F3n',
+            memory: '<strong>PERT</strong> = (O + 4M + P) / 6 para duraciones inciertas. La <strong>ruta cr\u00EDtica</strong> es el camino m\u00E1s largo y fija la duraci\u00F3n m\u00EDnima. <strong>Triple restricci\u00F3n</strong>: alcance \u2194 tiempo \u2194 costo, con la calidad al centro.',
             text: '<p><strong>Hilo conductor:</strong> Estimar cu\u00E1nto dura cada actividad y ordenar las dependencias permite construir el cronograma y conocer la duraci\u00F3n m\u00EDnima del proyecto. PERT y CPM son las herramientas centrales de esta secci\u00F3n, que cierra con la triple restricci\u00F3n.</p>' +
               '<p><strong>Estimaci\u00F3n vs. adivinaci\u00F3n:</strong> las estimaciones son aproximaciones fundamentadas, no predicciones precisas; proporcionan un marco de planificaci\u00F3n razonable en lugar de plazos exactos; todas contienen inherentemente elementos de incertidumbre. El objetivo es reducir el rango de incertidumbre a niveles manejables, y las estimaciones mejoran con la experiencia y los datos hist\u00F3ricos.</p>' +
               '<h4>1. Gesti\u00F3n del tiempo del proyecto: 6 pasos</h4>' +
@@ -1353,6 +1369,7 @@
           },
           {
             topic: 'Actividades — Gu\u00EDa de estudio Unidad 2 (caso SaludPlus S.A.)',
+            memory: 'SaludPlus a los 2 meses: PV = 60.000, EV = 66.000, AC = 55.000 \u2192 CV = +11.000, SV = +6.000, CPI = 1,20, SPI = 1,10. Todo positivo: eficientes y adelantados (SPI 1,10 = \u201Cvamos al 110%\u201D).',
             text: '<p><strong>Hilo conductor:</strong> La gu\u00EDa de estudio de la Unidad 2 propone aplicar los conceptos de alcance, ciclo de vida, stakeholders y valor ganado sobre el caso \u201CSaludPlus S.A.\u201D: una aplicaci\u00F3n m\u00F3vil de turnos m\u00E9dicos para cl\u00EDnicas privadas de C\u00F3rdoba.</p>' +
               '<h4>1. Consigna de la actividad</h4>' +
               '<p><strong>1)</strong> Identificar en el caso: objetivo del proyecto, funcionalidades principales (alcances), etapas del ciclo de vida del proyecto y restricciones. <strong>2)</strong> Reconocer las etapas del ciclo de vida. <strong>3)</strong> Determinar qui\u00E9nes son los stakeholders. <strong>4)</strong> En base a los recursos necesarios del proyecto y a la tabla de datos, calcular CV, SV, CPI y SPI. <strong>5)</strong> Brindar recomendaciones en base al an\u00E1lisis realizado del caso.</p>' +
@@ -1377,6 +1394,7 @@
               '<tr><td>Infraestructura AWS</td><td>\u2014</td><td>1.000</td><td>4</td></tr>' +
               '<tr><td>Licencias (Jira, Figma, GitHub)</td><td>\u2014</td><td>1.000</td><td>4</td></tr>' +
               '<tr><td>Talleres de capacitaci\u00F3n</td><td>2</td><td>1.000</td><td>\u2014</td></tr></tbody></table>' +
+               '<p class="study-note"><strong>Ojo al estudiar:</strong> la narrativa del caso dice <em>3 desarrolladores m\u00F3viles</em>, pero la tabla de recursos indica <strong>2</strong> (y con ella se calculan los totales). Es una inconsistencia del material original; para el c\u00E1lculo EVM no cambia nada porque se usa el presupuesto total.</p>' +
               '<h4>4. Claves de resoluci\u00F3n</h4>' +
               '<p><strong>Objetivo:</strong> dise\u00F1ar e implementar la app m\u00F3vil (multiplataforma) para la gesti\u00F3n de turnos y recordatorios, con la meta cuantificada de reducir la inasistencia en \u226530% en el primer a\u00F1o. <strong>Etapas del ciclo de vida:</strong> inicio (reuniones con representantes de las cl\u00EDnicas y definici\u00F3n de requerimientos), planificaci\u00F3n (cronograma, sprints, presupuesto y plan de comunicaci\u00F3n), ejecuci\u00F3n (desarrollo \u00E1gil en 7 sprints de 2 semanas: app y panel web), monitoreo y control (seguimiento quincenal con m\u00E9tricas de avance) y cierre (entrega oficial y capacitaci\u00F3n).</p>' +
               '<p><strong>Stakeholders:</strong> internos (equipo de desarrollo); externos: cl\u00EDnicas privadas (aportan capital), usuarios finales (pacientes), proveedores (AWS como infraestructura en la nube, licencias de software) y el Ministerio de Salud (controla normativa y cumplimiento).</p>' +
@@ -1395,6 +1413,43 @@
               '<li>Reforzar el monitoreo: mantener EVM por sprint para confirmar que CPI y SPI se sostienen; ante desviaciones positivas, preparar un plan para reasignar recursos.</li>' +
               '<li>Comunicar a los stakeholders: preparar un reporte EVM favorable y proponer alternativas (ampliar alcance, rebajar costos, acelerar el roll-out).</li>' +
               '<li>Si el buen desempe\u00F1o se debiera a subestimaci\u00F3n del trabajo restante: re-evaluar las tareas pendientes y recalcular EV/PV.</li></ol>'
+          },
+          {
+            topic: 'Actividades — Repaso Unidad 1 (caso EcoMarket SRL)',
+            memory: '<strong>Repaso U1 con otro caso:</strong> plataforma e-commerce para EcoMarket SRL (5 meses, USD 25.000). Mismo esquema que el sistema de inventario: definici\u00F3n, funcionalidades, ciclo de vida, stakeholders y gesti\u00F3n (Kanban, cronograma, matriz de riesgos).',
+            text: '<p><strong>Hilo conductor:</strong> el PPT de la Clase N1 incluye la resoluci\u00F3n completa del repaso de la Unidad 1 sobre el caso <em>EcoMarket SRL</em>: una plataforma de e-commerce. Funciona como segundo ejemplo aplicado junto al sistema de inventario para PyMEs.</p>' +
+                '<h4>1. Definici\u00F3n del proyecto</h4>' +
+                '<p>Desarrollo de una <strong>plataforma de e-commerce</strong> para ampliar el mercado de EcoMarket SRL, mejorar el control de stock y aumentar la satisfacci\u00F3n del cliente.</p>' +
+                '<h4>2. Funcionalidades principales</h4>' +
+                '<ul><li>Cat\u00E1logo en l\u00EDnea con fotos y descripciones.</li>' +
+                '<li>Carrito de compras.</li>' +
+                '<li>Integraci\u00F3n con pasarelas de pago.</li>' +
+                '<li>Gesti\u00F3n de usuarios.</li>' +
+                '<li>M\u00F3dulo de control de stock automatizado.</li></ul>' +
+                '<h4>3. Caracter\u00EDsticas del proyecto</h4>' +
+                '<table><thead><tr><th>Caracter\u00EDstica</th><th>Detalle</th></tr></thead><tbody>' +
+                '<tr><td>Temporalidad</td><td>Duraci\u00F3n m\u00E1xima de 5 meses</td></tr>' +
+                '<tr><td>Restricciones</td><td>Presupuesto de USD 25.000 y plazo l\u00EDmite</td></tr>' +
+                '<tr><td>Resultado \u00FAnico</td><td>Plataforma de e-commerce a medida</td></tr>' +
+                '<tr><td>Orientaci\u00F3n a objetivos</td><td>Mejorar la experiencia de compra y la gesti\u00F3n interna</td></tr></tbody></table>' +
+                '<h4>4. Ciclo de vida del proyecto</h4>' +
+                '<ol><li><strong>Inicio:</strong> decisi\u00F3n de la gerencia, definici\u00F3n del objetivo y del presupuesto.</li>' +
+                '<li><strong>Planificaci\u00F3n:</strong> conformaci\u00F3n del equipo, definici\u00F3n de etapas y selecci\u00F3n de metodolog\u00EDa \u00E1gil.</li>' +
+                '<li><strong>Ejecuci\u00F3n:</strong> desarrollo en fases, integraci\u00F3n con pagos y carga del cat\u00E1logo.</li>' +
+                '<li><strong>Monitoreo y control:</strong> entregas parciales cada 2 semanas, tableros Kanban y cronogramas.</li>' +
+                '<li><strong>Cierre:</strong> capacitaci\u00F3n del personal, entrega final y puesta en producci\u00F3n.</li></ol>' +
+                '<h4>5. Stakeholders</h4>' +
+                '<p><strong>Internos:</strong> gerencia, equipo de desarrollo (l\u00EDder, programadores, dise\u00F1ador, tester), \u00E1rea administrativa y personal de ventas. <strong>Externos:</strong> proveedores de medios de pago y clientes finales.</p>' +
+                '<h4>6. Gesti\u00F3n de proyectos aplicada al caso</h4>' +
+                '<ul><li><strong>Integraci\u00F3n:</strong> definici\u00F3n del alcance y coordinaci\u00F3n de las fases.</li>' +
+                '<li><strong>Tiempo:</strong> cronograma y entregas parciales.</li>' +
+                '<li><strong>Costo:</strong> presupuesto de USD 25.000.</li>' +
+                '<li><strong>Calidad:</strong> pruebas piloto antes de la puesta en producci\u00F3n.</li>' +
+                '<li><strong>Recursos humanos:</strong> conformaci\u00F3n y coordinaci\u00F3n del equipo.</li>' +
+                '<li><strong>Comunicaciones:</strong> reuniones peri\u00F3dicas y reportes de avance.</li>' +
+                '<li><strong>Riesgos:</strong> matriz de riesgos (ej.: fallas en la integraci\u00F3n con los medios de pago).</li></ul>' +
+                '<h4>7. Herramientas de planificaci\u00F3n utilizadas</h4>' +
+                '<p>Tablero <strong>Kanban</strong>, <strong>cronograma</strong> y <strong>matriz de riesgos</strong>.</p>'
           }
         ],
         integrador: [
@@ -1601,7 +1656,10 @@
               '<span>' + item.topic + '</span>' +
               '<span class="topic-header-icon">&rsaquo;</span>' +
             '</div>' +
-            '<div class="topic-body">' + item.text + '</div>';
+            '<div class="topic-body">' +
+              (item.memory ? '<div class="memory-box">&#128161; <strong>Ayudamemoria:</strong> ' + item.memory + '</div>' : '') +
+              item.text +
+            '</div>';
 
           accordion.appendChild(div);
         });
